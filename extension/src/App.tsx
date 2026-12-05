@@ -8,6 +8,7 @@ import { JobWorkspace } from "./JobWorkspace";
 import { Markets } from "./Markets";
 import { recordsForMarket } from "./marketMetrics";
 import { ProfileEditor } from "./ProfileEditor";
+import { resumeSelections, skipFinding, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
 import type { Analysis, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, Stage, TrackerEvent } from "./types";
 
 const blankJob: Job = { title: "", company: "", description: "", url: null };
@@ -26,6 +27,7 @@ function sameJob(first: Job, second: Job) {
 export default function App() {
   const [view, setView] = useState<View>("job");
   const [mode, setMode] = useState<"demo" | "openai">();
+  const [model, setModel] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [needs, setNeeds] = useState<NeedsSponsorship>("unsure");
@@ -40,7 +42,9 @@ export default function App() {
   const [markets, setMarkets] = useState<Market[]>([]);
   const [marketFilter, setMarketFilter] = useState("");
   const [events, setEvents] = useState<TrackerEvent[]>([]);
-  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [analysis, setAnalysisResult] = useState<Analysis | null>(null);
+  const [reviews, setReviews] = useState<ReviewDecisions>({});
+  const [analysisRun, setAnalysisRun] = useState(0);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState<{ error: boolean; text: string }>();
   const [dirty, setDirty] = useState(false);
@@ -66,6 +70,16 @@ export default function App() {
     setMessage({ error: false, text });
   }
 
+  function setAnalysis(result: Analysis | null) {
+    setAnalysisResult(result);
+    setReviews({});
+    if (result) setAnalysisRun((current) => current + 1);
+  }
+
+  function review(index: number, decision: ReviewDecision) {
+    setReviews((current) => ({ ...current, [index]: decision }));
+  }
+
   function applyProfile(current: Profile | null) {
     setProfile(current);
     setFacts(current?.facts.map(({ section, text }) => ({ section, text })) ?? []);
@@ -80,6 +94,7 @@ export default function App() {
         api.health(), api.profile(), api.jobs(), api.duplicateStats(), api.markets(),
       ]);
       setMode(health.mode);
+      setModel(health.model);
       applyProfile(current);
       setJobs(saved);
       setDuplicateStats(stats);
@@ -270,9 +285,9 @@ export default function App() {
             }
           }}
         />}
-        {view === "job" && <JobWorkspace job={job} result={analysis} mode={mode} isSaved={Boolean(matching)} markets={markets}
+        {view === "job" && <JobWorkspace job={job} result={analysis} analysisRun={analysisRun} mode={mode} model={model} isSaved={Boolean(matching)} markets={markets}
           canUpdate={Boolean(linked) && !matching}
-          hasProfile={Boolean(profile)} onJob={editJob}
+          profile={profile} onJob={editJob}
           onCapture={() => void run("Reading the active tab…", async () => {
             const next = await captureActiveJob();
             setLinkedId(undefined);
@@ -310,9 +325,31 @@ export default function App() {
           })}
           onApplied={matching && !matching.applied_at
             ? () => void run("Recording application…", async () => replace(await api.markApplied(matching.id))) : undefined}
+          reviews={reviews}
+          onReview={review}
+          onSkipRemaining={() => {
+            if (!analysis) return;
+            setReviews((current) => Object.fromEntries(analysis.findings.map((finding, index) =>
+              [index, current[index] ?? skipFinding(finding)])));
+          }}
+          onConfirmEvidence={(index, fact, onSaved) => {
+            if (!profile) return;
+            void run("Saving confirmed evidence…", async () => {
+              const result = await api.addEvidence(profile.revision, fact);
+              setProfile(result.profile);
+              if (result.profile.revision !== profile.revision) {
+                const { section, text } = result.evidence;
+                setFacts((current) => [...current, { section, text }]);
+              }
+              review(index, { included: result.evidence.id });
+              onSaved();
+              notify("Evidence saved to your profile and selected for this resume.");
+            });
+          }}
           onExport={() => {
-            if (analysis) void run("Preparing Word resume…", async () => {
-              await api.exportResume(analysis, matching?.id);
+            if (profile && analysis?.findings.every((_finding, index) => reviews[index])) void run("Preparing Word resume…", async () => {
+              const { selected, omitted } = resumeSelections(reviews);
+              await api.exportResume(profile.revision, selected, omitted, matching?.id);
               if (matching) setJobs(await api.jobs());
               notify("Word resume ready.");
             });

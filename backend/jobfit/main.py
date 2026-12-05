@@ -15,7 +15,7 @@ from .llm import LLM, REQUIREMENTS_PROMPT_VERSION, MockLLM, OpenAILLM, ProviderE
 from .matching import MATCHER_VERSION, analyze
 from .markets import Market, market_reasons
 from .models import (
-    Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmProfile, Duplicate,
+    AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
     ScoreContext, Stage, UpdateStage,
 )
@@ -90,7 +90,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "mode": settings.jobfit_mode}
+        return {
+            "status": "ok", "mode": settings.jobfit_mode,
+            "model": settings.jobfit_openai_model if settings.jobfit_mode == "openai" else None,
+        }
 
     @app.post("/api/resumes/import")
     async def import_resume(file: UploadFile) -> list[Fact]:
@@ -111,6 +114,16 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
     @app.put("/api/profile")
     def put_profile(draft: ConfirmProfile) -> Profile:
         return store.save_profile(draft)
+
+    @app.post("/api/profile/evidence")
+    def add_profile_evidence(draft: ConfirmEvidence) -> AddedEvidence:
+        try:
+            result = store.add_evidence(draft)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        if result is None:
+            raise HTTPException(409, "The profile changed. Reopen the workspace before adding evidence.")
+        return result
 
     @app.delete("/api/profile", status_code=204)
     def delete_profile():
@@ -169,11 +182,15 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
         if profile.revision != selection.profile_revision:
             raise HTTPException(409, "The profile changed. Analyze the job again before exporting.")
         selected = set(selection.evidence_ids)
-        if not selected.issubset({fact.id for fact in profile.facts}):
+        omitted = set(selection.omitted_evidence_ids)
+        if not (selected | omitted).issubset({fact.id for fact in profile.facts}):
             raise HTTPException(422, "Select only entries from the confirmed profile.")
+        if selected & omitted:
+            raise HTTPException(422, "An entry cannot be both selected and omitted.")
         market = store.application_market(selection.application_id) if selection.application_id else None
         emphasis = market.preferences.resume_emphasis if market else "balanced"
-        document = render_resume(profile, selected, emphasis).getvalue()
+        resume_profile = profile.model_copy(update={"facts": [fact for fact in profile.facts if fact.id not in omitted]})
+        document = render_resume(resume_profile, selected, emphasis).getvalue()
         logged = store.save_resume(selection.application_id, profile.revision, document) if selection.application_id \
             else store.log_unlinked_resume(profile.revision)
         if not logged:

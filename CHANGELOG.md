@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Added requirement-by-requirement review with confirmed resume evidence, new profile entries,
+  skip decisions, and tailored Word export.
+- Classified common preferred-skill phrases separately from hard requirements and excluded
+  application instructions from match findings.
+- Exposed the configured backend model in OpenAI Mode and clarified that Demo Mode runs locally.
+
+Verification passed 22 Pytest cases, 3 Playwright cases, and the production extension build.
+
 ## 0.1.0
 
 - Added the Chrome MV3 side panel, FastAPI backend, Demo Mode, editable candidate profile, PDF and

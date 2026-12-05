@@ -95,6 +95,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 progress { width: 100%; height: 10px; accent-color: var(--accent); margin-top: 8px; }
 .reasons, .evidence { margin: 10px 0 14px; padding-left: 20px; line-height: 1.55; }
 .finding, .tracked { padding: 12px 0; border-top: 1px solid var(--line); }
+.review-actions { justify-content: flex-start; }
+.review-status { margin: 8px 0; }
+.evidence-picker { margin-top: 12px; padding: 0 10px 10px; border: 1px solid var(--line); border-radius: 9px; }
 .tracked select { margin-top: 8px; }
 blockquote { margin: 8px 0; padding: 6px 8px; border-left: 2px solid #d5cff7; color: var(--muted); background: #f7f7fb; white-space: pre-wrap; }
 footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }

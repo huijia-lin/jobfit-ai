@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
-    Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmProfile, Duplicate, Evidence,
+    AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
     Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage,
 )
 from .tracking import canonical_url, description_hash, duplicate, enrich
@@ -127,8 +127,20 @@ class Store:
 
     def profile(self) -> Profile | None:
         with self.connect() as connection:
-            row = connection.execute("SELECT payload FROM profile WHERE singleton = 1").fetchone()
+            return self.read_profile(connection)
+
+    @staticmethod
+    def read_profile(connection: sqlite3.Connection) -> Profile | None:
+        row = connection.execute("SELECT payload FROM profile WHERE singleton = 1").fetchone()
         return Profile.model_validate_json(row[0]) if row else None
+
+    @staticmethod
+    def write_profile(connection: sqlite3.Connection, profile: Profile):
+        connection.execute(
+            "INSERT INTO profile VALUES (1, ?) ON CONFLICT(singleton) DO UPDATE SET payload = excluded.payload",
+            (profile.model_dump_json(),),
+        )
+        connection.execute("DELETE FROM analysis_cache")
 
     def save_profile(self, draft: ConfirmProfile) -> Profile:
         profile = Profile(
@@ -137,12 +149,26 @@ class Store:
             facts=[Evidence(id=uuid4(), **fact.model_dump()) for fact in draft.facts],
         )
         with self.connect(write=True) as connection:
-            connection.execute(
-                "INSERT INTO profile VALUES (1, ?) ON CONFLICT(singleton) DO UPDATE SET payload = excluded.payload",
-                (profile.model_dump_json(),),
-            )
-            connection.execute("DELETE FROM analysis_cache")
+            self.write_profile(connection, profile)
         return profile
+
+    def add_evidence(self, draft: ConfirmEvidence) -> AddedEvidence | None:
+        with self.connect(write=True) as connection:
+            profile = self.read_profile(connection)
+            if profile is None or profile.revision != draft.profile_revision:
+                return None
+            existing = next((
+                fact for fact in profile.facts
+                if fact.section == draft.fact.section and fact.text == draft.fact.text
+            ), None)
+            if existing:
+                return AddedEvidence(profile=profile, evidence=existing)
+            if len(profile.facts) >= 300:
+                raise ValueError("The profile has 300 entries. Remove an entry before adding another.")
+            evidence = Evidence(id=uuid4(), **draft.fact.model_dump())
+            profile = profile.model_copy(update={"revision": uuid4(), "facts": [*profile.facts, evidence]})
+            self.write_profile(connection, profile)
+            return AddedEvidence(profile=profile, evidence=evidence)
 
     def delete_profile(self):
         with self.connect(write=True) as connection:
@@ -356,8 +382,8 @@ class Store:
 
     @staticmethod
     def profile_revision(connection: sqlite3.Connection) -> UUID | None:
-        row = connection.execute("SELECT payload FROM profile WHERE singleton = 1").fetchone()
-        return Profile.model_validate_json(row[0]).revision if row else None
+        profile = Store.read_profile(connection)
+        return profile.revision if profile else None
 
     def save_analysis(self, key: str, analysis: Analysis, job: Job, identifier: UUID | None,
                       scoring: ScoreContext, cached: bool, extracted: tuple[str, Requirements] | None) -> bool:

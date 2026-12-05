@@ -1,7 +1,8 @@
-import type { Analysis, ApplicationInput, Duplicate, Fact, Job, Market, Milestone, NeedsSponsorship,
+import type { Analysis, ApplicationInput, Duplicate, Evidence, Fact, Job, Market, Milestone, NeedsSponsorship,
   Profile, SavedJob, Stage, TrackerEvent } from "./types";
 
-const local = "http://127.0.0.1:8000/api";
+const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
+const local = "http://127.0.0.1:" + port + "/api";
 
 async function request(path: string, options?: RequestInit): Promise<Response> {
   let response: Response;
@@ -43,7 +44,7 @@ async function download(response: Response, filename: string) {
 }
 
 export const api = {
-  health: () => json<{ status: string; mode: "demo" | "openai" }>("/health"),
+  health: () => json<{ status: string; mode: "demo" | "openai"; model: string | null }>("/health"),
   profile: () => json<Profile | null>("/profile"),
   importResume: (file: File) => {
     const data = new FormData();
@@ -52,15 +53,17 @@ export const api = {
   },
   saveProfile: (facts: Fact[], needs_sponsorship: NeedsSponsorship) =>
     json<Profile>("/profile", payload("PUT", { confirmed: true, facts, needs_sponsorship })),
+  addEvidence: (profile_revision: string, fact: Fact) =>
+    json<{ profile: Profile; evidence: Evidence }>("/profile/evidence", payload("POST", { profile_revision, confirmed: true, fact })),
   deleteProfile: () => request("/profile", { method: "DELETE" }),
   analyze: (job: Job, applicationId?: string) => json<Analysis>(
     "/analysis" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
   ),
-  exportResume: async (analysis: Analysis, application_id?: string) => {
-    const evidence_ids = [...new Set(analysis.findings.flatMap((finding) => finding.evidence.map(({ id }) => id)))];
+  exportResume: async (profile_revision: string, evidence_ids: string[], omitted_evidence_ids: string[], application_id?: string) => {
     const response = await request("/resumes/export", payload("POST", {
-      profile_revision: analysis.profile_revision,
+      profile_revision,
       evidence_ids,
+      omitted_evidence_ids,
       application_id,
     }));
     await download(response, "jobfit-resume.docx");

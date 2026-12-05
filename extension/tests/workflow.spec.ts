@@ -1,31 +1,54 @@
 import { chromium, expect, test } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
-test("MV3 side panel imports, captures, analyzes, exports, detects and tracks an application", async ({ request }) => {
+test("MV3 side panel reviews evidence, exports and tracks an application", async ({ request, baseURL }) => {
   const temp = await mkdtemp(join(tmpdir(), "jobfit-workflow-"));
-  const extension = resolve("dist");
-  const context = await chromium.launchPersistentContext(join(temp, "chrome"), {
-    channel: "chromium",
-    headless: true,
-    acceptDownloads: true,
-    args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension],
-  });
   try {
+    const extension = join(temp, "dist");
+    const testOrigin = new URL(baseURL!);
+    execFileSync(process.execPath, ["node_modules/vite/bin/vite.js", "build", "--mode", "test", "--outDir", extension], {
+      env: { ...process.env, VITE_JOBFIT_TEST_API_PORT: testOrigin.port },
+    });
+    const manifestPath = join(extension, "manifest.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.content_security_policy.extension_pages =
+      manifest.content_security_policy.extension_pages.replace("http://127.0.0.1:8000", testOrigin.origin);
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    const context = await chromium.launchPersistentContext(join(temp, "chrome"), {
+      channel: "chromium",
+      headless: true,
+      acceptDownloads: true,
+      args: ["--disable-extensions-except=" + extension, "--load-extension=" + extension],
+    });
+    try {
+      await verifyWorkflow(context, temp, request, testOrigin.origin);
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
+});
+
+async function verifyWorkflow(context: import("@playwright/test").BrowserContext, temp: string,
+  request: import("@playwright/test").APIRequestContext, origin: string) {
     const python = process.env.JOBFIT_TEST_PYTHON ?? "../backend/.venv/bin/python";
     const fixture = join(temp, "synthetic.docx");
     execFileSync(python, ["../evaluation/make_resume.py", fixture]);
     const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
     const extensionId = new URL(worker.url()).host;
-    const posting = "http://127.0.0.1:8000/fixture/job?utm_source=test&jobId=42";
+    const posting = origin + "/fixture/job?utm_source=test&jobId=42";
     await context.route("**/fixture/job?*", (route) => route.fulfill({ contentType: "text/html", body: [
       "<html><head><title>Data Analyst</title></head><body><main><h1>Data Analyst</h1>",
       "<div data-testid='company-name'>Example Analytics Inc.</div>",
       "<section id='job-description'><p>Location: Seattle, WA</p><p>Requisition ID: R-42</p>",
       "<h2>Required skills</h2><p>Python and SQL</p><p>Visa sponsorship is available.</p>",
       "<p>Salary range: USD 90,000 to USD 110,000 annually.</p>",
+      "<p>Tableau is a plus.</p><p>ETL would be advantageous.</p>",
+      "<p>Only shortlisted candidates will be notified.</p>",
       "<p hidden>Unverified hidden requirement: COBOL.</p>",
       "<p style='opacity:0'>Unverified hidden requirement: Rust.</p>",
       "</section></main></body></html>",
@@ -63,15 +86,38 @@ test("MV3 side panel imports, captures, analyzes, exports, detects and tracks an
     await expect(panel.getByRole("heading", { name: "New opportunity" })).toBeVisible();
     await panel.getByRole("button", { name: "Save job", exact: true }).click();
     await panel.getByRole("button", { name: "Analyze fit" }).click();
-    await expect(panel.getByLabel("Priority S")).toBeVisible();
+    await expect(panel.getByLabel("Priority A")).toBeVisible();
     await expect(panel.getByText("Explicitly supported")).toBeVisible();
     await expect(panel.getByText("Built Python and SQL pipelines", { exact: false }).first()).toBeVisible();
 
+    const exportButton = panel.getByRole("button", { name: "Download tailored Word resume" });
+    await expect(exportButton).toBeDisabled();
+    const pythonFinding = panel.locator("article.finding").filter({ hasText: "Python · Required" });
+    await pythonFinding.getByRole("button", { name: "I meet this · Add evidence" }).click();
+    await pythonFinding.getByLabel("Confirmed profile entry").selectOption({ label: "Experience · Built Python and SQL pipelines for 3 internal reports." });
+    await pythonFinding.getByRole("button", { name: "Include selected entry" }).click();
+    await expect(pythonFinding.getByText("Included:")).toBeVisible();
+    const etlFinding = panel.locator("article.finding").filter({ hasText: "ETL would be advantageous." });
+    await etlFinding.getByRole("button", { name: "I meet this · Add evidence" }).click();
+    await etlFinding.getByLabel("Describe your actual experience").fill("Designed an ETL workflow for a fictional reporting project.");
+    await etlFinding.getByRole("button", { name: "Confirm & add to resume" }).click();
+    await expect(etlFinding.getByText("Included:")).toBeVisible();
+    const tableauFinding = panel.locator("article.finding").filter({ hasText: "Tableau is a plus." });
+    await tableauFinding.getByRole("button", { name: "Skip" }).click();
+    await expect(tableauFinding.getByText("Skipped for this resume.")).toBeVisible();
+    await panel.getByRole("button", { name: "Skip remaining (1)", exact: true }).click();
     const download = panel.waitForEvent("download");
     await panel.getByRole("button", { name: "Download tailored Word resume" }).click();
-    expect((await download).suggestedFilename()).toBe("jobfit-resume.docx");
+    const exported = await download;
+    expect(exported.suggestedFilename()).toBe("jobfit-resume.docx");
+    const resumePath = join(temp, "tailored.docx");
+    await exported.saveAs(resumePath);
+    const text = execFileSync(python, ["-c", "import sys; from docx import Document; print('\\n'.join(item.text for item in Document(sys.argv[1]).paragraphs))", resumePath], { encoding: "utf8" });
+    expect(text).toContain("Designed an ETL workflow for a fictional reporting project.");
+    expect(text).toContain("Built Python and SQL pipelines for 3 internal reports.");
+    expect(text).not.toContain("Created a Tableau dashboard");
     await expect(panel.getByText("Word resume ready.")).toBeVisible();
-    const tracked = await (await request.get("http://127.0.0.1:8000/api/jobs")).json();
+    const tracked = await (await request.get("/api/jobs")).json();
     expect(tracked[0].stage).toBe("resume_generated");
     expect(tracked[0].applied_at).toBeNull();
     await panel.getByRole("button", { name: "Mark as Applied", exact: true }).click();
@@ -79,7 +125,7 @@ test("MV3 side panel imports, captures, analyzes, exports, detects and tracks an
 
     await panel.getByRole("button", { name: "Read active tab" }).click();
     await expect(panel.getByRole("heading", { name: "Already applied" })).toBeVisible();
-    await expect(panel.getByText(/Previous match 100%/)).toBeVisible();
+    await expect(panel.getByText(/Previous match 75%/)).toBeVisible();
     await panel.getByRole("button", { name: "View previous application" }).click();
     await expect(panel.getByRole("heading", { name: "Application dashboard" })).toBeVisible();
     await panel.getByRole("combobox", { name: "Market filter" }).selectOption("hk");
@@ -89,8 +135,4 @@ test("MV3 side panel imports, captures, analyzes, exports, detects and tracks an
     const csv = panel.waitForEvent("download");
     await panel.getByRole("button", { name: "Export CSV" }).click();
     expect((await csv).suggestedFilename()).toBe("jobfit-applications.csv");
-  } finally {
-    await context.close();
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+}

@@ -48,10 +48,21 @@ class Evidence(Fact):
     id: UUID
 
 
+class ConfirmEvidence(Model):
+    profile_revision: UUID
+    confirmed: Literal[True]
+    fact: Fact
+
+
 class Profile(Model):
     revision: UUID
     needs_sponsorship: Literal["yes", "no", "unsure"]
     facts: list[Evidence]
+
+
+class AddedEvidence(Model):
+    profile: Profile
+    evidence: Evidence
 
 
 Salary = Annotated[Decimal, Field(ge=0, max_digits=14, decimal_places=2, allow_inf_nan=False)]
@@ -249,4 +260,5 @@ class Analysis(Model):
 class ExportSelection(Model):
     profile_revision: UUID
     evidence_ids: list[UUID] = Field(max_length=300)
+    omitted_evidence_ids: list[UUID] = Field(default_factory=list, max_length=300)
     application_id: UUID | None = None

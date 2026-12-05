@@ -9,7 +9,10 @@
 - FastAPI uses Pydantic contracts. The backend provider interface supports deterministic Demo Mode
   and OpenAI Structured Outputs. The resume classifier can assign sections to source line indices.
   The matching pipeline checks requirements against the JD and cites confirmed profile entries
-  directly. DOCX generation copies confirmed text and emphasizes relevant entries.
+  directly. The user can review each requirement, select confirmed evidence, confirm a new fact, or
+  skip the requirement. DOCX generation copies confirmed text and applies these export selections.
+  Review choices are kept in the current panel. Confirmed additions are stored in the profile, while
+  skipped evidence is omitted only from that export. A shared entry stays when selected elsewhere.
 - The SQLite store uses immediate transactions for check-and-save, timestamps, snapshot creation,
   merge and deletion. Foreign keys own linked records. Loopback networking and origin and host
   validation establish the local boundary. Newly created databases have owner-only permissions.

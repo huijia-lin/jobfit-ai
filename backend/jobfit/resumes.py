@@ -118,7 +118,7 @@ def render_resume(profile: Profile, selected: set[UUID], emphasis: str = "balanc
             document.add_heading(SECTION_TITLES[fact.section], level=1)
         paragraph = document.add_paragraph()
         run = paragraph.add_run(fact.text)
-        if fact.section in {Section.SKILL, Section.EXPERIENCE, Section.PROJECT} and (fact.id in selected or fact.section == emphasis):
+        if fact.id in selected or fact.section == emphasis:
             run.bold = True
         previous = fact.section
     result = BytesIO()

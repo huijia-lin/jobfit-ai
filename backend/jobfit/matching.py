@@ -2,20 +2,27 @@ import re
 
 from .models import Analysis, Finding, Job, Profile, Requirement, Requirements, Section, Sponsorship
 
-MATCHER_VERSION = "matching-v1"
+MATCHER_VERSION = "matching-v2"
 
 SKILLS = (
     "Python", "SQL", "Java", "JavaScript", "TypeScript", "React", "Node.js", "C++", "C#",
     "Go", "Rust", "HTML", "CSS", "FastAPI", "Django", "Flask", "AWS", "Azure", "GCP",
     "Docker", "Kubernetes", "Terraform", "Linux", "Git", "CI/CD", "REST", "GraphQL",
     "PostgreSQL", "SQLite", "MongoDB", "Redis", "Snowflake", "Databricks", "Spark",
-    "Pandas", "NumPy", "Tableau", "Power BI", "Excel", "dbt", "Airflow",
+    "Pandas", "NumPy", "Tableau", "Power BI", "DAX", "ETL", "data warehousing", "Excel", "dbt", "Airflow",
     "PyTorch", "TensorFlow", "machine learning", "data analysis", "data modeling",
     "A/B testing", "statistics", "Figma", "user research", "project management",
     "Agile", "Scrum", "Salesforce", "SEO", "financial modeling",
 )
 REQUIRED = re.compile(r"\b(?:must|required|minimum|mandatory|at least|essential)\b|必须|必需|至少|硬性", re.I)
-OPTIONAL = re.compile(r"\b(?:preferred|nice to have|optional|a plus|bonus|not required)\b|优先|加分|非必", re.I)
+OPTIONAL = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|optional|a plus|bonus|advantageous|desirable|"
+                      r"an advantage|not required)\b|优先|加分|非必", re.I)
+APPLICATION_INSTRUCTIONS = re.compile(
+    r"\b(?:apply now|how to apply|please apply|applying directly|submit your (?:application|resume|cv)|"
+    r"upload your (?:resume|cv)|(?:please )?contact .+ for (?:details|information)|"
+    r"only shortlisted (?:candidates|applicants)|confidential (?:chat|discussion))\b"
+    r"|投递方式|申请方式|点击申请|仅通知入围", re.I,
+)
 COMPLEX_CONDITION = re.compile(
     r"\b(?:years?|degree|bachelor|master|phd|clearance|certificat\w*|licen[cs]e|"
     r"citizen\w*|work authori[sz]ation|authorized to work|right to work|"
@@ -68,6 +75,9 @@ def clauses(description: str) -> list[str]:
 def requirement_lines(description: str):
     required_section = False
     for line in clauses(description):
+        if APPLICATION_INSTRUCTIONS.search(line):
+            required_section = False
+            continue
         heading = line.strip(" #:\t：").lower()
         if re.match(r"^(?:location|job location|company|employer|salary(?: range)?|base salary|pay range|"
                     r"compensation|job (?:id|type|number)|requisition(?: id| number)?|employment type|"
@@ -81,8 +91,10 @@ def requirement_lines(description: str):
                        "about us", "what you'll do", "岗位职责", "加分项"}:
             required_section = False
             continue
-        hard = bool((required_section or REQUIRED.search(line)) and not OPTIONAL.search(line))
-        yield line, hard
+        for item in re.split(r"[;；]", line):
+            item = item.strip()
+            if item:
+                yield item, bool((required_section or REQUIRED.search(item)) and not OPTIONAL.search(item))
 
 
 def mock_requirements(description: str) -> Requirements:
