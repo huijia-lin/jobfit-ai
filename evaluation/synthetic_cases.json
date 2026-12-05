@@ -1,0 +1,45 @@
+{
+  "profile": [
+    {"section": "contact", "text": "Alex Demo"},
+    {"section": "experience", "text": "Built Python and SQL pipelines for 3 internal reports."},
+    {"section": "project", "text": "Created a Tableau dashboard for a synthetic portfolio project."},
+    {"section": "skill", "text": "Python, SQL, Tableau"}
+  ],
+  "jobs": [
+    {
+      "name": "explicit-denial",
+      "job": {
+        "title": "Data Analyst",
+        "company": "Example Analytics Inc.",
+        "description": "Location: Seattle, WA\nRequisition ID: R-2048\nRequirements\nPython and SQL\nAt least 4 years of experience.\nWe cannot provide visa sponsorship.\nSalary range: USD 90,000 to USD 110,000 annually.",
+        "url": "https://job-boards.greenhouse.io/example/jobs/10101?utm_source=demo"
+      },
+      "market": "us",
+      "visa": "not_supported",
+      "priority": "C"
+    },
+    {
+      "name": "explicit-support",
+      "job": {
+        "title": "Data Analyst",
+        "company": "Example Analytics",
+        "description": "Location: Kowloon, Hong Kong\nRequisition ID: HK-773\nRequired skills\nPython and SQL\nVisa sponsorship is available.\nSalary range: HKD 32,000–45,000 per month.",
+        "url": "https://jobs.lever.co/example/11111111-1111-1111-1111-111111111111"
+      },
+      "market": "hk",
+      "visa": "supported",
+      "priority": "S"
+    },
+    {
+      "name": "uncertain",
+      "job": {
+        "title": "Reporting Analyst",
+        "company": "Synthetic Reports",
+        "description": "Required skills\nPython and SQL\nVisa sponsorship may be considered on a case-by-case basis."
+      },
+      "market": null,
+      "visa": "unknown",
+      "priority": "B"
+    }
+  ]
+}
