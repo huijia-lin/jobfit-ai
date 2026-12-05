@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "JobFit AI",
+  "description": "Review job fit, ground resume tailoring in confirmed experience, and track applications.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": [
+    "https://*.greenhouse.io/*", "https://*.lever.co/*",
+    "https://jobs.ashbyhq.com/*", "https://*.myworkdayjobs.com/*"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Open JobFit AI" },
+  "side_panel": { "default_path": "index.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src http://127.0.0.1:8000"
+  }
+}

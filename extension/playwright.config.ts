@@ -1,0 +1,22 @@
+import { defineConfig } from "@playwright/test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const temp = mkdtempSync(join(tmpdir(), "jobfit-e2e-"));
+process.on("exit", () => rmSync(temp, { recursive: true, force: true }));
+
+export default defineConfig({
+  testDir: "./tests",
+  workers: 1,
+  timeout: 45_000,
+  reporter: "list",
+  webServer: {
+    command: (process.env.JOBFIT_TEST_PYTHON ?? "./.venv/bin/python") +
+      " -m uvicorn jobfit.main:create_app --factory --host 127.0.0.1 --port 8000",
+    cwd: "../backend",
+    url: "http://127.0.0.1:8000/api/health",
+    env: { JOBFIT_MODE: "demo", JOBFIT_DB_PATH: join(temp, "test.sqlite3") },
+    reuseExistingServer: false,
+  },
+});

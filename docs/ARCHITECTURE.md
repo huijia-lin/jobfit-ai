@@ -1,0 +1,60 @@
+# Architecture and data design
+
+## Runtime boundaries
+
+- The React and TypeScript side panel contains the profile editor, job workspace, duplicate alert,
+  dashboard and market settings. Its Manifest V3 worker observes supported ATS job pages only
+  after an explicit host grant. Automatic checks send visible posting fields to the loopback API
+  for deterministic detection. They make no OpenAI requests and create no application records.
+- FastAPI uses Pydantic contracts. The backend provider interface supports deterministic Demo Mode
+  and OpenAI Structured Outputs. The resume classifier can assign sections to source line indices.
+  The matching pipeline checks requirements against the JD and cites confirmed profile entries
+  directly. DOCX generation copies confirmed text and emphasizes relevant entries.
+- The SQLite store uses immediate transactions for check-and-save, timestamps, snapshot creation,
+  merge and deletion. Foreign keys own linked records. Loopback networking and origin and host
+  validation establish the local boundary. Newly created databases have owner-only permissions.
+
+## Persistent records
+
+| Table | Role |
+| --- | --- |
+| `profile` | Confirmed profile facts, evidence IDs and profile revision. |
+| `applications` | Current editable application record keyed by UUID, including posting, market, salary, status and dates. |
+| `markets` | Configured market identities and preferences keyed by stable slug. Starter markets are US and Hong Kong. |
+| `resumes` | Generated Word versions keyed by UUID and associated with an application. The current record holds the latest reference. |
+| `analysis_cache` | Seven-day result cache scoped to input, profile, provider, model, prompt, matcher and market preferences. |
+| `requirements_cache` | Reuses JD requirement extraction for the same description and provider versions after candidate or market changes. |
+| `application_scoring` | Attached scoring context with version identifiers and required and optional skill coverage. |
+| `application_events` | Timestamped local events with provenance, indexed by application UUID and time. |
+| `application_snapshots` | Application-time feature payloads, including the original application ID. |
+| `duplicate_checks` | Daily distinct observations by hashed posting identity, retaining latest result and market at check time. |
+
+The first explicit submission action writes the application timestamp, snapshot and event together.
+Profile, posting, market or scoring edits preserve historical snapshots. A merge reassigns ownership
+of snapshots while preserving captured payloads and the original ID. Legacy saved rows can migrate at
+startup. Application dates that were never recorded remain unknown.
+
+Tracked checks record view and duplicate events. Generated resumes and analyses record events even
+before a posting is saved. Outcomes come from user-entered milestones or status transitions, with
+distinct provenance. Application deletion removes linked history and generated documents. Workspace
+deletion also removes unlinked activity and observation counts.
+
+## Decisions and trade-offs
+
+1. **Local-first SQLite.** One database supports a simple portfolio demo. Its API trusts the local
+   machine and has no account system. A public hosting design requires authentication and isolation.
+2. **Deterministic duplicate checks.** Company and requisition, or canonical URL, can confirm identity.
+   Location and title, description hash, or conflicting IDs produce possible duplicates. Merge takes
+   explicit confirmation. A future opt-in similarity provider can propose weak candidates.
+3. **Verbatim tailoring.** Export preserves facts, values, and order. Exact lexical matching favors
+   auditable evidence and may miss synonyms. Skills are coverage heuristics. Salaries retain decimal
+   values and units. Unknown currencies and materially different periods are never converted silently.
+4. **Mutable records with immutable snapshots.** JSON payloads allow local schema evolution. A future
+   analytics store can project snapshots and events into typed fact tables without rewriting history.
+5. **Market-aware local checks.** A market is identified by country or region and configurable aliases.
+   Ambiguous postings remain unassigned. Users can override detection in the workspace or records.
+   Local matching uses sponsorship, authorization, language and comparable salary preferences.
+6. **Future integrations use a separate source boundary.** Confirmation sources produce proposals for
+   review. Interviews can use their own IDs with an application UUID as a one-to-many foreign key.
+   Gmail, research, report generation, experiments and predictive models are tracked in the
+   [roadmap](../ROADMAP.md).

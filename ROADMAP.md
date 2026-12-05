@@ -1,0 +1,87 @@
+# JobFit AI roadmap
+
+## P0 · Local MVP
+
+Ship the Chrome side panel with resume import, confirmed candidate facts, visible-tab JD capture,
+sponsorship screening, evidence-backed analysis, factual Word export, and the Smart Job Tracker.
+Use local Demo Mode for portfolio walkthroughs and synthetic fixtures for testing.
+
+Capture timestamped job views, analysis, duplicate detection, resume generation, application submission,
+recruiter response, interview invitation and completion, rejection, and offer. Preserve an immutable
+application-time snapshot with the market, market preferences, job category, seniority, industry,
+location, compensation, sponsorship, JD, profile revision, scoring components, algorithm and prompt
+versions, resume version, application channel and any future experiment assignment.
+
+Support configurable market identities and market-specific preferences, dashboard cohorts, currency
+separation, and unknown eligibility. Keep job market independent of candidate residence.
+
+## P1 · Manual interviews
+
+- Add an interview record keyed by its own UUID and linked to an application UUID. Allow multiple
+  rounds per application. Keep manual edits and source provenance per round.
+- Record company, role and requisition ID, start time and IANA time zone, interview stage and
+  format, duration, recruiter and interviewer details, meeting link, preparation instructions,
+  and an optional original email reference. Leave unavailable fields empty.
+- Keep a calendar-style view and an interview timeline within each application. Use the same
+  deterministic identity checks for pre-linking. Ask the user to choose the application when the
+  match is ambiguous. Define how record merges and deletes update interview links transactionally.
+
+## P2 · Authorized recruitment email
+
+- Add optional Gmail OAuth with explicit opt-in and the minimum scopes needed for the enabled
+  workflow. Make the requested mailbox access and deletion behavior clear before connecting.
+- Classify authorized messages as application confirmations, recruiter screens, assessments,
+  interview invitations, rejections, or offers. Extract P1 fields as structured candidates and
+  preserve an opaque original-message reference plus evidence for candidate fields.
+- Feed proposed changes into the confirmation source interface and a review queue. Deduplicate
+  imported messages and require user selection for ambiguous records. Support revocation,
+  disconnect and deletion of imported details. Keep email contents and OAuth secrets out of logs.
+
+## P3 · Interview research and preparation
+
+- Let users start a research run for a recorded interview. Use authorized search APIs and public,
+  accessible sources. Cover company, role and team experiences, technical assessments, behavioral
+  questions, business cases, and official preparation guidance.
+- Prefer recent, relevant, credible material. Store source URL, publication and retrieval dates,
+  supporting evidence, and applicability to the role or team. Deduplicate reports and questions.
+  Label questions as source-backed reports, inferred questions, or generated practice. Respect
+  authentication, paywalls and other access restrictions.
+- Use the saved JD, confirmed profile, tailored resume version, gaps, format, and available prep
+  time to generate technical and behavioral exercises, evidence-linked STAR prompts, business
+  cases, and a study plan. Preserve candidate facts when proposing stories.
+- Save, update, regenerate and export a self-contained responsive HTML report. Include the
+  interview overview and countdown, JD and key requirements, fit and gaps, historical reports,
+  categorized searchable questions, prep exercises, study plan, progress, notes, and sources.
+  Render external content as escaped text, validate URL schemes, and bundle only trusted scripts.
+  Preserve notes and completion state when regenerating the report.
+
+## P4 · Analytics and feedback
+
+- Measure application-to-interview and interview-to-offer conversion, score versus interview
+  outcomes, and resume-version performance. Capture research relevance, question coverage,
+  preparation completion, research latency and API costs.
+- Allow manual recording of actual questions and outcomes. Preserve their provenance and use
+  consented feedback for evaluation, separate from generated practice data.
+- Keep recruiter and interviewer details, meeting links, notes and reports private. Limit data
+  retention, support deletion across linked records, and use synthetic examples in public artifacts.
+
+## Conversion intelligence and experimentation
+
+- Build cohort analysis for category, industry, market, location, seniority, sponsorship, referral
+  versus direct application, score range, and resume version. Measure time to response and API cost
+  per application and interview. Keep pending records distinct from explicit rejections. Define
+  comparable observation windows and document right censoring, missing values and denominators.
+- Randomize eligible, comparable opportunities into one experiment arm before submission. Record
+  assignment and treatment version. Compare generic versus tailored resumes, summary strategies,
+  technical versus business positioning, and versioned analysis algorithms or prompts. Never submit
+  twice to one requisition for a test.
+- Evaluate interview probability and calibration, Bayesian conversion estimates, feature importance,
+  survival models, recommendations, and adaptive application strategy. Start with shared models and
+  market features. Evaluate market-specific models when market-level validation data is adequate.
+- Track sample sizes, uncertainty, data quality, selection bias, drift and out-of-sample performance.
+  Fit scores remain evidence coverage heuristics until a separately validated outcome model exists.
+
+## Public distribution
+
+Prepare Chrome Web Store assets, privacy disclosures and an authenticated deployment design if hosting
+is introduced. Review the staged files and full Git history for sensitive data before publication.

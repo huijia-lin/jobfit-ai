@@ -1,0 +1,76 @@
+# JobFit AI
+
+JobFit AI is a local-first Chrome side panel for comparing job postings with a user-confirmed resume, tailoring a factual Word export, and managing applications across hiring markets.
+
+| Workspace | What it does |
+| --- | --- |
+| Candidate profile | Imports text-based PDF or Word DOCX, gives users an editable draft, and requires confirmation before use. |
+| Fit analysis | Captures visible postings, cites JD and confirmed profile text, flags hard requirements for review, screens sponsorship, and recommends an S–C priority. |
+| Word export | Emphasizes relevant confirmed facts in their original wording. Saved applications retain downloadable resume versions. |
+| Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
+| Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
+
+## Quick start
+
+Requirements are Python 3.12+, Node.js 22.12+ (Node 22 LTS recommended), and Chrome 116+.
+
+```sh
+python3 -m venv backend/.venv
+backend/.venv/bin/python -m pip install -r backend/requirements-dev.txt
+cd backend
+.venv/bin/python -m uvicorn jobfit.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, from the repository root:
+
+```sh
+cd extension
+npm ci
+npm run build
+```
+
+1. Open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
+2. Select `extension/dist`. Pin **JobFit AI** to the toolbar and open it from a posting.
+3. In **Profile**, import a resume, edit the entries, and choose **Confirm & save**.
+4. In **Workspace**, choose **Read active tab** or paste a description. Review the capture, save the posting, analyze fit, and download the tailored Word resume.
+5. In **Tracker**, use **Mark as Applied** after submitting. Status changes and logged activity build the history. **Markets** manages per-market preferences and custom markets.
+
+To opt into automatic duplicate checks, select **Enable** in the side panel and grant access to supported ATS pages on Greenhouse, Lever, Ashby and Workday. For other pages use toolbar-triggered capture or manual paste. Open JobFit from the target tab again if Chrome revoked temporary access.
+
+## Synthetic demo and tests
+
+From the repository root, generate a fictional Word resume and serve the demo posting:
+
+```sh
+backend/.venv/bin/python evaluation/make_resume.py /tmp/jobfit-demo.docx
+cd extension
+npm run dev
+```
+
+Open `http://127.0.0.1:5173/demo-posting.html` in Chrome and run the quick-start workflow with the generated resume. The labeled corpus in [evaluation/synthetic_cases.json](evaluation/synthetic_cases.json) covers support, denial and ambiguous sponsorship across markets.
+
+```sh
+backend/.venv/bin/python -m pytest -c backend/pytest.ini -q
+cd extension
+npx playwright install chromium --no-shell
+npm run build
+npm test
+```
+
+Stop any local backend before running Playwright. Its server uses port 8000 and a temporary Demo Mode database. The browser test loads the built MV3 extension in isolated Chromium and injects into a synthetic job tab. The installed Chrome toolbar gesture and optional ATS permission prompt remain manual checks.
+
+## OpenAI mode and data
+
+Demo Mode works without credentials. For OpenAI mode, copy `.env.example` to `.env`, set `JOBFIT_MODE=openai` and `OPENAI_API_KEY`, and restart the API. Use a model with [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). The backend passes `store=False` on Responses API requests. In OpenAI mode, importing sends extracted resume text for classification and analysis sends the JD for requirement extraction. Candidate matching and document generation run in the backend. Credentials are available only to the API process.
+
+The API is designed for a single local user and binds to loopback. SQLite stores confirmed facts, postings, application activity, snapshots, market settings and saved exports. Unsaved edits live in memory. Use **Delete profile**, application deletion, or **Delete workspace data** to manage local data. Workspace deletion clears all applications, files and events and resets market preferences. Existing downloads and external backups require separate deletion.
+
+## Scope and limitations
+
+- PDF extraction requires selectable text. Legacy Word `.doc`, scanned PDFs and OCR are outside the MVP. Review multi-column layouts and split lines after import.
+- Coverage scores and priorities are heuristics. Verify incomplete hard requirements, unknown visa status and market eligibility before applying.
+- Duplicate detection uses normalized company and requisition ID, canonical URL, role and location, and description hash. Weak matches need user review and confirmation before merging.
+- Market inference uses the posting's location and configured aliases. Edit ambiguous assignments. Salary comparisons require the same currency and period. Dashboard conversions are descriptive across available history and may include pending cohorts.
+- The extension reads visible text. The local MVP has no job-board search crawler, Gmail connection, automatic application submission, account system or hosted backend.
+
+See [Architecture and data design](docs/ARCHITECTURE.md), [API reference](docs/API.md), [Roadmap](ROADMAP.md), and [Changelog](CHANGELOG.md).

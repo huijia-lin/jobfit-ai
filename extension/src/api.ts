@@ -1,0 +1,90 @@
+import type { Analysis, ApplicationInput, Duplicate, Fact, Job, Market, Milestone, NeedsSponsorship,
+  Profile, SavedJob, Stage, TrackerEvent } from "./types";
+
+const local = "http://127.0.0.1:8000/api";
+
+async function request(path: string, options?: RequestInit): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(local + path, { ...options, signal: AbortSignal.timeout(40_000) });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      throw new Error("The request timed out. Please try again.");
+    }
+    throw new Error("JobFit API is unreachable. Start it on 127.0.0.1:8000, then try again.");
+  }
+  if (!response.ok) {
+    const { detail, duplicate } = await response.json().catch(() => ({}));
+    const message = typeof detail === "string" ? detail : Array.isArray(detail)
+      ? detail.map((item) => item.msg).join(" · ")
+      : "JobFit could not complete the request.";
+    throw Object.assign(new Error(message), { duplicate: duplicate as Duplicate | undefined });
+  }
+  return response;
+}
+
+async function json<Result>(path: string, options?: RequestInit): Promise<Result> {
+  return (await request(path, options)).json() as Promise<Result>;
+}
+
+function payload(method: string, body: unknown): RequestInit {
+  return { method, body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
+}
+
+async function download(response: Response, filename: string) {
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export const api = {
+  health: () => json<{ status: string; mode: "demo" | "openai" }>("/health"),
+  profile: () => json<Profile | null>("/profile"),
+  importResume: (file: File) => {
+    const data = new FormData();
+    data.append("file", file);
+    return json<Fact[]>("/resumes/import", { method: "POST", body: data });
+  },
+  saveProfile: (facts: Fact[], needs_sponsorship: NeedsSponsorship) =>
+    json<Profile>("/profile", payload("PUT", { confirmed: true, facts, needs_sponsorship })),
+  deleteProfile: () => request("/profile", { method: "DELETE" }),
+  analyze: (job: Job, applicationId?: string) => json<Analysis>(
+    "/analysis" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
+  ),
+  exportResume: async (analysis: Analysis, application_id?: string) => {
+    const evidence_ids = [...new Set(analysis.findings.flatMap((finding) => finding.evidence.map(({ id }) => id)))];
+    const response = await request("/resumes/export", payload("POST", {
+      profile_revision: analysis.profile_revision,
+      evidence_ids,
+      application_id,
+    }));
+    await download(response, "jobfit-resume.docx");
+  },
+  jobs: () => json<SavedJob[]>("/jobs"),
+  saveJob: (job: Job, discovered = false) =>
+    json<SavedJob>("/jobs" + (discovered ? "?discovered=true" : ""), payload("POST", job)),
+  updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
+  setStage: (id: string, stage: Stage) => json<SavedJob>("/jobs/" + id, payload("PATCH", { stage })),
+  markApplied: (id: string) => json<SavedJob>("/jobs/" + id + "/applied", { method: "POST" }),
+  merge: (keepId: string, duplicateId: string) =>
+    json<SavedJob>("/jobs/" + keepId + "/merge", payload("POST", { confirmed: true, duplicate_id: duplicateId })),
+  duplicate: (job: Job, track = false) => json<Duplicate>("/jobs/duplicates", payload("POST", { job, track })),
+  duplicateStats: (market?: string) => json<Partial<Record<Duplicate["result"], number>>>(
+    "/jobs/duplicate-stats" + (market ? "?market_id=" + encodeURIComponent(market) : ""),
+  ),
+  previousResume: async (id: string) => download(await request("/jobs/" + id + "/resume"), "jobfit-resume.docx"),
+  exportCsv: async (market?: string) => download(await request(
+    "/jobs/export.csv" + (market ? "?market_id=" + encodeURIComponent(market) : ""),
+  ), "jobfit-applications.csv"),
+  events: (id: string) => json<TrackerEvent[]>("/jobs/" + id + "/events"),
+  addEvent: (id: string, kind: Milestone) => json<SavedJob>("/jobs/" + id + "/events", payload("POST", { kind })),
+  markets: () => json<Market[]>("/markets"),
+  saveMarket: (market: Market) => json<Market>("/markets/" + market.id, payload("PUT", market)),
+  deleteJob: (id: string) => request("/jobs/" + id, { method: "DELETE" }),
+  deleteAll: () => request("/data", { method: "DELETE" }),
+};
