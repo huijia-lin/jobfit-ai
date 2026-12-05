@@ -7,7 +7,8 @@ const local = "http://127.0.0.1:" + port + "/api";
 async function request(path: string, options?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(local + path, { ...options, signal: AbortSignal.timeout(40_000) });
+    const timeout = path.startsWith("/analysis") ? 65_000 : 40_000;
+    response = await fetch(local + path, { ...options, signal: AbortSignal.timeout(timeout) });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
       throw new Error("The request timed out. Please try again.");

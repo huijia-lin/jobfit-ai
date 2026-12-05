@@ -62,7 +62,20 @@ Playwright runs a separate API on port 8765 with a temporary Demo Mode database.
 
 ## OpenAI mode and data
 
-Demo Mode uses local rules and works without credentials. For OpenAI mode, copy `.env.example` to `.env`, set `JOBFIT_MODE=openai` and `OPENAI_API_KEY`, and restart the API. The extension shows the backend model configured by `JOBFIT_OPENAI_MODEL`. Use a model with [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs). The backend passes `store=False` on Responses API requests. In OpenAI mode, importing sends extracted resume text for classification and analysis sends the JD for requirement extraction. Candidate matching and document generation run in the backend. Credentials are available only to the API process.
+Demo Mode uses local keyword rules and works without credentials. For OpenAI mode:
+
+1. Copy `.env.example` to a private `.env` in the repository root. Set `JOBFIT_MODE=openai`
+   and `OPENAI_API_KEY` there. The key is read only by the backend. The project ignores `.env` in Git.
+2. Restart the API **without** the `JOBFIT_MODE=demo` prefix. That prefix overrides `.env`.
+3. Reopen the side panel and confirm it says **OpenAI mode**. The backend model is configurable
+   through `JOBFIT_OPENAI_MODEL` and must support [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+In OpenAI mode, resume import sends extracted text for classification. Analysis sends the JD
+for requirement extraction, then sends the extracted requirements and relevant confirmed experience,
+project, skill and education entries for evidence matching. Contact entries and market preferences
+are excluded from analysis requests. The backend checks every source quote, applies scoring and
+sponsorship rules, and renders Word resumes locally. It passes `store=False` to the Responses API.
+Provider failures are surfaced in the extension. Re-running identical analysis can use the local cache.
 
 The API is designed for a single local user and binds to loopback. SQLite stores confirmed facts, postings, application activity, snapshots, market settings and saved exports. Unsaved edits live in memory. Use **Delete profile**, application deletion, or **Delete workspace data** to manage local data. Workspace deletion clears all applications, files and events and resets market preferences. Existing downloads and external backups require separate deletion.
 

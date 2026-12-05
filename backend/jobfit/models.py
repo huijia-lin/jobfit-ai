@@ -220,6 +220,7 @@ class Requirement(Model):
     label: str
     quote: str
     kind: Literal["skill", "hard_condition"]
+    importance: Literal["required", "preferred", "core", "unspecified"] = "unspecified"
 
 
 class Requirements(Model):
@@ -241,6 +242,20 @@ class Finding(Model):
     status: Literal["matched", "gap", "review"]
     hard: bool
     evidence: list[Evidence]
+
+
+class EvidenceCitation(Model):
+    evidence_index: int
+    quote: str
+
+
+class EvidenceMatch(Model):
+    requirement_index: int
+    citations: list[EvidenceCitation]
+
+
+class EvidenceMatches(Model):
+    items: list[EvidenceMatch]
 
 
 class Sponsorship(Model):

@@ -59,8 +59,8 @@ export function JobWorkspace({ job, result, analysisRun, profile, mode, model, i
           onChange={(event) => onJob({ ...job, location: event.target.value || null })} /></label>
       </div>
       {!profile && <p className="hint">Confirm a candidate profile to unlock analysis.</p>}
-      {mode === "demo" && <p className="hint">Demo Mode uses local matching rules.</p>}
-      {mode === "openai" && <p className="hint">Requirement extraction sends the job description to OpenAI{model ? " (" + model + ")" : ""}.</p>}
+      {mode === "demo" && <p className="hint">Demo Mode uses keyword rules. Enable OpenAI on the backend for evidence matching across different wording.</p>}
+      {mode === "openai" && <p className="hint">Analysis sends the job description and relevant confirmed profile entries to OpenAI{model ? " (" + model + ")" : ""}. Contact entries are excluded.</p>}
       <div className="actions">
         <button disabled={!ready} onClick={onCheck}>Check duplicates</button>
         {!isSaved && !canUpdate && <button disabled={!ready} onClick={onDiscover}>Record discovery</button>}

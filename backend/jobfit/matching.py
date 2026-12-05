@@ -1,18 +1,23 @@
 import re
+from collections.abc import Callable
 
-from .models import Analysis, Finding, Job, Profile, Requirement, Requirements, Section, Sponsorship
+from .models import Analysis, Evidence, EvidenceMatches, Finding, Job, Profile, Requirement, Requirements, Section, Sponsorship
 
-MATCHER_VERSION = "matching-v2"
+MATCHER_VERSION = "matching-v3"
 
-SKILLS = (
+TOOLS = (
     "Python", "SQL", "Java", "JavaScript", "TypeScript", "React", "Node.js", "C++", "C#",
     "Go", "Rust", "HTML", "CSS", "FastAPI", "Django", "Flask", "AWS", "Azure", "GCP",
     "Docker", "Kubernetes", "Terraform", "Linux", "Git", "CI/CD", "REST", "GraphQL",
     "PostgreSQL", "SQLite", "MongoDB", "Redis", "Snowflake", "Databricks", "Spark",
-    "Pandas", "NumPy", "Tableau", "Power BI", "DAX", "ETL", "data warehousing", "Excel", "dbt", "Airflow",
-    "PyTorch", "TensorFlow", "machine learning", "data analysis", "data modeling",
-    "A/B testing", "statistics", "Figma", "user research", "project management",
-    "Agile", "Scrum", "Salesforce", "SEO", "financial modeling",
+    "Pandas", "NumPy", "Tableau", "Power BI", "DAX", "Excel", "dbt", "Airflow", "PyTorch", "TensorFlow",
+    "Figma", "Salesforce",
+)
+TOOL_ALIASES = {"PostgreSQL": ("Postgres",), "JavaScript": ("JS",), "Go": ("Golang",), "Node.js": ("NodeJS",)}
+SKILLS = (
+    *TOOLS, "ETL", "data warehousing", "machine learning", "data analysis", "data modeling",
+    "A/B testing", "statistics", "user research", "project management",
+    "Agile", "Scrum", "SEO", "financial modeling",
 )
 REQUIRED = re.compile(r"\b(?:must|required|minimum|mandatory|at least|essential)\b|必须|必需|至少|硬性", re.I)
 OPTIONAL = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|optional|a plus|bonus|advantageous|desirable|"
@@ -61,6 +66,9 @@ NEGATIVE_EVIDENCE = re.compile(
     r"exposure to|limited|didn.t|haven.t|isn.t)\b|不熟悉|未使用|没用过|正在学习|计划学习|无经验", re.I,
 )
 GENERIC_LABELS = {"experience", "skills", "knowledge", "proficiency", "qualifications", "required"}
+SKILL_SECTIONS = {Section.EXPERIENCE, Section.PROJECT, Section.SKILL}
+EVIDENCE_SECTIONS = SKILL_SECTIONS | {Section.EDUCATION}
+SemanticMatcher = Callable[[list[Finding], list[Evidence]], EvidenceMatches]
 
 
 def contains(text: str, phrase: str) -> bool:
@@ -74,9 +82,12 @@ def clauses(description: str) -> list[str]:
 
 def requirement_lines(description: str):
     required_section = False
+    preferred_section = False
+    excluded_section = False
     for line in clauses(description):
         if APPLICATION_INSTRUCTIONS.search(line):
             required_section = False
+            preferred_section = False
             continue
         heading = line.strip(" #:\t：").lower()
         if re.match(r"^(?:location|job location|company|employer|salary(?: range)?|base salary|pay range|"
@@ -84,22 +95,34 @@ def requirement_lines(description: str):
                     r"work arrangement|work model)\s*[:：]", heading, re.I):
             continue
         if heading in {"requirements", "minimum qualifications", "minimum requirements", "required qualifications",
-                       "required skills", "what you need", "must have", "必须条件", "岗位要求", "任职要求"}:
+                       "required skills", "qualifications", "what you need", "must have", "必须条件", "岗位要求", "任职要求"}:
             required_section = True
+            preferred_section = False
+            excluded_section = False
             continue
-        if heading in {"preferred qualifications", "preferred skills", "nice to have", "responsibilities", "benefits",
-                       "about us", "what you'll do", "岗位职责", "加分项"}:
+        if heading in {"preferred qualifications", "preferred skills", "nice to have", "加分项"}:
             required_section = False
+            preferred_section = True
+            excluded_section = False
+            continue
+        if heading in {"responsibilities", "benefits", "about us", "what you'll do", "岗位职责"}:
+            required_section = False
+            preferred_section = False
+            excluded_section = heading in {"benefits", "about us"}
+            continue
+        if excluded_section:
             continue
         for item in re.split(r"[;；]", line):
             item = item.strip()
             if item:
-                yield item, bool((required_section or REQUIRED.search(item)) and not OPTIONAL.search(item))
+                preferred = preferred_section or bool(OPTIONAL.search(item))
+                hard = bool((required_section or REQUIRED.search(item)) and not preferred)
+                yield item, hard, preferred
 
 
 def mock_requirements(description: str) -> Requirements:
     items = []
-    for line, hard in requirement_lines(description):
+    for line, hard, _preferred in requirement_lines(description):
         if OPTIONAL.search(line) and "not required" in line.lower():
             continue
         if hard and not VISA_MENTION.search(line):
@@ -136,45 +159,81 @@ def sponsorship(description: str) -> Sponsorship:
     return Sponsorship(status="unknown", quotes=(positives + negatives + ambiguous)[:4])
 
 
-def analyze(job: Job, profile: Profile, suggested: Requirements) -> Analysis:
-    visa = sponsorship(job.description)
-    line_info = dict(requirement_lines(job.description))
+def source_findings(description: str, requirements: Requirements, *, structured: bool) -> list[Finding]:
+    line_info = {line: (hard, preferred) for line, hard, preferred in requirement_lines(description)}
     selected = {}
-    for item in [*mock_requirements(job.description).items, *suggested.items[:60]]:
+    for item in requirements.items[:60]:
         label = item.label.strip()
         quote = item.quote.strip()
-        if not quote or len(quote) > 2_000 or quote not in job.description or VISA_MENTION.search(quote):
+        if not quote or len(quote) > 2_000 or quote not in description:
             continue
-        source = next((line for line in line_info if quote in line), None)
-        if not source:
+        source = quote if quote in line_info else next((line for line in line_info if quote in line), None)
+        if not source or VISA_MENTION.search(source) or re.search(r"\bnot required\b", source, re.I):
             continue
-        hard = line_info[source]
-        if item.kind == "skill":
-            if not 2 <= len(label) <= 80 or label.lower() in GENERIC_LABELS or not contains(quote, label):
-                continue
-            key = (item.kind, label.casefold())
-        else:
+        local_hard, local_preferred = line_info[source]
+        hard = not local_preferred and (item.importance == "required" or (local_hard and item.importance != "preferred"))
+        condition = item.kind == "hard_condition" or (
+            structured and hard and bool(COMPLEX_CONDITION.search(source))
+        )
+        sourced_label = 2 <= len(label) <= 80 and label.lower() not in GENERIC_LABELS and contains(quote, label)
+        if condition:
             if not hard:
                 continue
-            label = "Mandatory condition"
-            key = (item.kind, source)
-        if key not in selected or (hard and not selected[key][2]):
-            selected[key] = (label, source, hard)
-
-    findings: list[Finding] = []
-    experience_sections = {Section.EXPERIENCE, Section.PROJECT, Section.SKILL}
-    for (kind, _), (label, quote, hard) in selected.items():
-        if kind == "hard_condition":
-            findings.append(Finding(label=label, job_quote=quote, hard=True, status="review", evidence=[]))
+            label = label if sourced_label else "Mandatory condition"
+            key = ("condition", source)
         else:
-            evidence = [
-                fact for fact in profile.facts if fact.section in experience_sections
-                and contains(fact.text, label) and not NEGATIVE_EVIDENCE.search(fact.text)
-            ][:3]
-            findings.append(Finding(
-                label=label, job_quote=quote, hard=hard and not COMPLEX_CONDITION.search(quote),
-                status="matched" if evidence else "gap", evidence=evidence,
-            ))
+            if not sourced_label:
+                continue
+            key = ("skill", label.casefold())
+            hard = hard and not COMPLEX_CONDITION.search(source)
+        if key not in selected or (hard and not selected[key].hard):
+            selected[key] = Finding(
+                label=label, job_quote=source, hard=hard,
+                status="review" if condition else "gap", evidence=[],
+            )
+    return list(selected.values())
+
+
+def link_evidence(findings: list[Finding], profile: Profile, semantic_matcher: SemanticMatcher | None):
+    sections = EVIDENCE_SECTIONS if semantic_matcher else SKILL_SECTIONS
+    candidates = [
+        fact for fact in profile.facts if fact.section in sections and not NEGATIVE_EVIDENCE.search(fact.text)
+    ]
+    if not candidates or not findings:
+        return
+    if semantic_matcher is None:
+        for finding in findings:
+            if finding.status == "gap":
+                finding.evidence = [fact for fact in candidates if contains(fact.text, finding.label)][:3]
+                if finding.evidence:
+                    finding.status = "matched"
+        return
+
+    for link in semantic_matcher(findings, candidates).items[:120]:
+        if not 0 <= link.requirement_index < len(findings):
+            continue
+        finding = findings[link.requirement_index]
+        explicit_tools = [tool for tool in TOOLS if contains(finding.label, tool)] if finding.status != "review" else []
+        used = {fact.id for fact in finding.evidence}
+        for citation in link.citations[:3]:
+            if len(finding.evidence) >= 3 or not 0 <= citation.evidence_index < len(candidates):
+                continue
+            fact = candidates[citation.evidence_index]
+            quote = citation.quote.strip()
+            if len(quote) < 2 or quote not in fact.text or fact.id in used:
+                continue
+            if any(not any(contains(fact.text, alias) for alias in (tool, *TOOL_ALIASES.get(tool, ()))) for tool in explicit_tools):
+                continue
+            finding.evidence.append(fact)
+            used.add(fact.id)
+            if finding.status == "gap":
+                finding.status = "matched"
+
+
+def analyze(job: Job, profile: Profile, requirements: Requirements, semantic_matcher: SemanticMatcher | None = None) -> Analysis:
+    visa = sponsorship(job.description)
+    findings = source_findings(job.description, requirements, structured=semantic_matcher is not None)
+    link_evidence(findings, profile, semantic_matcher)
 
     scored = [finding for finding in findings if finding.status != "review"]
     total = len(scored)

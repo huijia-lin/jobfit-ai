@@ -7,8 +7,11 @@
 - Classified common preferred-skill phrases separately from hard requirements and excluded
   application instructions from match findings.
 - Exposed the configured backend model in OpenAI Mode and clarified that Demo Mode runs locally.
+- Added OpenAI evidence matching with verbatim citation checks and explicit proof for known tools.
+- Filtered non-requirement sections and kept uncertain eligibility conditions available for manual review.
 
-Verification passed 22 Pytest cases, 3 Playwright cases, and the production extension build.
+Verification passed 24 Pytest cases, 3 Playwright cases, and the production extension build.
+OpenAI flow tests use synthetic responses and do not require an API key.
 
 ## 0.1.0
 

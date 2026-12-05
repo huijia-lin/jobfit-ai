@@ -11,7 +11,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings
-from .llm import LLM, REQUIREMENTS_PROMPT_VERSION, MockLLM, OpenAILLM, ProviderError
+from .llm import EVIDENCE_PROMPT_VERSION, LLM, REQUIREMENTS_PROMPT_VERSION, MockLLM, OpenAILLM, ProviderError
 from .matching import MATCHER_VERSION, analyze
 from .markets import Market, market_reasons
 from .models import (
@@ -76,7 +76,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
     @app.exception_handler(ProviderError)
     async def provider_error(_request: Request, _error: ProviderError):
         return JSONResponse(
-            {"detail": "OpenAI could not complete the request. Check the backend configuration or use Demo Mode."},
+            {"detail": "OpenAI could not complete the request. Check the backend API key, billing, and model access."},
             status_code=502,
         )
 
@@ -140,8 +140,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
         profile = require_profile()
         job, market = store.job_context(job)
         prefs = market.preferences if market else None
-        model = settings.jobfit_openai_model if settings.jobfit_mode == "openai" else "mock"
-        prompt = REQUIREMENTS_PROMPT_VERSION if settings.jobfit_mode == "openai" else "mock-rules-v1"
+        openai_mode = settings.jobfit_mode == "openai"
+        model = settings.jobfit_openai_model if openai_mode else "mock"
+        extract_prompt = REQUIREMENTS_PROMPT_VERSION if openai_mode else "mock-rules-v2"
+        prompt = f"{extract_prompt}+{EVIDENCE_PROMPT_VERSION}" if openai_mode else extract_prompt
         cache_key = sha256((
             f"{MATCHER_VERSION}:{model}:{prompt}:{profile.revision}:{job.model_dump_json()}:"
             + (prefs.model_dump_json() if prefs else "")
@@ -150,14 +152,15 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
         cached = result is not None
         extracted = None
         if result is None:
-            requirement_key = sha256(f"{model}:{prompt}:{job.description}".encode()).hexdigest()
+            requirement_key = sha256(f"{model}:{extract_prompt}:{job.description}".encode()).hexdigest()
             requirements = store.get_requirements(requirement_key)
             if requirements is None:
                 requirements = provider.requirements(job.description)
                 extracted = (requirement_key, requirements)
             matching_profile = profile.model_copy(update={"needs_sponsorship": prefs.sponsorship}) \
                 if prefs and prefs.sponsorship else profile
-            result = analyze(job, matching_profile, requirements)
+            matcher = provider.match_evidence if openai_mode else None
+            result = analyze(job, matching_profile, requirements, matcher)
             if prefs:
                 reasons, verify = market_reasons(job, prefs)
                 result.reasons.extend(reasons)

@@ -8,8 +8,9 @@
   for deterministic detection. They make no OpenAI requests and create no application records.
 - FastAPI uses Pydantic contracts. The backend provider interface supports deterministic Demo Mode
   and OpenAI Structured Outputs. The resume classifier can assign sections to source line indices.
-  The matching pipeline checks requirements against the JD and cites confirmed profile entries
-  directly. The user can review each requirement, select confirmed evidence, confirm a new fact, or
+  The OpenAI pipeline extracts sourced requirements, then links them to indexed confirmed profile
+  evidence. It excludes contact entries and checks the returned source excerpts verbatim. Demo Mode
+  uses lexical matching. The user can review each requirement, select confirmed evidence, confirm a new fact, or
   skip the requirement. DOCX generation copies confirmed text and applies these export selections.
   Review choices are kept in the current panel. Confirmed additions are stored in the profile, while
   skipped evidence is omitted only from that export. A shared entry stays when selected elsewhere.
@@ -49,9 +50,10 @@ deletion also removes unlinked activity and observation counts.
 2. **Deterministic duplicate checks.** Company and requisition, or canonical URL, can confirm identity.
    Location and title, description hash, or conflicting IDs produce possible duplicates. Merge takes
    explicit confirmation. A future opt-in similarity provider can propose weak candidates.
-3. **Verbatim tailoring.** Export preserves facts, values, and order. Exact lexical matching favors
-   auditable evidence and may miss synonyms. Skills are coverage heuristics. Salaries retain decimal
-   values and units. Unknown currencies and materially different periods are never converted silently.
+3. **Evidence-backed analysis.** OpenAI can link different wording to the same competency. Known
+   tools need explicit evidence, mandatory conditions still need human review, and skills are
+   coverage heuristics. Word export preserves confirmed facts, values, and order. Salaries retain
+   decimal values and units. Unknown currencies and materially different periods are never converted silently.
 4. **Mutable records with immutable snapshots.** JSON payloads allow local schema evolution. A future
    analytics store can project snapshots and events into typed fact tables without rewriting history.
 5. **Market-aware local checks.** A market is identified by country or region and configurable aliases.
