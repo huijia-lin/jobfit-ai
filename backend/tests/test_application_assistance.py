@@ -1,0 +1,111 @@
+from io import BytesIO
+
+from docx import Document
+
+
+def prepare(client, job):
+    response = client.post("/api/jobs", json=job)
+    assert response.status_code == 201, response.text
+    identifier = response.json()["id"]
+    analysis = client.post(f"/api/analysis?application_id={identifier}", json=job)
+    assert analysis.status_code == 200, analysis.text
+    return identifier
+
+
+def eligible_posting(corpus):
+    return {
+        **corpus["jobs"][1]["job"],
+        "description": "Responsibilities\nBuild internal reports.\nRequired skills\nPython and SQL\nVisa sponsorship is available.",
+        "url": "https://example.test/careers/demo-42",
+        "requisition_id": "SYNTH-42",
+    }
+
+
+def find_job(client, identifier):
+    return next(record for record in client.get("/api/jobs").json() if record["id"] == identifier)
+
+
+def test_prepare_then_verified_receipt_records_resume_and_reference_once(client, corpus, confirmed):
+    job = eligible_posting(corpus)
+    identifier = prepare(client, job)
+    endpoint = f"/api/jobs/{identifier}"
+    record = find_job(client, identifier)
+    packet = record["application_packet"]
+    assert record["priority"] == "S" and record["applied_at"] is None
+    client.post(f"/api/analysis?application_id={identifier}", json=job)
+    assert find_job(client, identifier)["application_packet"]["resume_id"] == packet["resume_id"]
+    draft = client.get(endpoint + "/application-draft")
+    assert draft.status_code == 200
+    paragraphs = Document(BytesIO(draft.content)).paragraphs
+    assert any(paragraph.text == corpus["profile"][1]["text"] and paragraph.runs[0].bold for paragraph in paragraphs)
+    assert client.post(endpoint + "/start-application", json={
+        "confirmed": False, "resume_id": packet["resume_id"],
+    }).status_code == 422
+    approved = client.post(endpoint + "/start-application", json={
+        "confirmed": True, "resume_id": packet["resume_id"],
+    }).json()
+    assert approved["application_packet"]["state"] == "awaiting_confirmation"
+    assert approved["stage"] == "saved" and approved["applied_at"] is None
+    proof = {"url": job["url"] + "/confirmation",
+             "text": "Application submitted successfully.\nData Analyst\nExample Analytics\nApplication ID: A1234"}
+    for url, text in (
+        ("https://different.test/confirmation", proof["text"]),
+        (proof["url"], "Application submitted successfully.\nDifferent Position\nOther Employer"),
+        (proof["url"], "Unable to submit\nData Analyst\nExample Analytics"),
+        (proof["url"], proof["text"] + "\nRequisition ID: OTHER-999"),
+    ):
+        assert client.post(endpoint + "/confirm-receipt", json={"url": url, "text": text}).status_code == 409
+        assert find_job(client, identifier)["applied_at"] is None
+    completed = client.post(endpoint + "/confirm-receipt", json=proof)
+    assert completed.status_code == 200, completed.text
+    result = completed.json()
+    assert result["stage"] == "applied" and result["applied_at"]
+    assert result["application_packet"]["confirmation_reference"] == "A1234"
+    assert result["resume_id"] == packet["resume_id"]
+    replay = client.post(endpoint + "/confirm-receipt", json=proof)
+    assert replay.json()["applied_at"] == result["applied_at"]
+    events = [event for event in client.get(endpoint + "/events").json() if event["kind"] == "application_submitted"]
+    assert len(events) == 1
+    assert events[0]["source"] == "browser_receipt"
+    assert events[0]["details"] == {"resume_id": packet["resume_id"], "confirmation_reference": "A1234"}
+    snapshot, = client.get(endpoint + "/snapshots").json()
+    assert snapshot["resume_id"] == packet["resume_id"]
+    assert snapshot["profile_revision"] == confirmed["revision"]
+
+
+def test_ineligible_and_outdated_drafts_are_not_approvable(client, corpus, confirmed):
+    low = prepare(client, corpus["jobs"][0]["job"])
+    assert find_job(client, low)["application_packet"] is None
+    assert client.get(f"/api/jobs/{low}/application-draft").status_code == 404
+    identifier = prepare(client, eligible_posting(corpus))
+    path = f"/api/jobs/{identifier}"
+    packet = find_job(client, identifier)["application_packet"]
+    client.put("/api/profile", json={"confirmed": True, "needs_sponsorship": "yes", "facts": corpus["profile"]})
+    assert client.post(path + "/start-application", json={
+        "confirmed": True, "resume_id": packet["resume_id"],
+    }).status_code == 409
+    assert client.get(path + "/application-draft").status_code == 409
+    assert client.delete("/api/profile").status_code == 204
+    assert find_job(client, identifier)["application_packet"] is None
+
+
+def test_cancel_and_manual_confirmation_preserve_correct_version(client, corpus, confirmed):
+    job = eligible_posting(corpus)
+    identifier = prepare(client, job)
+    prefix = f"/api/jobs/{identifier}"
+    assert client.post("/api/resumes/export", json={
+        "profile_revision": confirmed["revision"], "application_id": identifier,
+        "evidence_ids": [confirmed["facts"][1]["id"]], "omitted_evidence_ids": [confirmed["facts"][2]["id"]],
+    }).status_code == 200
+    record = find_job(client, identifier)
+    assert record["resume_id"] == record["application_packet"]["resume_id"]
+    request = {"confirmed": True, "resume_id": record["resume_id"]}
+    assert client.post(prefix + "/start-application", json=request).status_code == 200
+    assert client.post(prefix + "/cancel-application", json={"confirmed_not_submitted": False}).status_code == 422
+    cancelled = client.post(prefix + "/cancel-application", json={"confirmed_not_submitted": True}).json()
+    assert cancelled["application_packet"]["state"] == "draft_ready" and not cancelled["applied_at"]
+    assert client.post(prefix + "/start-application", json=request).status_code == 200
+    applied = client.post(prefix + "/applied").json()
+    assert applied["application_packet"]["state"] == "confirmed"
+    assert applied["resume_id"] == record["resume_id"]
+    assert client.get(prefix + "/events").json()[0]["source"] == "user"

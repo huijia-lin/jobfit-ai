@@ -136,6 +136,15 @@ class ApplicationInput(Job):
     notes: Annotated[str, StringConstraints(max_length=10_000)] = ""
 
 
+class ApplicationPacket(Model):
+    state: Literal["draft_ready", "awaiting_confirmation", "confirmed"] = "draft_ready"
+    resume_id: UUID
+    profile_revision: UUID
+    analysis_key: str
+    started_at: datetime | None = None
+    confirmation_reference: Short | None = None
+
+
 class SavedJob(ApplicationInput):
     id: UUID
     stage: Stage
@@ -152,6 +161,21 @@ class SavedJob(ApplicationInput):
     offered_at: datetime | None = None
     status_changed_at: datetime | None = None
     intake_review: Literal["pending", "reviewed"] | None = None
+    application_packet: ApplicationPacket | None = None
+
+
+class StartApplication(Model):
+    confirmed: Literal[True]
+    resume_id: UUID
+
+
+class ApplicationReceipt(Model):
+    url: HttpUrl
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5_000)]
+
+
+class CancelApplication(Model):
+    confirmed_not_submitted: Literal[True]
 
 
 class UpdateStage(Model):
@@ -191,7 +215,7 @@ class ApplicationEvent(Model):
         "recruiter_response_received", "interview_invited", "interview_completed", "rejection_received", "offer_received",
     ]
     occurred_at: datetime
-    source: Literal["system", "user", "user_status", "gmail"]
+    source: Literal["system", "user", "user_status", "gmail", "browser_receipt"]
     details: dict[str, str | int | None]
 
 

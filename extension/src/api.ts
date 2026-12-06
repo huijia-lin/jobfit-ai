@@ -1,4 +1,4 @@
-import type { Analysis, ApplicationInput, Duplicate, Evidence, Fact, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+import type { Analysis, ApplicationInput, ApplicationReceipt, Duplicate, Evidence, Fact, Job, MailStatus, Market, Milestone, NeedsSponsorship,
   Profile, SavedJob, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -76,6 +76,14 @@ export const api = {
   setStage: (id: string, stage: Stage) => json<SavedJob>("/jobs/" + id, payload("PATCH", { stage })),
   markApplied: (id: string) => json<SavedJob>("/jobs/" + id + "/applied", { method: "POST" }),
   reviewIntake: (id: string) => json<SavedJob>("/jobs/" + id + "/review-intake", { method: "POST" }),
+  downloadApplicationDraft: async (id: string) =>
+    download(await request("/jobs/" + id + "/application-draft"), "jobfit-application-draft.docx"),
+  startApplication: (id: string, resume_id: string) =>
+    json<SavedJob>("/jobs/" + id + "/start-application", payload("POST", { confirmed: true, resume_id })),
+  cancelApplication: (id: string) =>
+    json<SavedJob>("/jobs/" + id + "/cancel-application", payload("POST", { confirmed_not_submitted: true })),
+  confirmReceipt: (id: string, receipt: ApplicationReceipt) =>
+    json<SavedJob>("/jobs/" + id + "/confirm-receipt", payload("POST", receipt)),
   merge: (keepId: string, duplicateId: string) =>
     json<SavedJob>("/jobs/" + keepId + "/merge", payload("POST", { confirmed: true, duplicate_id: duplicateId })),
   duplicate: (job: Job, track = false) => json<Duplicate>("/jobs/duplicates", payload("POST", { job, track })),

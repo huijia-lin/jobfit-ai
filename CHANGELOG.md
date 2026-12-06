@@ -13,8 +13,10 @@
   ambiguous matches, and supports reconnection and removal of Gmail-derived history.
 - Added an importable local n8n workflow for authenticated job intake, duplicate checks before
   analysis, and evidence review in Tracker.
+- Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
+  updates that preserve the approved resume version and submission provenance.
 
-Verification passed 32 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 36 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n 2.50.7 webhook smoke test. All tests use synthetic data.
 
 ## 0.1.0

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { milestoneLabels, stages, type ApplicationInput, type Job, type Market, type Milestone,
   type SavedJob, type Stage, type TrackerEvent } from "./types";
-import type { Duplicate } from "./types";
+import type { Duplicate, Fact } from "./types";
 import { MarketChoice } from "./Markets";
 import { marketMetrics } from "./marketMetrics";
+import { ApplicationAssist } from "./ApplicationAssist";
 
 export type DuplicateStats = Partial<Record<Duplicate["result"], number>>;
 
@@ -51,6 +52,13 @@ type Props = {
   onStage: (record: SavedJob, stage: Stage) => void;
   onApplied: (record: SavedJob) => void;
   onReviewIntake: (record: SavedJob) => void;
+  contacts: Fact[];
+  profileRevision?: string;
+  onDownloadDraft: (record: SavedJob) => void;
+  onApproveDraft: (record: SavedJob, resumeId: string) => void;
+  onVerifyReceipt: (record: SavedJob) => void;
+  onPrefillForm: (record: SavedJob) => void;
+  onCancelApplication: (record: SavedJob) => void;
   onUpdate: (record: SavedJob, fields: ApplicationInput) => void;
   onDelete: (record: SavedJob) => void;
   onResume: (record: SavedJob) => void;
@@ -121,12 +129,14 @@ function RecordEditor({ record, markets, onSave }: { record: SavedJob; markets: 
 }
 
 export function Dashboard({ records, stats, focused, markets, selectedMarket, events, onMarket, onMilestone,
-  onFocus, onOpen, onStage, onApplied, onReviewIntake, onUpdate, onDelete, onResume, onCsv }: Props) {
+  onFocus, onOpen, onStage, onApplied, onReviewIntake, contacts, profileRevision, onDownloadDraft, onApproveDraft,
+  onVerifyReceipt, onPrefillForm, onCancelApplication, onUpdate, onDelete, onResume, onCsv }: Props) {
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("");
   const [stage, setStage] = useState("");
   const [reviewOnly, setReviewOnly] = useState(false);
+  const [assistedOnly, setAssistedOnly] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState("applied");
@@ -134,12 +144,14 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
   const counts = marketMetrics(records);
   const unique = (key: "company" | "location") => [...new Set(records.map((record) => record[key]).filter(Boolean))].sort();
   const needle = search.trim().toLocaleLowerCase();
+  const inPreparation = (record: SavedJob) => Boolean(record.application_packet && !record.applied_at);
   const filtered = records.filter((record) => {
     const date = (record.applied_at ?? record.discovered_at).slice(0, 10);
     const searchable = [record.title, record.company, record.location, record.requisition_id, record.notes].join(" ").toLocaleLowerCase();
     return searchable.includes(needle) && (!company || record.company === company) &&
       (!location || record.location === location) && (!stage || record.stage === stage) &&
-      (!from || date >= from) && (!to || date <= to) && (!reviewOnly || record.intake_review === "pending");
+      (!from || date >= from) && (!to || date <= to) && (!reviewOnly || record.intake_review === "pending") &&
+      (!assistedOnly || inPreparation(record));
   }).sort((left, right) => {
     if (sort === "salary") return salaryCompare(left, right);
     if (sort === "score") return (right.score ?? -1) - (left.score ?? -1);
@@ -188,6 +200,11 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       <p>{selected.applied_at ? "Applied " + localDate(selected.applied_at) : "Application date unknown"} · Updated {localDate(selected.updated_at)}</p>
       <p>Match {selected.score == null ? "Unknown" : selected.score + "%"} · Priority {selected.priority ?? "Unknown"} · Sponsorship {selected.sponsorship_status.replaceAll("_", " ")}</p>
       {selected.canonical_url && <p>Canonical URL {selected.canonical_url}</p>}
+      <ApplicationAssist key={selected.application_packet?.resume_id ?? selected.id} record={selected}
+        contacts={selected.application_packet?.profile_revision === profileRevision ? contacts : []}
+        onDownload={() => onDownloadDraft(selected)} onApprove={(resumeId) => onApproveDraft(selected, resumeId)}
+        onVerify={() => onVerifyReceipt(selected)} onCancel={() => onCancelApplication(selected)}
+        onPrefill={() => onPrefillForm(selected)} />
       <div className="actions">
         <StageSelect record={selected} onStage={(value) => onStage(selected, value)} />
         {!selected.applied_at && <button className="primary" onClick={() => onApplied(selected)}>Mark as Applied</button>}
@@ -211,6 +228,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
         {events.slice(0, 8).map((event) => <p key={event.id}>
           {milestoneLabels[event.kind as Milestone] ?? event.kind.replaceAll("_", " ")} · {localDate(event.occurred_at)}
           {event.source === "gmail" && " · Gmail"}
+          {event.source === "browser_receipt" && " · Browser receipt"}
         </p>)}
       </div>
       <RecordEditor key={selected.id + selected.updated_at} markets={markets} record={selected} onSave={(body) => onUpdate(selected, body)} />
@@ -220,6 +238,9 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       <div className="section-heading"><div><h2>Application history</h2><p>{filtered.length} of {records.length} records</p></div></div>
       <button aria-pressed={reviewOnly} onClick={() => setReviewOnly(!reviewOnly)}>
         Pending workflow review ({records.filter((record) => record.intake_review === "pending").length})
+      </button>
+      <button aria-pressed={assistedOnly} onClick={() => setAssistedOnly(!assistedOnly)}>
+        Application prep ({records.filter(inPreparation).length})
       </button>
       <label className="field">Search applications<input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
         placeholder="Title, company, requisition ID or notes" /></label>
@@ -245,6 +266,8 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       {filtered.map((record) => <article className="tracked" key={record.id}>
         <div className="finding-heading"><strong>{record.title}</strong><span className="tag">{stages[record.stage]}</span></div>
         {record.intake_review === "pending" && <span className="tag review">Pending review</span>}
+        {inPreparation(record) && <span className="tag review">{record.application_packet?.state === "awaiting_confirmation"
+          ? "Awaiting confirmation" : "Resume draft ready"}</span>}
         <p>{[record.company || "Company unknown", record.location || "Location unknown", salary(record)].join(" · ")}</p>
         <p>{record.applied_at ? "Applied " + record.applied_at.slice(0, 10) : "Discovered " + record.discovered_at.slice(0, 10)}
           {record.score != null && " · " + record.score + "% match"}</p>

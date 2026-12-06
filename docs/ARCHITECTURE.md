@@ -73,3 +73,8 @@ deletion also removes unlinked activity and observation counts.
    to FastAPI. The API runs duplicate checks before analysis and again in the write transaction,
    then persists evidence-backed scoring and the review marker together. The Tracker uses the same
    analysis cache to reopen evidence. Review never changes the application's submission status.
+8. **Assisted application.** A/S analysis can attach a locally generated Word draft without changing
+   the application stage. Explicit review pins the exact document. A user-triggered visible receipt
+   check verifies the origin, success wording and posting identity, then writes the timestamp, event
+   and snapshot in one transaction. The browser never triggers submission. Receipt text stays out of
+   the database, and uncertain or cross-site cases remain pending for manual confirmation.

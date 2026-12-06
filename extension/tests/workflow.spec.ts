@@ -16,6 +16,7 @@ test("MV3 side panel reviews evidence, exports and tracks an application", async
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     manifest.content_security_policy.extension_pages =
       manifest.content_security_policy.extension_pages.replace("http://127.0.0.1:8000", testOrigin.origin);
+    manifest.host_permissions.push("https://example.test/*");
     await writeFile(manifestPath, JSON.stringify(manifest));
     const context = await chromium.launchPersistentContext(join(temp, "chrome"), {
       channel: "chromium",
@@ -77,6 +78,9 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByLabel("Import a resume").setInputFiles(fixture);
     await expect(panel.getByText("Draft imported.", { exact: false })).toBeVisible();
     await expect(panel.getByRole("textbox", { name: "Entry 2", exact: true })).toHaveValue(/Python and SQL/);
+    await panel.getByRole("button", { name: "+ Add entry", exact: true }).click();
+    await panel.getByLabel("Section for entry 5").selectOption("contact");
+    await panel.getByRole("textbox", { name: "Entry 5", exact: true }).fill("test.candidate@example.test");
     await panel.getByRole("combobox", { name: "Do you need visa sponsorship?" }).selectOption("yes");
     await panel.getByRole("button", { name: "Confirm & save" }).click();
     await expect(panel.getByText("Profile confirmed and saved.")).toBeVisible();
@@ -164,4 +168,33 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     expect(reviewed.stage).toBe("discovered");
     expect(reviewed.applied_at).toBeNull();
     expect(reviewed.intake_review).toBe("reviewed");
+    expect(reviewed.application_packet.state).toBe("draft_ready");
+
+    await panel.getByRole("checkbox", { name: /I reviewed this Word draft/ }).check();
+    await panel.getByRole("button", { name: "Approve draft for application" }).click();
+    await expect(panel.getByRole("heading", { name: "Awaiting submission confirmation" })).toBeVisible();
+    const formUrl = "https://example.test/jobs/workflow-analyst/apply";
+    await context.route(formUrl, (route) => route.fulfill({ contentType: "text/html", body:
+      "<form method='post'><label>Email <input type='email'></label><label>Resume <input type='file'></label>" +
+      "<label>Work authorization <input type='text'></label><button>Submit application</button></form>",
+    }));
+    await jobTab.goto(formUrl);
+    await panel.getByText("Confirmed contact details for the form", { exact: true }).click();
+    await panel.getByRole("button", { name: "Fill confirmed contact fields on this tab" }).click();
+    await expect(jobTab.getByLabel("Email")).toHaveValue("test.candidate@example.test");
+    await expect(jobTab.getByLabel("Work authorization")).toHaveValue("");
+    await expect(jobTab.getByLabel("Resume")).toHaveValue("");
+    const awaiting = (await (await request.get("/api/jobs")).json())
+      .find((item: { id: string }) => item.id === reviewed.id);
+    expect(awaiting.applied_at).toBeNull();
+    const receiptUrl = "https://example.test/jobs/workflow-analyst/confirmation";
+    await context.route(receiptUrl, (route) => route.fulfill({ contentType: "text/html", body:
+      "<main><h1>Application submitted successfully.</h1><p>Workflow Analyst</p><p>Synthetic Operations</p><p>Application ID: QA-42</p></main>",
+    }));
+    await jobTab.goto(receiptUrl);
+    await panel.getByRole("button", { name: "Verify active receipt" }).click();
+    await expect(panel.getByText("Receipt verified. Application recorded.")).toBeVisible();
+    await expect(panel.getByText("Application reference QA-42")).toBeVisible();
+    const events = await (await request.get("/api/jobs/" + reviewed.id + "/events")).json();
+    expect(events.find((event: { kind: string }) => event.kind === "application_submitted").source).toBe("browser_receipt");
 }

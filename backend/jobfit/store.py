@@ -7,12 +7,14 @@ from json import dumps, loads
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from .assistance import ApplicationConflict, ready_for_preparation, validate_receipt
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
     AddedEvidence, Analysis, AnalysisRun, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
-    Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage,
+    ApplicationPacket, ApplicationReceipt, Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage, StartApplication,
 )
+from .resumes import render_resume
 from .tracking import canonical_url, description_hash, duplicate, enrich
 
 INTERVIEW_STAGES = {Stage.INTERVIEWING, Stage.FINAL_INTERVIEW}
@@ -198,9 +200,10 @@ class Store:
                 market.preferences = MarketPreferences()
                 connection.execute("UPDATE markets SET payload = ? WHERE id = ?", (market.model_dump_json(), market.id))
             for record in self.records(connection):
-                if record.resume_id or record.score is not None or record.priority:
+                if record.resume_id or record.application_packet or record.score is not None or record.priority:
                     self.write_application(connection, record.model_copy(update={
-                        "resume_id": None, "score": None, "priority": None, "updated_at": datetime.now(UTC),
+                        "resume_id": None, "application_packet": None, "score": None, "priority": None,
+                        "updated_at": datetime.now(UTC),
                     }))
 
     @staticmethod
@@ -312,6 +315,13 @@ class Store:
             if current is None:
                 return None
             record = self.new_application(self.market_job(connection, job), identifier, current.discovered_at, current.stage)
+            changed = any(getattr(record, field) != getattr(current, field) for field in Job.model_fields)
+            packet = current.application_packet
+            if changed and packet and packet.state == "awaiting_confirmation":
+                raise ApplicationConflict("Resolve the pending submission before editing the posting.")
+            if changed and packet and packet.state == "draft_ready":
+                self.remove_packet_draft(connection, current)
+            record.application_packet = current.application_packet
             record.applied_at = current.applied_at
             record.updated_at = datetime.now(UTC)
             record.resume_id = current.resume_id
@@ -335,9 +345,7 @@ class Store:
             now = datetime.now(UTC)
             previous_stage = record.stage
             if explicit_applied and record.applied_at is None:
-                record.applied_at = now
-                self.capture_snapshot(connection, record, now)
-                self.append_event(connection, identifier, "application_submitted", now, "user")
+                self.record_submission(connection, record, now)
             if not explicit_applied or record.stage in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED, Stage.APPLIED}:
                 record.stage = stage
                 record.status_changed_at = now
@@ -391,6 +399,10 @@ class Store:
             merged = self.get_application(connection, duplicate_id)
             if keeper is None or merged is None:
                 return None
+            if any(record.application_packet and record.application_packet.state == "awaiting_confirmation" for record in (keeper, merged)):
+                raise ApplicationConflict("Resolve pending submissions before merging applications.")
+            self.remove_packet_draft(connection, keeper)
+            self.remove_packet_draft(connection, merged)
             for field in ApplicationInput.model_fields.keys() - {"notes", "description", "title"}:
                 if getattr(keeper, field) in (None, "") and getattr(merged, field) not in (None, ""):
                     setattr(keeper, field, getattr(merged, field))
@@ -402,6 +414,7 @@ class Store:
             if merged.applied_at and not keeper.applied_at:
                 keeper.stage = merged.stage
                 keeper.status_changed_at = merged.status_changed_at
+                keeper.application_packet = merged.application_packet
             dates = [date for date in (keeper.applied_at, merged.applied_at) if date]
             keeper.applied_at = min(dates, default=None)
             keeper.interviewed = keeper.interviewed or merged.interviewed
@@ -460,6 +473,7 @@ class Store:
                 return None
             record = self.new_application(job, uuid4(), datetime.now(UTC), Stage.DISCOVERED)
             record.intake_review = "pending"
+            self.write_application(connection, record)
             self.persist_analysis(connection, run, record, trigger="n8n")
             return record
 
@@ -489,11 +503,15 @@ class Store:
             "INSERT INTO analysis_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
             (run.cache_key, run.result.model_dump_json(), now.isoformat()),
         )
-        if record:
+        if record and (
+            not record.application_packet or record.application_packet.state != "awaiting_confirmation"
+            or record.application_packet.analysis_key == run.cache_key
+        ):
             record.score = run.result.score
             record.priority = run.result.priority
             record.sponsorship_status = run.result.sponsorship.status
             record.updated_at = now
+            self.prepare_application_packet(connection, run, record, now)
             self.write_application(connection, record)
             connection.execute(
                 "INSERT INTO application_scoring VALUES (?, ?) ON CONFLICT(application_id) DO UPDATE SET payload = excluded.payload",
@@ -510,7 +528,13 @@ class Store:
             record = self.get_application(connection, identifier)
             if record is None or self.profile_revision(connection) != revision:
                 return False
-            record.resume_id = uuid4()
+            packet = record.application_packet
+            if packet and packet.state == "draft_ready" and packet.profile_revision == revision:
+                self.remove_packet_draft(connection, record)
+                record.resume_id = uuid4()
+                record.application_packet = packet.model_copy(update={"resume_id": record.resume_id})
+            else:
+                record.resume_id = uuid4()
             record.updated_at = datetime.now(UTC)
             if record.stage in {Stage.DISCOVERED, Stage.SAVED}:
                 record.stage = Stage.RESUME_GENERATED
@@ -518,6 +542,127 @@ class Store:
             self.write_application(connection, record)
             self.append_event(connection, identifier, "resume_generated", record.updated_at, "user", {"resume_id": str(record.resume_id)})
             return True
+
+    @staticmethod
+    def remove_packet_draft(connection, record: SavedJob):
+        packet = record.application_packet
+        if packet and packet.state == "draft_ready":
+            if packet.resume_id != record.resume_id:
+                connection.execute("DELETE FROM resumes WHERE id = ?", (str(packet.resume_id),))
+            record.application_packet = None
+
+    def prepare_application_packet(self, connection, run: AnalysisRun, record: SavedJob, now: datetime):
+        packet = record.application_packet
+        if record.applied_at or record.stage not in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED} or (
+            packet and packet.state != "draft_ready"
+        ):
+            return
+        if not ready_for_preparation(run.result):
+            self.remove_packet_draft(connection, record)
+            return
+        if packet and packet.analysis_key == run.cache_key:
+            return
+        profile = self.read_profile(connection)
+        if profile is None or profile.revision != run.result.profile_revision:
+            return
+        self.remove_packet_draft(connection, record)
+        selected = {fact.id for finding in run.result.findings if finding.status == "matched" for fact in finding.evidence}
+        resume_id = uuid4()
+        document = render_resume(profile, selected).getvalue()
+        connection.execute("INSERT INTO resumes VALUES (?, ?, ?)", (str(resume_id), str(record.id), document))
+        record.application_packet = ApplicationPacket(
+            resume_id=resume_id, profile_revision=profile.revision, analysis_key=run.cache_key,
+        )
+        self.append_event(connection, record.id, "resume_generated", now, "system",
+                          {"resume_id": str(resume_id), "trigger": "assisted_application"})
+
+    def packet_document(self, identifier: UUID) -> bytes | None:
+        with self.connect() as connection:
+            record = self.get_application(connection, identifier)
+            if record is None or record.application_packet is None:
+                return None
+            packet = record.application_packet
+            if packet.state == "draft_ready" and self.profile_revision(connection) != packet.profile_revision:
+                raise ApplicationConflict("Your profile changed. Analyze the posting again to refresh the draft.")
+            row = connection.execute("SELECT document FROM resumes WHERE id = ?", (str(packet.resume_id),)).fetchone()
+            return row[0] if row else None
+
+    def start_application(self, identifier: UUID, request: StartApplication) -> SavedJob | None:
+        with self.connect(write=True) as connection:
+            record = self.get_application(connection, identifier)
+            if not record:
+                return None
+            packet = record.application_packet
+            if record.applied_at or record.stage not in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED}:
+                raise ApplicationConflict("The application is already submitted or closed.")
+            if not packet or packet.state != "draft_ready" or packet.resume_id != request.resume_id or (
+                record.priority not in {"A", "S"} or self.profile_revision(connection) != packet.profile_revision
+            ):
+                raise ApplicationConflict("Review the latest eligible draft before preparing the submission.")
+            if not record.url or record.url.scheme != "https":
+                raise ApplicationConflict("Add the verified HTTPS posting URL and analyze the job again.")
+            others = [
+                previous for previous in self.records(connection) if previous.id != identifier and (
+                    previous.applied_at or previous.application_packet
+                    and previous.application_packet.state == "awaiting_confirmation"
+                )
+            ]
+            if duplicate(record, others).result != "new_opportunity":
+                raise ApplicationConflict("Check the other submitted or pending application before proceeding.")
+            packet.state = "awaiting_confirmation"
+            packet.started_at = record.updated_at = datetime.now(UTC)
+            self.write_application(connection, record)
+            return record
+
+    def cancel_application(self, identifier: UUID) -> SavedJob | None:
+        with self.connect(write=True) as connection:
+            record = self.get_application(connection, identifier)
+            if not record:
+                return None
+            packet = record.application_packet
+            if record.applied_at or not packet or packet.state != "awaiting_confirmation":
+                raise ApplicationConflict("There is no pending submission to reset.")
+            packet.started_at = None
+            packet.state = "draft_ready"
+            record.updated_at = datetime.now(UTC)
+            self.write_application(connection, record)
+            return record
+
+    def confirm_application(self, identifier: UUID, receipt: ApplicationReceipt) -> SavedJob | None:
+        with self.connect(write=True) as connection:
+            record = self.get_application(connection, identifier)
+            if not record or record.applied_at:
+                return record
+            packet = record.application_packet
+            if not packet or packet.state != "awaiting_confirmation":
+                raise ApplicationConflict("Approve a resume for this posting before recording a receipt.")
+            reference = validate_receipt(record, receipt)
+            now = datetime.now(UTC)
+            self.record_submission(connection, record, now, source="browser_receipt", reference=reference)
+            if record.stage in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED, Stage.APPLIED}:
+                record.stage = Stage.APPLIED
+                record.status_changed_at = now
+            record.updated_at = now
+            self.write_application(connection, record)
+            return record
+
+    def record_submission(self, connection, record: SavedJob, now: datetime, *, source: str = "user",
+                          reference: str | None = None):
+        record.applied_at = now
+        packet = record.application_packet
+        if packet and packet.state == "awaiting_confirmation":
+            packet.state = "confirmed"
+            packet.confirmation_reference = reference
+            record.resume_id = packet.resume_id
+        else:
+            self.remove_packet_draft(connection, record)
+        self.capture_snapshot(connection, record, now)
+        details = {}
+        if record.resume_id:
+            details["resume_id"] = str(record.resume_id)
+        if reference:
+            details["confirmation_reference"] = reference
+        self.append_event(connection, record.id, "application_submitted", now, source, details)
 
     def log_unlinked_resume(self, revision: UUID) -> bool:
         with self.connect(write=True) as connection:
@@ -543,7 +688,9 @@ class Store:
             application_id=record.id, captured_at=now,
             posting=Job.model_validate({field: getattr(record, field) for field in Job.model_fields}),
             sponsorship_status=record.sponsorship_status, match_score=record.score, priority=record.priority,
-            profile_revision=self.profile_revision(connection),
+            profile_revision=record.application_packet.profile_revision
+            if record.application_packet and record.application_packet.state == "confirmed"
+            else self.profile_revision(connection),
             scoring=ScoreContext.model_validate_json(row[0]) if row else None, resume_id=record.resume_id,
             market_name=market.name if market else None,
             market_preferences=market.preferences.model_dump(mode="json") if market else None,

@@ -19,6 +19,7 @@ class IntakeResult(Model):
     sponsorship_status: VisaStatus | None = None
     matched_requirements: int | None = None
     hard_requirements_to_check: int | None = None
+    draft_ready: bool | None = None
 
 
 def duplicate_notice(match: Duplicate) -> IntakeResult:
@@ -61,6 +62,7 @@ def automation_router(store: Store, analyzer: JobAnalyzer, token: str) -> APIRou
             score=record.score, priority=record.priority, sponsorship_status=record.sponsorship_status,
             matched_requirements=sum(item.status == "matched" for item in run.result.findings),
             hard_requirements_to_check=sum(item.hard and item.status != "matched" for item in run.result.findings),
+            draft_ready=record.application_packet is not None,
         )
 
     return router

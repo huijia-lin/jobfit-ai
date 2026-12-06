@@ -68,6 +68,8 @@ separation, and unknown eligibility. Keep job market independent of candidate re
 
 - Local n8n job intake is available. It processes authenticated postings and adds new roles to a
   review queue. Future integrations can consume intake outcomes while honoring explicit access and consent.
+- A/S applications can use local resume preparation, narrow contact-field prefill and manual submission
+  with browser receipt capture. Broader form support and confirmation sources remain future work.
 
 - Build cohort analysis for category, industry, market, location, seniority, sponsorship, referral
   versus direct application, score range, and resume version. Measure time to response and API cost

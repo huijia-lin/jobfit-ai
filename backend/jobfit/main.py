@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .analysis_service import JobAnalyzer
+from .assistance import ApplicationConflict
 from .automation import automation_router
 from .config import Settings
 from .gmail import GmailClient
@@ -19,9 +20,10 @@ from .llm import LLM, MockLLM, OpenAILLM, ProviderError
 from .markets import Market
 from .mail_agent import CallbackLogFilter, MailAgent
 from .models import (
-    AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate,
+    AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationReceipt, ApplicationSnapshot, CancelApplication,
+    ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
-    Stage, UpdateStage,
+    Stage, StartApplication, UpdateStage,
 )
 from .resumes import MAX_UPLOAD, draft_facts, read_lines, render_resume
 from .store import DuplicateApplication, Store
@@ -114,6 +116,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
              "duplicate": error.result.model_dump(mode="json")},
             status_code=409,
         )
+
+    @app.exception_handler(ApplicationConflict)
+    async def application_conflict(_request: Request, error: ApplicationConflict):
+        return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.get("/api/health")
     def health():
@@ -237,6 +243,25 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     @app.post("/api/jobs/{identifier}/review-intake")
     def review_intake(identifier: UUID) -> SavedJob:
         return require_record(store.review_intake(identifier))
+
+    @app.get("/api/jobs/{identifier}/application-draft")
+    def application_draft(identifier: UUID):
+        document = store.packet_document(identifier)
+        if document is None:
+            raise HTTPException(404, "No prepared resume for this posting. Analyze it in the Workspace.")
+        return download_docx(document)
+
+    @app.post("/api/jobs/{identifier}/start-application")
+    def start_application(identifier: UUID, request: StartApplication) -> SavedJob:
+        return require_record(store.start_application(identifier, request))
+
+    @app.post("/api/jobs/{identifier}/cancel-application")
+    def cancel_application(identifier: UUID, _request: CancelApplication) -> SavedJob:
+        return require_record(store.cancel_application(identifier))
+
+    @app.post("/api/jobs/{identifier}/confirm-receipt")
+    def confirm_receipt(identifier: UUID, receipt: ApplicationReceipt) -> SavedJob:
+        return require_record(store.confirm_application(identifier, receipt))
 
     @app.post("/api/jobs/{identifier}/merge")
     def merge_job(identifier: UUID, request: MergeApplication) -> SavedJob:

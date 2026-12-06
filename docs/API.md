@@ -16,6 +16,10 @@ are UTC and the API serializes amounts as decimal strings.
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
 | `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. |
 | `POST /jobs/{id}/review-intake` | Marks an automation-created record reviewed without marking it applied. |
+| `GET /jobs/{id}/application-draft` | Downloads the Word draft prepared from confirmed A/S evidence. |
+| `POST /jobs/{id}/start-application` | Requires `confirmed: true` and the reviewed `resume_id`. Checks duplicates and records a pending submission. |
+| `POST /jobs/{id}/confirm-receipt` | Checks visible confirmation `url` and `text` against the pending posting, then records a single submission event. |
+| `POST /jobs/{id}/cancel-application` | Requires `confirmed_not_submitted: true` to reopen a draft. |
 | `POST /jobs/{id}/applied` | Records submission. Repeats preserve the original timestamp. |
 | `POST /jobs/duplicates` | Takes `{ job, track }` and returns outcome, method and any matched application. `track` defaults to false. |
 | `GET /jobs/duplicate-stats?market_id=...` | Returns detection counts, optionally scoped to a market. |

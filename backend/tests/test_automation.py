@@ -104,3 +104,16 @@ def test_concurrent_intake_writes_one_record(automation_settings, corpus):
         assert sorted(result.status_code for result in results) == [200, 201]
         assert results[0].json()["application_id"] == results[1].json()["application_id"]
         assert len(session.get("/api/jobs").json()) == 1
+
+
+def test_intake_prepares_high_priority_resume_in_same_transaction(automation_settings, corpus):
+    with TestClient(create_app(automation_settings), base_url="http://127.0.0.1") as session:
+        confirm_profile(session, corpus)
+        response = session.post(PATH, json=corpus["jobs"][1]["job"], headers=HEADERS)
+        assert response.status_code == 201, response.text
+        draft = response.json()
+        assert draft["priority"] == "S" and draft["draft_ready"]
+        record, = session.get("/api/jobs").json()
+        assert record["applied_at"] is None and record["stage"] == "discovered"
+        document = session.get(f"/api/jobs/{record['id']}/application-draft")
+        assert document.status_code == 200

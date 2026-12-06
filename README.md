@@ -10,6 +10,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
 | Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
 | n8n intake | Accepts job JSON, checks duplicates, analyzes new postings, and queues results for review in Tracker. |
+| Assisted applications | Prepares an A/S resume, offers limited contact-field prefill, and records verified submission receipts. |
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
 
 ## Quick start
@@ -117,6 +118,27 @@ previous imports. Wider distribution requires a separate review of Google's rest
 
 The optional [local n8n workflow](docs/N8N.md) runs the same job analysis used in the side panel.
 It supports Demo Mode and sends newly discovered jobs to the Tracker review queue.
+
+## Prepare and record an application
+
+1. Save and analyze a posting, or send it through the n8n workflow. An A/S result with confirmed
+   evidence and no unresolved hard requirement gets a Word draft. In **Tracker → Application prep**,
+   open the record and choose **Download prepared resume**. To tailor it further, review the
+   evidence in Workspace and export your edited selection.
+2. After reviewing the file, check the review box and choose **Approve draft for application**.
+   The posting stays unsubmitted while you open the employer’s form. On a recognized form within
+   the HTTPS posting path, **Fill confirmed contact fields on this tab** can fill empty email or
+   phone fields from your confirmed profile. Review the values, attach the document and submit
+   through the employer's site. Other questions and declarations stay manual.
+3. On the employer's confirmation page, open JobFit from the Chrome toolbar and select
+   **Verify active receipt** in the Tracker record. JobFit matches visible confirmation text to the
+   posting and records the verified time, approved resume version and reference if shown. If
+   JobFit cannot tie the receipt to that posting, it stays pending. Use **Mark as Applied** only
+   after observing success yourself, or **I did not submit** to reset an unused draft.
+
+The receipt reader uses temporary active-tab access, needs no new host permissions, and keeps the
+raw confirmation text out of storage. Cross-site application forms and generic receipts may need
+manual handling.
 
 ## Scope and limitations
 

@@ -59,6 +59,14 @@ export type Job = {
   language_requirements?: string | null;
 };
 export type ApplicationInput = Job & { notes: string };
+export type ApplicationPacket = {
+  state: "draft_ready" | "awaiting_confirmation" | "confirmed";
+  resume_id: string;
+  profile_revision: string;
+  started_at: string | null;
+  confirmation_reference: string | null;
+};
+export type ApplicationReceipt = { url: string; text: string };
 export type SavedJob = ApplicationInput & {
   id: string;
   stage: Stage;
@@ -74,6 +82,7 @@ export type SavedJob = ApplicationInput & {
   first_response_at: string | null;
   offered_at: string | null;
   intake_review?: "pending" | "reviewed" | null;
+  application_packet?: ApplicationPacket | null;
 };
 export const milestoneLabels = {
   recruiter_response_received: "Recruiter response received",

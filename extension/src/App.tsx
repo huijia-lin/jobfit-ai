@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { contactFields, prefillApplication } from "./applicationForm";
+import { captureApplicationReceipt } from "./applicationReceipt";
 import { captureActiveJob } from "./capture";
 import { Dashboard, toApplication, toJob, type DuplicateStats } from "./Dashboard";
 import { DuplicateNotice } from "./DuplicateNotice";
@@ -205,6 +207,12 @@ export default function App() {
     void run("Downloading previous resume…", async () => api.previousResume(record.id));
   }
 
+  function markApplied(record: SavedJob) {
+    if (record.application_packet?.state === "awaiting_confirmation" &&
+        !window.confirm("Confirm that the employer accepted the application before recording it manually.")) return;
+    void run("Recording application…", async () => replace(await api.markApplied(record.id)));
+  }
+
   async function check(next: Job) {
     const result = await api.duplicate(next, true);
     setDuplicate(result);
@@ -312,7 +320,13 @@ export default function App() {
           onAnalyze={() => void run("Analyzing requirements…", async () => {
             if (!matching) await check(job);
             setAnalysis(await api.analyze(job, matching?.id));
-            if (matching) setJobs(await api.jobs());
+            if (matching) {
+              const records = await api.jobs();
+              setJobs(records);
+              if (records.find(({ id }) => id === matching.id)?.application_packet?.state === "draft_ready") {
+                notify("An application draft is ready in Tracker.");
+              }
+            }
           })}
           onSave={() => void run("Saving job…", async () => {
             const saved = linked ? await api.updateJob(linked.id, { ...job, notes: linked.notes }) : await api.saveJob(job);
@@ -337,7 +351,7 @@ export default function App() {
             notify("Job recorded as discovered.");
           })}
           onApplied={matching && !matching.applied_at
-            ? () => void run("Recording application…", async () => replace(await api.markApplied(matching.id))) : undefined}
+            ? () => markApplied(matching) : undefined}
           reviews={reviews}
           onReview={review}
           onSkipRemaining={() => {
@@ -380,13 +394,38 @@ export default function App() {
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
           onFocus={setFocused} onStage={setStage} onOpen={(record) => {
             openJob(record);
-            if (record.intake_review === "pending" && profile) void run("Loading matching evidence…", async () => {
+            if ((record.intake_review === "pending" || record.application_packet?.state === "draft_ready") && profile) void run("Loading matching evidence…", async () => {
               setAnalysis(await api.analyze(toJob(record), record.id));
             });
           }} onResume={previousResume}
           onCsv={() => void run("Exporting CSV…", async () => api.exportCsv(marketFilter))}
           onMilestone={(record, kind) => void run("Recording activity…", async () => replace(await api.addEvent(record.id, kind)))}
-          onApplied={(record) => void run("Recording application…", async () => replace(await api.markApplied(record.id)))}
+          onApplied={markApplied}
+          contacts={profile?.facts.filter(({ section }) => section === "contact") ?? []}
+          profileRevision={profile?.revision}
+          onDownloadDraft={(record) => void run("Downloading application draft…", async () => api.downloadApplicationDraft(record.id))}
+          onApproveDraft={(record, resumeId) => void run("Approving application draft…", async () => {
+            replace(await api.startApplication(record.id, resumeId));
+            notify("Draft approved. Open the employer’s posting to finish the application.");
+          })}
+          onVerifyReceipt={(record) => void run("Verifying submission receipt…", async () => {
+            if (!record.url) return;
+            const receipt = await captureApplicationReceipt(record.url);
+            replace(await api.confirmReceipt(record.id, receipt));
+            notify("Receipt verified. Application recorded.");
+          })}
+          onPrefillForm={(record) => void run("Filling confirmed contact fields…", async () => {
+            if (!record.url || !profile || profile.revision !== record.application_packet?.profile_revision) {
+              throw new Error("The profile changed after this resume was prepared. Enter your contact details manually.");
+            }
+            const filled = await prefillApplication(record.url, contactFields(profile.facts));
+            notify(filled === 1 ? "One contact field filled. Review the form before submitting." :
+              "Contact fields filled. Review the form before submitting.");
+          })}
+          onCancelApplication={(record) => {
+            if (!window.confirm("Reset this draft only if no application was submitted.")) return;
+            void run("Resetting pending submission…", async () => replace(await api.cancelApplication(record.id)));
+          }}
           onReviewIntake={(record) => void run("Completing workflow review…", async () => {
             replace(await api.reviewIntake(record.id));
             notify("Workflow review completed.");

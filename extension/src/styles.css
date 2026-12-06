@@ -120,6 +120,8 @@ footer button { font-size: inherit; }
 .market-filter { margin: 0 0 12px; }
 .activity { margin: 12px 0; padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
 .activity p { margin-top: 5px; }
+.assist-check { display: flex; align-items: baseline; gap: 7px; margin-top: 12px; }
+.assist-contact { margin-top: 12px; }
 button[aria-pressed="true"] { color: var(--accent); background: #efedff; }
 nav { flex-wrap: wrap; }
 @media (min-width: 700px) {
