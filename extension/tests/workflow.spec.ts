@@ -70,6 +70,9 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
 
     await expect(panel.getByText("Demo mode", { exact: true })).toBeVisible();
     expect(await panel.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await panel.getByRole("button", { name: "Email Agent", exact: true }).click();
+    await expect(panel.getByRole("heading", { name: "Email Agent" })).toBeVisible();
+    await expect(panel.getByText("Set the Google Desktop OAuth client", { exact: false })).toBeVisible();
     await panel.getByRole("button", { name: "Profile", exact: true }).click();
     await panel.getByLabel("Import a resume").setInputFiles(fixture);
     await expect(panel.getByText("Draft imported.", { exact: false })).toBeVisible();

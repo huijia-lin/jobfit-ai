@@ -9,9 +9,11 @@
 - Exposed the configured backend model in OpenAI Mode and clarified that Demo Mode runs locally.
 - Added OpenAI evidence matching with verbatim citation checks and explicit proof for known tools.
 - Filtered non-requirement sections and kept uncertain eligibility conditions available for manual review.
+- Added an opt-in read-only Gmail agent that records clear interview invitations in Tracker, queues
+  ambiguous matches, and supports reconnection and removal of Gmail-derived history.
 
-Verification passed 24 Pytest cases, 3 Playwright cases, and the production extension build.
-OpenAI flow tests use synthetic responses and do not require an API key.
+Verification passed 28 Pytest cases, 3 Playwright cases, and the production extension build.
+OpenAI and Gmail flow tests use synthetic responses and do not require live credentials.
 
 ## 0.1.0
 

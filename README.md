@@ -8,6 +8,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Fit analysis | Captures visible postings, cites JD and confirmed profile text, flags hard requirements for review, screens sponsorship, and recommends an S–C priority. |
 | Word export | Review each requirement, include confirmed evidence, or skip it. Saved applications retain downloadable resume versions. |
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
+| Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
 
 ## Quick start
@@ -77,7 +78,39 @@ are excluded from analysis requests. The backend checks every source quote, appl
 sponsorship rules, and renders Word resumes locally. It passes `store=False` to the Responses API.
 Provider failures are surfaced in the extension. Re-running identical analysis can use the local cache.
 
-The API is designed for a single local user and binds to loopback. SQLite stores confirmed facts, postings, application activity, snapshots, market settings and saved exports. Unsaved edits live in memory. Use **Delete profile**, application deletion, or **Delete workspace data** to manage local data. Workspace deletion clears all applications, files and events and resets market preferences. Existing downloads and external backups require separate deletion.
+The API is designed for a single local user and binds to loopback. SQLite stores confirmed facts, postings, application activity, snapshots, market settings and saved exports. Unsaved edits live in memory. Use **Delete profile**, application deletion, or **Delete workspace data** to manage local data. Workspace deletion also disconnects Gmail and clears imported activity. Existing downloads and external backups require separate deletion.
+
+## Connect the Gmail Email Agent
+
+1. In a Google Cloud project, [enable Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com)
+   and [configure Google OAuth consent](https://developers.google.com/workspace/guides/configure-oauth-consent).
+   For personal testing, add your Gmail address as a test user and enable the `gmail.readonly` scope.
+2. Create a [Desktop app OAuth client](https://developers.google.com/identity/protocols/oauth2/native-app)
+   and copy its client ID and client secret into `.env` in the repository root:
+
+   ```dotenv
+   JOBFIT_GMAIL_CLIENT_ID=
+   JOBFIT_GMAIL_CLIENT_SECRET=
+   ```
+
+3. Restart the local backend on `127.0.0.1:8000`, reload the extension in `chrome://extensions`,
+   then open **Email Agent → Connect Gmail → Continue on Google**. Approve only the account you want to monitor.
+   An OpenAI key is unnecessary for this feature. Gmail works in Demo Mode.
+4. Keep the backend running. It checks Gmail about every two minutes, even with Chrome closed.
+   You can also choose **Check now**. Mark applications as applied in Tracker so the agent can link
+   an invitation to a unique already-applied job. Invitations with uncertain links appear in **Needs review**.
+
+Tracking starts at consent. The agent searches for likely invitations and reads only subjects,
+received dates and snippets from matching messages. It sends no email content to OpenAI. It keeps
+the Gmail refresh token, a hashed account identifier, an opaque message hash, and invitation subjects,
+timestamps and links to local application records in SQLite. Use **Disconnect & delete imported data**
+to remove the connector and its activity and revoke the grant. If revocation fails, remove authorization
+in [Google Account connections](https://myaccount.google.com/connections).
+
+Google OAuth projects with **External / Testing** status can issue Gmail refresh tokens that expire
+after seven days. Use **Reconnect Gmail** to renew access for the same account without deleting
+previous imports. Wider distribution requires a separate review of Google's restricted-scope rules.
+[Google OAuth token guidance](https://developers.google.com/identity/protocols/oauth2#expiration)
 
 ## Scope and limitations
 
@@ -85,6 +118,7 @@ The API is designed for a single local user and binds to loopback. SQLite stores
 - Coverage scores and priorities are heuristics. Verify incomplete hard requirements, unknown visa status and market eligibility before applying.
 - Duplicate detection uses normalized company and requisition ID, canonical URL, role and location, and description hash. Weak matches need user review and confirmation before merging.
 - Market inference uses the posting's location and configured aliases. Edit ambiguous assignments. Salary comparisons require the same currency and period. Dashboard conversions are descriptive across available history and may include pending cohorts.
-- The extension reads visible text. The local MVP has no job-board search crawler, Gmail connection, automatic application submission, account system or hosted backend.
+- The extension reads visible job posting text. It does not crawl job boards or submit applications automatically.
+- Gmail detection is conservative and currently handles recognizable English or Chinese interview invitations for one connected account. It may miss scheduling details or invitations that do not appear in the subject or snippet. Other recruitment email types and calendar integration are on the roadmap.
 
 See [Architecture and data design](docs/ARCHITECTURE.md), [API reference](docs/API.md), [Roadmap](ROADMAP.md), and [Changelog](CHANGELOG.md).

@@ -107,6 +107,24 @@ class Store:
                     id TEXT PRIMARY KEY,
                     payload TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS gmail_connection (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                    generation TEXT NOT NULL,
+                    account_key TEXT NOT NULL,
+                    refresh_token TEXT NOT NULL,
+                    connected_at TEXT NOT NULL,
+                    checked_at TEXT,
+                    last_error TEXT
+                );
+                CREATE TABLE IF NOT EXISTS gmail_invitations (
+                    id TEXT PRIMARY KEY,
+                    message_key TEXT NOT NULL UNIQUE,
+                    subject TEXT NOT NULL,
+                    received_at TEXT NOT NULL,
+                    state TEXT NOT NULL CHECK (state IN ('pending', 'linked', 'dismissed')),
+                    application_id TEXT REFERENCES applications(id) ON DELETE CASCADE
+                );
+                CREATE INDEX IF NOT EXISTS gmail_invitations_by_application ON gmail_invitations (application_id);
             """)
         with self.connect(write=True) as connection:
             for market in DEFAULT_MARKETS:
@@ -214,7 +232,37 @@ class Store:
 
     def jobs(self) -> list[SavedJob]:
         with self.connect() as connection:
-            return self.records(connection)
+            invitations: dict[str, list[datetime]] = {}
+            for application_id, received in connection.execute(
+                "SELECT application_id, received_at FROM gmail_invitations WHERE state = 'linked' ORDER BY received_at"
+            ):
+                invitations.setdefault(application_id, []).append(datetime.fromisoformat(received))
+            return [self.with_interviews(record, invitations.get(str(record.id), [])) for record in self.records(connection)]
+
+    def view_application(self, record: SavedJob) -> SavedJob:
+        with self.connect() as connection:
+            invites = connection.execute(
+                "SELECT received_at FROM gmail_invitations WHERE application_id = ? AND state = 'linked' ORDER BY received_at",
+                (str(record.id),),
+            )
+            return self.with_interviews(record, [datetime.fromisoformat(row[0]) for row in invites])
+
+    @staticmethod
+    def with_interviews(record: SavedJob, received: list[datetime]) -> SavedJob:
+        if not received:
+            return record
+        updates = {"interviewed": True}
+        if (
+            record.stage in {Stage.SAVED, Stage.DISCOVERED, Stage.RESUME_GENERATED, Stage.APPLIED, Stage.RECRUITER_SCREEN}
+            and (record.status_changed_at is None or received[-1] >= record.status_changed_at)
+        ):
+            updates["stage"] = Stage.INTERVIEWING
+        arrived = next((date for date in received if record.applied_at and date >= record.applied_at), None)
+        if arrived and (
+            not record.first_response_at or arrived < record.first_response_at
+        ):
+            updates["first_response_at"] = arrived
+        return record.model_copy(update=updates)
 
     @staticmethod
     def market_records(connection) -> list[Market]:
@@ -270,6 +318,7 @@ class Store:
             record.interviewed = current.interviewed
             record.first_response_at = current.first_response_at
             record.offered_at = current.offered_at
+            record.status_changed_at = current.status_changed_at
             if record.description == current.description and record.market_id == current.market_id:
                 record.score, record.priority = current.score, current.priority
             else:
@@ -290,6 +339,7 @@ class Store:
                 self.append_event(connection, identifier, "application_submitted", now, "user")
             if not explicit_applied or record.stage in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED, Stage.APPLIED}:
                 record.stage = stage
+                record.status_changed_at = now
             if stage in INTERVIEW_STAGES:
                 record.interviewed = True
             if previous_stage != record.stage and record.stage in STAGE_EVENTS:
@@ -350,6 +400,7 @@ class Store:
             keeper.discovered_at = min(keeper.discovered_at, merged.discovered_at)
             if merged.applied_at and not keeper.applied_at:
                 keeper.stage = merged.stage
+                keeper.status_changed_at = merged.status_changed_at
             dates = [date for date in (keeper.applied_at, merged.applied_at) if date]
             keeper.applied_at = min(dates, default=None)
             keeper.interviewed = keeper.interviewed or merged.interviewed
@@ -360,6 +411,7 @@ class Store:
             self.write_application(connection, keeper)
             connection.execute("UPDATE resumes SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_events SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
+            connection.execute("UPDATE gmail_invitations SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("DELETE FROM applications WHERE id = ?", (str(duplicate_id),))
             return keeper
@@ -444,9 +496,9 @@ class Store:
             return True
 
     @staticmethod
-    def append_event(connection, identifier, kind, now, source, details=None):
+    def append_event(connection, identifier, kind, now, source, details=None, *, event_id: UUID | None = None):
         event = ApplicationEvent(
-            id=uuid4(), application_id=identifier, kind=kind, occurred_at=now, source=source, details=details or {},
+            id=event_id or uuid4(), application_id=identifier, kind=kind, occurred_at=now, source=source, details=details or {},
         )
         connection.execute(
             "INSERT INTO application_events VALUES (?, ?, ?, ?, ?, ?)",
@@ -534,6 +586,8 @@ class Store:
             connection.execute("DELETE FROM requirements_cache")
             connection.execute("DELETE FROM duplicate_checks")
             connection.execute("DELETE FROM application_events")
+            connection.execute("DELETE FROM gmail_connection")
+            connection.execute("DELETE FROM gmail_invitations")
             connection.execute("DELETE FROM markets")
             for market in DEFAULT_MARKETS:
                 connection.execute("INSERT INTO markets VALUES (?, ?)", (market.id, market.model_dump_json()))

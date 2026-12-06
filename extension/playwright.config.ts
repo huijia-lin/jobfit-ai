@@ -18,7 +18,10 @@ export default defineConfig({
       " -m uvicorn jobfit.main:create_app --factory --host 127.0.0.1 --port " + port,
     cwd: "../backend",
     url: "http://127.0.0.1:" + port + "/api/health",
-    env: { JOBFIT_MODE: "demo", JOBFIT_DB_PATH: join(temp, "test.sqlite3") },
+    env: {
+      JOBFIT_MODE: "demo", JOBFIT_DB_PATH: join(temp, "test.sqlite3"),
+      JOBFIT_GMAIL_CLIENT_ID: "", JOBFIT_GMAIL_CLIENT_SECRET: "",
+    },
     reuseExistingServer: false,
   },
 });

@@ -10,6 +10,7 @@
 - Keep duplicate detection deterministic and local by default. Require explicit confirmation before merging application records.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.
 - Use application UUIDs for future interview associations. Keep external confirmation sources separate from application mutations and update `ROADMAP.md`.
+- Read mail only after explicit OAuth consent. Keep Gmail credentials and classification local, keep OAuth codes and mail content out of logs, and preserve manual events when removing imported activity.
 - Preserve application-time snapshots and version scoring changes. Identify status events by source and never treat coverage scores as interview probabilities.
 - Use configurable job markets. Separate the job market from residence and retain salary in its stated currency and period.
 - Use synthetic evaluation fixtures. Review staged files and Git history before any approved publication. Never push without explicit approval.

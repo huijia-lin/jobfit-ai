@@ -32,6 +32,8 @@
 | `application_events` | Timestamped local events with provenance, indexed by application UUID and time. |
 | `application_snapshots` | Application-time feature payloads, including the original application ID. |
 | `duplicate_checks` | Daily distinct observations by hashed posting identity, retaining latest result and market at check time. |
+| `gmail_connection` | Optional local OAuth refresh token, hashed Gmail account identity and synchronization checkpoint. |
+| `gmail_invitations` | Deduplicated interview inbox with subject, receipt time and a linked application when confirmed. |
 
 The first explicit submission action writes the application timestamp, snapshot and event together.
 Profile, posting, market or scoring edits preserve historical snapshots. A merge reassigns ownership
@@ -59,7 +61,11 @@ deletion also removes unlinked activity and observation counts.
 5. **Market-aware local checks.** A market is identified by country or region and configurable aliases.
    Ambiguous postings remain unassigned. Users can override detection in the workspace or records.
    Local matching uses sponsorship, authorization, language and comparable salary preferences.
-6. **Future integrations use a separate source boundary.** Confirmation sources produce proposals for
-   review. Interviews can use their own IDs with an application UUID as a one-to-many foreign key.
-   Gmail, research, report generation, experiments and predictive models are tracked in the
+6. **Email is an opt-in source with reversible effects.** A local agent polls Gmail after PKCE consent,
+   requests a narrow candidate set, and uses subjects and snippets in memory for matching. Unambiguous
+   interviews for applied jobs create a sourced event. Other candidates go through user review.
+   The Tracker computes Gmail interview projections from linked invitations, so deleting the import
+   removes its effect without changing manually recorded statuses. Application merges and deletes
+   update these references transactionally. Broader email classification, research, report generation,
+   experiments and predictive models are tracked in the
    [roadmap](../ROADMAP.md).

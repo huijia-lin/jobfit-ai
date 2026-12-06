@@ -147,6 +147,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
   const selected = records.find((record) => record.id === focused);
   const metrics = [
     ["Applied today", counts.today], ["Applied this week", counts.week],
+    ["Applications with interviews", counts.withInterviews],
     ["Interview conversion", counts.interviewRate == null ? "—" : counts.interviewRate + "%"],
     ["Application-to-offer", counts.offerRate == null ? "—" : counts.offerRate + "%"],
     ["Avg. logged response", counts.responseDays == null ? "—" : counts.responseDays.toFixed(1) + " days"],
@@ -200,7 +201,10 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
           </select>
           <button onClick={() => onMilestone(selected, milestone)}>Record activity</button>
         </div>
-        {events.slice(0, 8).map((event) => <p key={event.id}>{milestoneLabels[event.kind as Milestone] ?? event.kind.replaceAll("_", " ")} · {localDate(event.occurred_at)}</p>)}
+        {events.slice(0, 8).map((event) => <p key={event.id}>
+          {milestoneLabels[event.kind as Milestone] ?? event.kind.replaceAll("_", " ")} · {localDate(event.occurred_at)}
+          {event.source === "gmail" && " · Gmail"}
+        </p>)}
       </div>
       <RecordEditor key={selected.id + selected.updated_at} markets={markets} record={selected} onSave={(body) => onUpdate(selected, body)} />
       <button className="danger text-button" onClick={() => onDelete(selected)}>Delete application</button>

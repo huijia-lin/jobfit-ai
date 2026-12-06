@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     jobfit_db_path: Path = Path("data/jobfit.sqlite3")
     jobfit_openai_model: str = "gpt-4.1-mini"
     openai_api_key: SecretStr | None = None
+    jobfit_gmail_client_id: str = ""
+    jobfit_gmail_client_secret: SecretStr | None = None
 
     @model_validator(mode="after")
     def validate_provider(self):

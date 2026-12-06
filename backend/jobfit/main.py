@@ -1,5 +1,7 @@
+import asyncio
+import logging
 import re
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from hashlib import sha256
 from uuid import UUID
 
@@ -11,9 +13,11 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings
+from .gmail import GmailClient
 from .llm import EVIDENCE_PROMPT_VERSION, LLM, REQUIREMENTS_PROMPT_VERSION, MockLLM, OpenAILLM, ProviderError
 from .matching import MATCHER_VERSION, analyze
 from .markets import Market, market_reasons
+from .mail_agent import CallbackLogFilter, MailAgent
 from .models import (
     AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
@@ -28,9 +32,14 @@ EXTENSION_ORIGIN = re.compile(r"chrome-extension://[a-p]{32}")
 DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-def create_app(settings: Settings | None = None, provider: LLM | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, provider: LLM | None = None, gmail: GmailClient | None = None) -> FastAPI:
     settings = settings or Settings()
     store = Store(settings.database_path)
+    gmail = gmail or GmailClient(
+        settings.jobfit_gmail_client_id,
+        settings.jobfit_gmail_client_secret.get_secret_value() if settings.jobfit_gmail_client_secret else "",
+    )
+    agent = MailAgent(store, gmail)
     if provider is None:
         provider = (
             OpenAILLM(settings.openai_api_key.get_secret_value(), settings.jobfit_openai_model)
@@ -41,9 +50,23 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
     @asynccontextmanager
     async def lifespan(_app):
         store.initialize()
-        yield
+        access_log = logging.getLogger("uvicorn.access")
+        filter_callback = CallbackLogFilter()
+        access_log.addFilter(filter_callback)
+        task = asyncio.create_task(agent.run()) if gmail.configured else None
+        try:
+            yield
+        finally:
+            if task:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+            access_log.removeFilter(filter_callback)
+            if not task or not agent.sync_lock.locked():
+                gmail.http.close()
 
     app = FastAPI(title="JobFit AI", version="0.1.0", lifespan=lifespan)
+    app.include_router(agent.router())
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.add_middleware(
         CORSMiddleware,
@@ -215,7 +238,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
     def require_record(record: SavedJob | None) -> SavedJob:
         if record is None:
             raise HTTPException(404, "Application not found.")
-        return record
+        return store.view_application(record)
 
     @app.post("/api/jobs/duplicates")
     def check_duplicate(candidate: DuplicateCheck) -> Duplicate:
@@ -298,6 +321,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None) ->
 
     @app.delete("/api/data", status_code=204)
     def delete_data():
+        agent.disconnect()
         store.delete_all()
 
     return app

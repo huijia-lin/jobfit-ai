@@ -23,6 +23,11 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET /jobs/{id}/snapshots` | Reads preserved application-time snapshots. |
 | `GET /jobs/export.csv?market_id=...` | Exports all records or the selected market. UI text and date filters do not change CSV scope. |
 | `GET /markets`, `PUT /markets/{id}` | Lists markets or updates a market and its separate preferences. |
+| `GET /gmail` | Returns connector status, up to 100 pending invitations and the last 10 linked invitations. Tokens are never returned. |
+| `POST /gmail/connect` | Requires `confirmed: true` and returns a Google consent URL. Desktop OAuth returns to a loopback callback. |
+| `POST /gmail/sync` | Queues a Gmail check when connected. |
+| `POST /gmail/review/{id}` | Links a pending invitation using `application_id`, or dismisses it with null. |
+| `DELETE /gmail` | Removes the connection, imported invitations and Gmail events. Returns whether Google revocation succeeded. |
 | `DELETE /data` | Clears workspace data and resets starter markets. |
 
 A Job requires a title and at least 30 characters of description. Company and structured metadata

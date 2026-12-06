@@ -83,6 +83,17 @@ export const milestoneLabels = {
 };
 export type Milestone = keyof typeof milestoneLabels;
 export type TrackerEvent = { id: string; kind: string; occurred_at: string; source: string };
+export type MailInvitation = { id: string; subject: string; received_at: string };
+export type MailStatus = {
+  configured: boolean;
+  connected: boolean;
+  last_checked_at: string | null;
+  error: string | null;
+  imported: number;
+  pending: MailInvitation[];
+  recent: (MailInvitation & { application_id: string })[];
+  poll_seconds: number;
+};
 export type MarketPreferences = {
   categories: string[];
   expected_salary: string | null;

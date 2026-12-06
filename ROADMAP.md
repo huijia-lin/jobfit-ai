@@ -28,14 +28,13 @@ separation, and unknown eligibility. Keep job market independent of candidate re
 
 ## P2 · Authorized recruitment email
 
-- Add optional Gmail OAuth with explicit opt-in and the minimum scopes needed for the enabled
-  workflow. Make the requested mailbox access and deletion behavior clear before connecting.
+- Shipped the local opt-in Gmail agent for interview invitations, including read-only OAuth, polling,
+  deterministic application linking, an ambiguous-match review queue, and revocation and deletion.
 - Classify authorized messages as application confirmations, recruiter screens, assessments,
   interview invitations, rejections, or offers. Extract P1 fields as structured candidates and
   preserve an opaque original-message reference plus evidence for candidate fields.
-- Feed proposed changes into the confirmation source interface and a review queue. Deduplicate
-  imported messages and require user selection for ambiguous records. Support revocation,
-  disconnect and deletion of imported details. Keep email contents and OAuth secrets out of logs.
+- Extend the same review and provenance model to the other recruitment email categories and link
+  detected interview rounds to structured interview records.
 
 ## P3 · Interview research and preparation
 

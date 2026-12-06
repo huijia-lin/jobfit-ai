@@ -18,6 +18,7 @@ export function marketMetrics(records: SavedJob[], now = new Date()) {
   const rate = (numerator: number) => applied.length ? Math.round(100 * numerator / applied.length) : null;
   return {
     today: applied.filter((record) => record.applied_at?.slice(0, 10) === day).length,
+    withInterviews: records.filter((record) => record.interviewed).length,
     week: applied.filter((record) => (record.applied_at?.slice(0, 10) ?? "") >= week).length,
     interviewRate: rate(applied.filter((record) => record.interviewed).length),
     offerRate: rate(applied.filter((record) => record.offered_at && record.applied_at

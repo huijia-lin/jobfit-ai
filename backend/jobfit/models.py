@@ -149,6 +149,7 @@ class SavedJob(ApplicationInput):
     interviewed: bool = False
     first_response_at: datetime | None = None
     offered_at: datetime | None = None
+    status_changed_at: datetime | None = None
 
 
 class UpdateStage(Model):
@@ -188,7 +189,7 @@ class ApplicationEvent(Model):
         "recruiter_response_received", "interview_invited", "interview_completed", "rejection_received", "offer_received",
     ]
     occurred_at: datetime
-    source: Literal["system", "user", "user_status"]
+    source: Literal["system", "user", "user_status", "gmail"]
     details: dict[str, str | int | None]
 
 

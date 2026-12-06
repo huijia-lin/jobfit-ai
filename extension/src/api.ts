@@ -1,4 +1,4 @@
-import type { Analysis, ApplicationInput, Duplicate, Evidence, Fact, Job, Market, Milestone, NeedsSponsorship,
+import type { Analysis, ApplicationInput, Duplicate, Evidence, Fact, Job, MailStatus, Market, Milestone, NeedsSponsorship,
   Profile, SavedJob, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -91,4 +91,10 @@ export const api = {
   saveMarket: (market: Market) => json<Market>("/markets/" + market.id, payload("PUT", market)),
   deleteJob: (id: string) => request("/jobs/" + id, { method: "DELETE" }),
   deleteAll: () => request("/data", { method: "DELETE" }),
+  mailStatus: () => json<MailStatus>("/gmail"),
+  connectMail: () => json<{ authorization_url: string }>("/gmail/connect", payload("POST", { confirmed: true })),
+  syncMail: () => request("/gmail/sync", { method: "POST" }),
+  reviewMail: (id: string, application_id: string | null) =>
+    request("/gmail/review/" + id, payload("POST", { application_id })),
+  disconnectMail: () => json<{ revoked: boolean }>("/gmail", { method: "DELETE" }),
 };

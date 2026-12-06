@@ -3,6 +3,7 @@ import { api } from "./api";
 import { captureActiveJob } from "./capture";
 import { Dashboard, toApplication, toJob, type DuplicateStats } from "./Dashboard";
 import { DuplicateNotice } from "./DuplicateNotice";
+import { EmailAgent } from "./EmailAgent";
 import { boardPermissions, isExtension } from "./jobBoards";
 import { JobWorkspace } from "./JobWorkspace";
 import { Markets } from "./Markets";
@@ -12,7 +13,7 @@ import { resumeSelections, skipFinding, type ReviewDecision, type ReviewDecision
 import type { Analysis, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, Stage, TrackerEvent } from "./types";
 
 const blankJob: Job = { title: "", company: "", description: "", url: null };
-const views = { job: "Workspace", profile: "Profile", saved: "Tracker", markets: "Markets" };
+const views = { job: "Workspace", profile: "Profile", saved: "Tracker", markets: "Markets", mail: "Email Agent" };
 type View = keyof typeof views;
 
 function sameJob(first: Job, second: Job) {
@@ -109,6 +110,18 @@ export default function App() {
     void api.duplicateStats(marketFilter).then((stats) => { if (active) setDuplicateStats(stats); }).catch(() => {});
     return () => { active = false; };
   }, [view, marketFilter]);
+  useEffect(() => {
+    if (view !== "saved") return;
+    let active = true;
+    const timer = window.setInterval(async () => {
+      if (pending.current) return;
+      try {
+        const records = await api.jobs();
+        if (active && !pending.current) setJobs((current) => JSON.stringify(current) === JSON.stringify(records) ? current : records);
+      } catch {}
+    }, 20_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [view]);
   useEffect(() => {
     if (!focused) { setEvents([]); return; }
     let active = true;
@@ -361,6 +374,7 @@ export default function App() {
           setAnalysis(null);
           notify("Market preferences saved.");
         })} />}
+        {view === "mail" && <EmailAgent records={jobs} onRecords={setJobs} />}
         {view === "saved" && <Dashboard records={recordsForMarket(jobs, marketFilter)} stats={duplicateStats} focused={focused}
           markets={markets} selectedMarket={marketFilter} events={events}
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
