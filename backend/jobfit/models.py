@@ -1,4 +1,5 @@
 from enum import StrEnum
+from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal
@@ -150,6 +151,7 @@ class SavedJob(ApplicationInput):
     first_response_at: datetime | None = None
     offered_at: datetime | None = None
     status_changed_at: datetime | None = None
+    intake_review: Literal["pending", "reviewed"] | None = None
 
 
 class UpdateStage(Model):
@@ -271,6 +273,16 @@ class Analysis(Model):
     reasons: list[str]
     sponsorship: Sponsorship
     findings: list[Finding]
+
+
+@dataclass(frozen=True)
+class AnalysisRun:
+    job: Job
+    result: Analysis
+    scoring: ScoreContext
+    cache_key: str
+    cached: bool
+    extracted: tuple[str, Requirements] | None
 
 
 class ExportSelection(Model):

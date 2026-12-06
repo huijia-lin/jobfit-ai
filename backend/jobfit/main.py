@@ -2,7 +2,6 @@ import asyncio
 import logging
 import re
 from contextlib import asynccontextmanager, suppress
-from hashlib import sha256
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
@@ -12,16 +11,17 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .analysis_service import JobAnalyzer
+from .automation import automation_router
 from .config import Settings
 from .gmail import GmailClient
-from .llm import EVIDENCE_PROMPT_VERSION, LLM, REQUIREMENTS_PROMPT_VERSION, MockLLM, OpenAILLM, ProviderError
-from .matching import MATCHER_VERSION, analyze
-from .markets import Market, market_reasons
+from .llm import LLM, MockLLM, OpenAILLM, ProviderError
+from .markets import Market
 from .mail_agent import CallbackLogFilter, MailAgent
 from .models import (
     AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
-    ScoreContext, Stage, UpdateStage,
+    Stage, UpdateStage,
 )
 from .resumes import MAX_UPLOAD, draft_facts, read_lines, render_resume
 from .store import DuplicateApplication, Store
@@ -46,6 +46,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
             if settings.jobfit_mode == "openai" and settings.openai_api_key
             else MockLLM()
         )
+    analyzer = JobAnalyzer(store, provider, settings)
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -67,6 +68,9 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
 
     app = FastAPI(title="JobFit AI", version="0.1.0", lifespan=lifespan)
     app.include_router(agent.router())
+    app.include_router(automation_router(
+        store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
+    ))
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.add_middleware(
         CORSMiddleware,
@@ -160,47 +164,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
 
     @app.post("/api/analysis")
     def analyze_job(job: Job, application_id: UUID | None = None) -> Analysis:
-        profile = require_profile()
-        job, market = store.job_context(job)
-        prefs = market.preferences if market else None
-        openai_mode = settings.jobfit_mode == "openai"
-        model = settings.jobfit_openai_model if openai_mode else "mock"
-        extract_prompt = REQUIREMENTS_PROMPT_VERSION if openai_mode else "mock-rules-v2"
-        prompt = f"{extract_prompt}+{EVIDENCE_PROMPT_VERSION}" if openai_mode else extract_prompt
-        cache_key = sha256((
-            f"{MATCHER_VERSION}:{model}:{prompt}:{profile.revision}:{job.model_dump_json()}:"
-            + (prefs.model_dump_json() if prefs else "")
-        ).encode()).hexdigest()
-        result = store.get_cache(cache_key)
-        cached = result is not None
-        extracted = None
-        if result is None:
-            requirement_key = sha256(f"{model}:{extract_prompt}:{job.description}".encode()).hexdigest()
-            requirements = store.get_requirements(requirement_key)
-            if requirements is None:
-                requirements = provider.requirements(job.description)
-                extracted = (requirement_key, requirements)
-            matching_profile = profile.model_copy(update={"needs_sponsorship": prefs.sponsorship}) \
-                if prefs and prefs.sponsorship else profile
-            matcher = provider.match_evidence if openai_mode else None
-            result = analyze(job, matching_profile, requirements, matcher)
-            if prefs:
-                reasons, verify = market_reasons(job, prefs)
-                result.reasons.extend(reasons)
-                if verify and result.priority in {"S", "A"}:
-                    result.priority = "B"
-
-        def coverage(hard: bool):
-            skills = [finding for finding in result.findings if finding.hard == hard and finding.status != "review"]
-            return round(100 * sum(finding.status == "matched" for finding in skills) / len(skills)) if skills else None
-
-        context = ScoreContext(
-            profile_revision=profile.revision, algorithm_version=MATCHER_VERSION, model=model, prompt_version=prompt,
-            required_skill_coverage=coverage(True), optional_skill_coverage=coverage(False),
-        )
-        if not store.save_analysis(cache_key, result, job, application_id, context, cached, extracted):
+        run = analyzer.prepare(job, require_profile())
+        if not store.save_analysis(run, application_id):
             raise HTTPException(409, "The profile changed during analysis. Analyze the job again.")
-        return result
+        return run.result
 
     @app.post("/api/resumes/export")
     def export_resume(selection: ExportSelection):
@@ -266,6 +233,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     @app.post("/api/jobs/{identifier}/applied")
     def mark_applied(identifier: UUID) -> SavedJob:
         return require_record(store.set_stage(identifier, Stage.APPLIED, explicit_applied=True))
+
+    @app.post("/api/jobs/{identifier}/review-intake")
+    def review_intake(identifier: UUID) -> SavedJob:
+        return require_record(store.review_intake(identifier))
 
     @app.post("/api/jobs/{identifier}/merge")
     def merge_job(identifier: UUID, request: MergeApplication) -> SavedJob:

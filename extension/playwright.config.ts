@@ -21,6 +21,7 @@ export default defineConfig({
     env: {
       JOBFIT_MODE: "demo", JOBFIT_DB_PATH: join(temp, "test.sqlite3"),
       JOBFIT_GMAIL_CLIENT_ID: "", JOBFIT_GMAIL_CLIENT_SECRET: "",
+      JOBFIT_AUTOMATION_TOKEN: "synthetic-for-tests-only-automation-token",
     },
     reuseExistingServer: false,
   },

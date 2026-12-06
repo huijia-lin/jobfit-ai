@@ -73,6 +73,7 @@ export type SavedJob = ApplicationInput & {
   interviewed: boolean;
   first_response_at: string | null;
   offered_at: string | null;
+  intake_review?: "pending" | "reviewed" | null;
 };
 export const milestoneLabels = {
   recruiter_response_received: "Recruiter response received",

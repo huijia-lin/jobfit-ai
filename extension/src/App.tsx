@@ -378,10 +378,19 @@ export default function App() {
         {view === "saved" && <Dashboard records={recordsForMarket(jobs, marketFilter)} stats={duplicateStats} focused={focused}
           markets={markets} selectedMarket={marketFilter} events={events}
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
-          onFocus={setFocused} onStage={setStage} onOpen={openJob} onResume={previousResume}
+          onFocus={setFocused} onStage={setStage} onOpen={(record) => {
+            openJob(record);
+            if (record.intake_review === "pending" && profile) void run("Loading matching evidence…", async () => {
+              setAnalysis(await api.analyze(toJob(record), record.id));
+            });
+          }} onResume={previousResume}
           onCsv={() => void run("Exporting CSV…", async () => api.exportCsv(marketFilter))}
           onMilestone={(record, kind) => void run("Recording activity…", async () => replace(await api.addEvent(record.id, kind)))}
           onApplied={(record) => void run("Recording application…", async () => replace(await api.markApplied(record.id)))}
+          onReviewIntake={(record) => void run("Completing workflow review…", async () => {
+            replace(await api.reviewIntake(record.id));
+            notify("Workflow review completed.");
+          })}
           onUpdate={(record, fields) => void run("Saving application…", async () => {
             const updated = await api.updateJob(record.id, fields);
             replace(updated);

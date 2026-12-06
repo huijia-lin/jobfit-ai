@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
-    AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
+    AddedEvidence, Analysis, AnalysisRun, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
     Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage,
 )
 from .tracking import canonical_url, description_hash, duplicate, enrich
@@ -319,6 +319,7 @@ class Store:
             record.first_response_at = current.first_response_at
             record.offered_at = current.offered_at
             record.status_changed_at = current.status_changed_at
+            record.intake_review = current.intake_review
             if record.description == current.description and record.market_id == current.market_id:
                 record.score, record.priority = current.score, current.priority
             else:
@@ -404,6 +405,8 @@ class Store:
             dates = [date for date in (keeper.applied_at, merged.applied_at) if date]
             keeper.applied_at = min(dates, default=None)
             keeper.interviewed = keeper.interviewed or merged.interviewed
+            if keeper.intake_review is None or merged.intake_review == "pending":
+                keeper.intake_review = merged.intake_review
             for field in ("first_response_at", "offered_at"):
                 setattr(keeper, field, min((value for value in (getattr(keeper, field), getattr(merged, field)) if value), default=None))
             keeper.resume_id = keeper.resume_id or merged.resume_id
@@ -437,42 +440,70 @@ class Store:
         profile = Store.read_profile(connection)
         return profile.revision if profile else None
 
-    def save_analysis(self, key: str, analysis: Analysis, job: Job, identifier: UUID | None,
-                      scoring: ScoreContext, cached: bool, extracted: tuple[str, Requirements] | None) -> bool:
+    def save_analysis(self, run: AnalysisRun, identifier: UUID | None) -> bool:
         with self.connect(write=True) as connection:
-            if self.profile_revision(connection) != analysis.profile_revision:
+            if self.profile_revision(connection) != run.result.profile_revision:
                 return False
-            now = datetime.now(UTC)
-            connection.execute("DELETE FROM analysis_cache WHERE created_at < ?", ((now - timedelta(days=7)).isoformat(),))
-            if extracted:
-                requirement_key, requirements = extracted
-                connection.execute("DELETE FROM requirements_cache WHERE created_at < ?", ((now - timedelta(days=7)).isoformat(),))
-                connection.execute(
-                    "INSERT INTO requirements_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
-                    (requirement_key, requirements.model_dump_json(), now.isoformat()),
-                )
-            connection.execute(
-                "INSERT INTO analysis_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
-                (key, analysis.model_dump_json(), now.isoformat()),
-            )
-            linked = None
-            if identifier:
-                record = self.get_application(connection, identifier)
-                if record and record.description == job.description and record.market_id == job.market_id:
-                    linked = record.id
-                    record.score = analysis.score
-                    record.priority = analysis.priority
-                    record.sponsorship_status = analysis.sponsorship.status
-                    record.updated_at = now
-                    self.write_application(connection, record)
-                    connection.execute(
-                        "INSERT INTO application_scoring VALUES (?, ?) ON CONFLICT(application_id) DO UPDATE SET payload = excluded.payload",
-                        (str(record.id), scoring.model_dump_json()),
-                    )
-            self.append_event(connection, linked, "job_analyzed", now, "system",
-                              {"cached": int(cached), "score": analysis.score, "algorithm": scoring.algorithm_version,
-                               "market_id": job.market_id})
+            record = self.get_application(connection, identifier) if identifier else None
+            if record and (record.description != run.job.description or record.market_id != run.job.market_id):
+                record = None
+            self.persist_analysis(connection, run, record)
             return True
+
+    def save_automation_intake(self, run: AnalysisRun) -> SavedJob | None:
+        with self.connect(write=True) as connection:
+            job = ApplicationInput(**run.job.model_dump())
+            match = duplicate(job, self.records(connection))
+            if match.result != "new_opportunity":
+                raise DuplicateApplication(match)
+            if self.profile_revision(connection) != run.result.profile_revision:
+                return None
+            record = self.new_application(job, uuid4(), datetime.now(UTC), Stage.DISCOVERED)
+            record.intake_review = "pending"
+            self.persist_analysis(connection, run, record, trigger="n8n")
+            return record
+
+    def review_intake(self, identifier: UUID) -> SavedJob | None:
+        with self.connect(write=True) as connection:
+            record = self.get_application(connection, identifier)
+            if not record or record.intake_review is None:
+                return None
+            if record.intake_review == "pending":
+                record.intake_review = "reviewed"
+                record.updated_at = datetime.now(UTC)
+                self.write_application(connection, record)
+            return record
+
+    def persist_analysis(self, connection, run: AnalysisRun, record: SavedJob | None, *, trigger: str | None = None):
+        now = datetime.now(UTC)
+        cache_floor = (now - timedelta(days=7)).isoformat()
+        connection.execute("DELETE FROM analysis_cache WHERE created_at < ?", (cache_floor,))
+        if run.extracted:
+            requirement_key, requirements = run.extracted
+            connection.execute("DELETE FROM requirements_cache WHERE created_at < ?", (cache_floor,))
+            connection.execute(
+                "INSERT INTO requirements_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
+                (requirement_key, requirements.model_dump_json(), now.isoformat()),
+            )
+        connection.execute(
+            "INSERT INTO analysis_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
+            (run.cache_key, run.result.model_dump_json(), now.isoformat()),
+        )
+        if record:
+            record.score = run.result.score
+            record.priority = run.result.priority
+            record.sponsorship_status = run.result.sponsorship.status
+            record.updated_at = now
+            self.write_application(connection, record)
+            connection.execute(
+                "INSERT INTO application_scoring VALUES (?, ?) ON CONFLICT(application_id) DO UPDATE SET payload = excluded.payload",
+                (str(record.id), run.scoring.model_dump_json()),
+            )
+        details = {"cached": int(run.cached), "score": run.result.score, "algorithm": run.scoring.algorithm_version,
+                   "market_id": run.job.market_id}
+        if trigger:
+            details["trigger"] = trigger
+        self.append_event(connection, record.id if record else None, "job_analyzed", now, "system", details)
 
     def save_resume(self, identifier: UUID, revision: UUID, document: bytes) -> bool:
         with self.connect(write=True) as connection:

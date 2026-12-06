@@ -69,3 +69,7 @@ deletion also removes unlinked activity and observation counts.
    update these references transactionally. Broader email classification, research, report generation,
    experiments and predictive models are tracked in the
    [roadmap](../ROADMAP.md).
+7. **Optional local n8n intake.** n8n authenticates the webhook and passes only the posted job fields
+   to FastAPI. The API runs duplicate checks before analysis and again in the write transaction,
+   then persists evidence-backed scoring and the review marker together. The Tracker uses the same
+   analysis cache to reopen evidence. Review never changes the application's submission status.

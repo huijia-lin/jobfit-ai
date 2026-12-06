@@ -13,7 +13,9 @@ are UTC and the API serializes amounts as decimal strings.
 | `POST /analysis?application_id=UUID` | Analyzes a Job payload and optionally attaches it to a matching saved posting. |
 | `POST /resumes/export` | Takes profile revision, evidence IDs to emphasize, optional omitted evidence IDs and optional application ID. Returns DOCX. Omitted entries remain in the profile. |
 | `GET, POST /jobs` | Lists or creates records. POST accepts `?discovered=true` for discovery status. |
+| `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
 | `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. |
+| `POST /jobs/{id}/review-intake` | Marks an automation-created record reviewed without marking it applied. |
 | `POST /jobs/{id}/applied` | Records submission. Repeats preserve the original timestamp. |
 | `POST /jobs/duplicates` | Takes `{ job, track }` and returns outcome, method and any matched application. `track` defaults to false. |
 | `GET /jobs/duplicate-stats?market_id=...` | Returns detection counts, optionally scoped to a market. |

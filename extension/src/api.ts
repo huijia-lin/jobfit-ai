@@ -75,6 +75,7 @@ export const api = {
   updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
   setStage: (id: string, stage: Stage) => json<SavedJob>("/jobs/" + id, payload("PATCH", { stage })),
   markApplied: (id: string) => json<SavedJob>("/jobs/" + id + "/applied", { method: "POST" }),
+  reviewIntake: (id: string) => json<SavedJob>("/jobs/" + id + "/review-intake", { method: "POST" }),
   merge: (keepId: string, duplicateId: string) =>
     json<SavedJob>("/jobs/" + keepId + "/merge", payload("POST", { confirmed: true, duplicate_id: duplicateId })),
   duplicate: (job: Job, track = false) => json<Duplicate>("/jobs/duplicates", payload("POST", { job, track })),

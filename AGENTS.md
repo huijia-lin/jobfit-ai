@@ -8,6 +8,7 @@
 - Keep sponsorship denial, support, and unknown distinct. Preserve ambiguity and ask the user to verify requirements when evidence is incomplete.
 - Use minimal Manifest V3 permissions. Keep public deployment and local single-user operation distinct.
 - Keep duplicate detection deterministic and local by default. Require explicit confirmation before merging application records.
+- Keep workflow intake restricted to explicit job payloads and local credentials. Reuse JobFit analysis, check duplicates before processing, and keep automated review separate from submission.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.
 - Use application UUIDs for future interview associations. Keep external confirmation sources separate from application mutations and update `ROADMAP.md`.
 - Read mail only after explicit OAuth consent. Keep Gmail credentials and classification local, keep OAuth codes and mail content out of logs, and preserve manual events when removing imported activity.

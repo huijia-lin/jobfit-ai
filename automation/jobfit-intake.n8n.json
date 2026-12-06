@@ -1,0 +1,91 @@
+{
+  "id": "JobFitIntakeLocal01",
+  "name": "JobFit AI | Intake and review",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "jobfit/intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "60bed77c-1ae0-4563-8bd7-46cb8b5ac015",
+      "name": "Job description webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "webhookId": "b3ab929e-b6ef-4b38-a3fa-19302d0b54c6",
+      "credentials": {
+        "httpHeaderAuth": { "id": "JobFitLocalHeaderAuth", "name": "JobFit Intake Header" }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/automation/intake",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 65000,
+          "redirect": { "redirect": { "followRedirects": false } },
+          "response": { "response": { "fullResponse": true, "neverError": true, "responseFormat": "json" } }
+        }
+      },
+      "id": "28a4cced-b98c-4cc6-85b2-35e349a6a881",
+      "name": "Check duplicates, validate evidence and queue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [300, 0],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": { "id": "JobFitLocalHeaderAuth", "name": "JobFit Intake Header" }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body ?? { status: 'backend_unreachable', detail: 'Check the local JobFit API and n8n configuration.' } }}",
+        "options": { "responseCode": "={{ $json.statusCode ?? 502 }}" }
+      },
+      "id": "04e02bf1-4cef-4300-ad3b-2efd6af27542",
+      "name": "Return intake result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [640, 0]
+    },
+    {
+      "parameters": {
+        "content": "### Local JobFit intake\nSelect **JobFit Intake Header** on both request nodes. Send a Job JSON payload to the webhook. The backend checks duplicates, uses the configured analysis mode, and validates evidence. In Tracker, filter **Pending workflow review**, inspect the job, then **Mark reviewed**. Application submission remains a separate manual action.",
+        "width": 800,
+        "height": 175
+      },
+      "id": "70e8ea80-4c36-47bb-a421-fc873614667d",
+      "name": "Setup and review",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-40, -220]
+    }
+  ],
+  "connections": {
+    "Job description webhook": {
+      "main": [[{ "node": "Check duplicates, validate evidence and queue", "type": "main", "index": 0 }]]
+    },
+    "Check duplicates, validate evidence and queue": {
+      "main": [[{ "node": "Return intake result", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -9,6 +9,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Word export | Review each requirement, include confirmed evidence, or skip it. Saved applications retain downloadable resume versions. |
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
 | Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
+| n8n intake | Accepts job JSON, checks duplicates, analyzes new postings, and queues results for review in Tracker. |
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
 
 ## Quick start
@@ -111,6 +112,11 @@ Google OAuth projects with **External / Testing** status can issue Gmail refresh
 after seven days. Use **Reconnect Gmail** to renew access for the same account without deleting
 previous imports. Wider distribution requires a separate review of Google's restricted-scope rules.
 [Google OAuth token guidance](https://developers.google.com/identity/protocols/oauth2#expiration)
+
+## Automate job intake with n8n
+
+The optional [local n8n workflow](docs/N8N.md) runs the same job analysis used in the side panel.
+It supports Demo Mode and sends newly discovered jobs to the Tracker review queue.
 
 ## Scope and limitations
 

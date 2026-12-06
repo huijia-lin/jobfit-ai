@@ -11,9 +11,11 @@
 - Filtered non-requirement sections and kept uncertain eligibility conditions available for manual review.
 - Added an opt-in read-only Gmail agent that records clear interview invitations in Tracker, queues
   ambiguous matches, and supports reconnection and removal of Gmail-derived history.
+- Added an importable local n8n workflow for authenticated job intake, duplicate checks before
+  analysis, and evidence review in Tracker.
 
-Verification passed 28 Pytest cases, 3 Playwright cases, and the production extension build.
-OpenAI and Gmail flow tests use synthetic responses and do not require live credentials.
+Verification passed 32 Pytest cases, 3 Playwright cases, the production extension build, and an
+isolated n8n 2.50.7 webhook smoke test. All tests use synthetic data.
 
 ## 0.1.0
 

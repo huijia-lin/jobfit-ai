@@ -86,6 +86,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 .text-button { background: transparent; border-color: transparent; }
 .danger { color: #9c3346; }
 .tag.positive { color: #18604c; background: #e7f6ee; }
+.tag.review { color: #725311; background: #fff3d6; margin-bottom: 4px; }
 .result { border-top: 3px solid #7768dc; }
 .priority { min-width: 46px; height: 46px; display: grid; place-items: center; font-size: 25px; font-weight: 750; border-radius: 11px; color: #4e3cb1; background: #efecff; }
 .grade-c { color: #982d42; background: #faeef1; }

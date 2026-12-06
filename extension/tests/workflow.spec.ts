@@ -138,4 +138,30 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     const csv = panel.waitForEvent("download");
     await panel.getByRole("button", { name: "Export CSV" }).click();
     expect((await csv).suggestedFilename()).toBe("jobfit-applications.csv");
+
+    const intake = await request.post("/api/automation/intake", {
+      headers: { "X-JobFit-Token": "synthetic-for-tests-only-automation-token" },
+      data: {
+        title: "Workflow Analyst", company: "Synthetic Operations", location: "Seattle, WA",
+        url: "https://example.test/jobs/workflow-analyst",
+        description: "Required skills\nBuild internal analysis with Python and SQL. Visa sponsorship is available.",
+      },
+    });
+    expect(intake.status()).toBe(201);
+    const intakeRecord = await intake.json();
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("button", { name: "Pending workflow review (1)" }).click();
+    await expect(panel.locator("article.tracked")).toHaveCount(1);
+    await panel.getByRole("button", { name: "View application", exact: true }).click();
+    await expect(panel.getByRole("heading", { name: "Workflow review pending" })).toBeVisible();
+    await panel.getByRole("button", { name: "Review in workspace" }).click();
+    await expect(panel.getByRole("heading", { name: "Requirements & evidence" })).toBeVisible();
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("button", { name: "Mark reviewed", exact: true }).click();
+    await expect(panel.getByRole("button", { name: "Pending workflow review (0)" })).toBeVisible();
+    const finalRecords = await (await request.get("/api/jobs")).json();
+    const reviewed = finalRecords.find((item: { id: string }) => item.id === intakeRecord.application_id);
+    expect(reviewed.stage).toBe("discovered");
+    expect(reviewed.applied_at).toBeNull();
+    expect(reviewed.intake_review).toBe("reviewed");
 }

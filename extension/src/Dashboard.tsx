@@ -50,6 +50,7 @@ type Props = {
   onOpen: (record: SavedJob) => void;
   onStage: (record: SavedJob, stage: Stage) => void;
   onApplied: (record: SavedJob) => void;
+  onReviewIntake: (record: SavedJob) => void;
   onUpdate: (record: SavedJob, fields: ApplicationInput) => void;
   onDelete: (record: SavedJob) => void;
   onResume: (record: SavedJob) => void;
@@ -120,11 +121,12 @@ function RecordEditor({ record, markets, onSave }: { record: SavedJob; markets: 
 }
 
 export function Dashboard({ records, stats, focused, markets, selectedMarket, events, onMarket, onMilestone,
-  onFocus, onOpen, onStage, onApplied, onUpdate, onDelete, onResume, onCsv }: Props) {
+  onFocus, onOpen, onStage, onApplied, onReviewIntake, onUpdate, onDelete, onResume, onCsv }: Props) {
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("");
   const [stage, setStage] = useState("");
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState("applied");
@@ -137,7 +139,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
     const searchable = [record.title, record.company, record.location, record.requisition_id, record.notes].join(" ").toLocaleLowerCase();
     return searchable.includes(needle) && (!company || record.company === company) &&
       (!location || record.location === location) && (!stage || record.stage === stage) &&
-      (!from || date >= from) && (!to || date <= to);
+      (!from || date >= from) && (!to || date <= to) && (!reviewOnly || record.intake_review === "pending");
   }).sort((left, right) => {
     if (sort === "salary") return salaryCompare(left, right);
     if (sort === "score") return (right.score ?? -1) - (left.score ?? -1);
@@ -189,10 +191,15 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       <div className="actions">
         <StageSelect record={selected} onStage={(value) => onStage(selected, value)} />
         {!selected.applied_at && <button className="primary" onClick={() => onApplied(selected)}>Mark as Applied</button>}
-        <button onClick={() => onOpen(selected)}>Open in workspace</button>
+        <button onClick={() => onOpen(selected)}>{selected.intake_review === "pending" ? "Review in workspace" : "Open in workspace"}</button>
         {selected.url && <a href={selected.url} target="_blank" rel="noreferrer">View original posting</a>}
         {selected.resume_id && <button onClick={() => onResume(selected)}>Previous tailored resume</button>}
       </div>
+      {selected.intake_review === "pending" && <div className="activity">
+        <h2>Workflow review pending</h2>
+        <p>Review the matching evidence in Workspace, then mark this posting reviewed.</p>
+        <div className="actions"><button onClick={() => onReviewIntake(selected)}>Mark reviewed</button></div>
+      </div>}
       <div className="activity">
         <h2>Application activity</h2>
         <div className="actions">
@@ -211,6 +218,9 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
     </section>}
     <section className="card">
       <div className="section-heading"><div><h2>Application history</h2><p>{filtered.length} of {records.length} records</p></div></div>
+      <button aria-pressed={reviewOnly} onClick={() => setReviewOnly(!reviewOnly)}>
+        Pending workflow review ({records.filter((record) => record.intake_review === "pending").length})
+      </button>
       <label className="field">Search applications<input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
         placeholder="Title, company, requisition ID or notes" /></label>
       <div className="split-fields">
@@ -234,6 +244,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       {!filtered.length && <p className="empty">No matching applications.</p>}
       {filtered.map((record) => <article className="tracked" key={record.id}>
         <div className="finding-heading"><strong>{record.title}</strong><span className="tag">{stages[record.stage]}</span></div>
+        {record.intake_review === "pending" && <span className="tag review">Pending review</span>}
         <p>{[record.company || "Company unknown", record.location || "Location unknown", salary(record)].join(" · ")}</p>
         <p>{record.applied_at ? "Applied " + record.applied_at.slice(0, 10) : "Discovered " + record.discovered_at.slice(0, 10)}
           {record.score != null && " · " + record.score + "% match"}</p>

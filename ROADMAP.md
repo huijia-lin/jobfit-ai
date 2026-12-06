@@ -66,6 +66,9 @@ separation, and unknown eligibility. Keep job market independent of candidate re
 
 ## Conversion intelligence and experimentation
 
+- Local n8n job intake is available. It processes authenticated postings and adds new roles to a
+  review queue. Future integrations can consume intake outcomes while honoring explicit access and consent.
+
 - Build cohort analysis for category, industry, market, location, seniority, sponsorship, referral
   versus direct application, score range, and resume version. Measure time to response and API cost
   per application and interview. Keep pending records distinct from explicit rejections. Define
