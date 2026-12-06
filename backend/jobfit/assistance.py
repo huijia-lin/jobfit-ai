@@ -27,6 +27,7 @@ class ApplicationConflict(Exception):
 def ready_for_preparation(analysis: Analysis) -> bool:
     return (
         analysis.priority in {"A", "S"}
+        and (analysis.screening is None or analysis.screening.recommendation in {"apply", "strong_apply"})
         and any(finding.status == "matched" and finding.evidence for finding in analysis.findings)
         and not any(finding.hard and finding.status != "matched" for finding in analysis.findings)
     )

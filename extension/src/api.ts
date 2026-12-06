@@ -1,5 +1,5 @@
 import type { Analysis, ApplicationInput, ApplicationReceipt, Duplicate, Evidence, Fact, Job, MailStatus, Market, Milestone, NeedsSponsorship,
-  Profile, SavedJob, Stage, TrackerEvent } from "./types";
+  Profile, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
 const local = "http://127.0.0.1:" + port + "/api";
@@ -60,6 +60,14 @@ export const api = {
   analyze: (job: Job, applicationId?: string) => json<Analysis>(
     "/analysis" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
   ),
+  quickScreen: (job: Job, applicationId?: string) => json<ScreeningView>(
+    "/screening" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
+  ),
+  screeningPolicy: () => json<ScreeningPolicy>("/screening/policy"),
+  saveScreeningPolicy: (policy: ScreeningPolicy) => json<ScreeningPolicy>("/screening/policy", payload("PUT", policy)),
+  latestScreening: (id: string) => json<ScreeningHistoryEntry[]>("/jobs/" + id + "/screenings?latest=true"),
+  screeningDecision: (id: string, screening_id: string, decision: ScreeningChoice, reason: string) =>
+    json<ScreeningDecision>("/jobs/" + id + "/screening-decisions", payload("POST", { screening_id, decision, reason })),
   exportResume: async (profile_revision: string, evidence_ids: string[], omitted_evidence_ids: string[], application_id?: string) => {
     const response = await request("/resumes/export", payload("POST", {
       profile_revision,

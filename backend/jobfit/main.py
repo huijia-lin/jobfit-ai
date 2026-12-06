@@ -23,7 +23,7 @@ from .models import (
     AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationReceipt, ApplicationSnapshot, CancelApplication,
     ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
-    Stage, StartApplication, UpdateStage,
+    ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, StartApplication, UpdateStage,
 )
 from .resumes import MAX_UPLOAD, draft_facts, read_lines, render_resume
 from .store import DuplicateApplication, Store
@@ -174,6 +174,36 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         if not store.save_analysis(run, application_id):
             raise HTTPException(409, "The profile changed during analysis. Analyze the job again.")
         return run.result
+
+    @app.get("/api/screening/policy")
+    def get_screening_policy() -> ScreeningPolicy:
+        return store.screening_policy()
+
+    @app.put("/api/screening/policy")
+    def set_screening_policy(policy: ScreeningPolicy) -> ScreeningPolicy:
+        return store.save_screening_policy(policy)
+
+    @app.post("/api/screening")
+    def quick_screen(job: Job, application_id: UUID | None = None) -> ScreeningView:
+        posting, result, prefs = analyzer.quick(job, require_profile())
+        view = store.save_quick_screening(posting, result, prefs, application_id)
+        if view is None:
+            raise HTTPException(404, "Application not found.")
+        return view
+
+    @app.get("/api/jobs/{identifier}/screenings")
+    def screening_history(identifier: UUID, latest: bool = False) -> list[ScreeningHistoryEntry]:
+        history = store.screening_history(identifier, latest=latest)
+        if history is None:
+            raise HTTPException(404, "Application not found.")
+        return history
+
+    @app.post("/api/jobs/{identifier}/screening-decisions", status_code=201)
+    def screening_decision(identifier: UUID, request: ScreeningDecisionInput) -> ScreeningDecision:
+        decision = store.record_screening_decision(identifier, request)
+        if decision is None:
+            raise HTTPException(404, "Application not found.")
+        return decision
 
     @app.post("/api/resumes/export")
     def export_resume(selection: ExportSelection):

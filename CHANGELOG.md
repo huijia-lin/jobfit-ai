@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Added local Quick Fit and a shared decision rubric with weighted dimensions, evidence coverage,
+  explicit unknowns, market eligibility gates and focused verification questions.
+- Added configurable screening policy, accepted JD quotations and confirmed evidence references,
+  and integrated the recommendation into assisted Word draft preparation.
+- Added versioned screening snapshots, separate Skip and Override decisions, and application-time
+  links that preserve what was known before recruiter responses and interview outcomes.
+- Added a reproducible 12-case synthetic screening benchmark and screenshots of the MV3 side panel.
+
 - Added requirement-by-requirement review with confirmed resume evidence, new profile entries,
   skip decisions, and tailored Word export.
 - Classified common preferred-skill phrases separately from hard requirements and excluded
@@ -16,8 +24,9 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 36 Pytest cases, 3 Playwright cases, the production extension build, and an
-isolated n8n 2.50.7 webhook smoke test. All tests use synthetic data.
+Verification passed 50 Pytest cases, 3 Playwright cases, the production extension build, and an
+isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
+in all 12 synthetic cases. All tests use synthetic data.
 
 ## 0.1.0
 

@@ -1,6 +1,7 @@
-import type { Analysis, Fact, Job, Market, Profile } from "./types";
+import type { Analysis, Fact, Job, Market, Profile, ScreeningChoice, ScreeningView } from "./types";
 import { MarketChoice } from "./Markets";
 import { RequirementReview, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
+import { ScreeningCard } from "./ScreeningCard";
 
 const visaLabels = {
   supported: "Explicitly supported",
@@ -11,6 +12,7 @@ const visaLabels = {
 type Props = {
   job: Job;
   result: Analysis | null;
+  screening: ScreeningView | null;
   analysisRun: number;
   profile: Profile | null;
   mode?: "demo" | "openai";
@@ -20,11 +22,14 @@ type Props = {
   markets: Market[];
   onJob: (job: Job) => void;
   onCapture: () => void;
+  onQuick: () => void;
   onAnalyze: () => void;
+  onTailor: () => void;
   onCheck: () => void;
   onSave: () => void;
   onDiscover: () => void;
   onApplied?: () => void;
+  onDecision: (decision: ScreeningChoice, reason: string) => void;
   reviews: ReviewDecisions;
   onReview: (index: number, decision: ReviewDecision) => void;
   onSkipRemaining: () => void;
@@ -32,14 +37,21 @@ type Props = {
   onExport: () => void;
 };
 
-export function JobWorkspace({ job, result, analysisRun, profile, mode, model, isSaved, canUpdate, markets, onJob, onCapture,
-  onAnalyze, onCheck, onSave, onDiscover, onApplied, reviews, onReview, onSkipRemaining, onConfirmEvidence, onExport }: Props) {
+export function JobWorkspace({ job, result, screening, analysisRun, profile, mode, model, isSaved, canUpdate, markets, onJob, onCapture,
+  onQuick, onAnalyze, onTailor, onCheck, onSave, onDiscover, onApplied, onDecision, reviews, onReview, onSkipRemaining, onConfirmEvidence, onExport }: Props) {
   const ready = Boolean(job.title.trim()) && job.description.trim().length >= 30;
   const remaining = result?.findings.filter((_finding, index) => !reviews[index]).length ?? 0;
+  const screened = Boolean(screening && profile);
   return <>
+    {screening && profile && <ScreeningCard key={screening.result.profile_revision + job.description} screening={screening}
+      job={job} profile={profile} saved={isSaved} applied={!onApplied}
+      stale={Boolean(screening.stale || screening.result.profile_revision !== profile.revision)}
+      onQuick={onQuick} onAnalyze={onAnalyze} onTailor={onTailor} onSave={onSave} onApplied={onApplied ?? (() => {})} onDecision={onDecision} />}
     <section className="card">
-      <div className="section-heading"><div><h1>Job workspace</h1><p>Capture a posting and check it against your profile.</p></div></div>
+      <div className="section-heading"><div><h1>Job workspace</h1>{!screened && <p>Capture a posting and check it against your profile.</p>}</div></div>
       <button className="capture" onClick={onCapture}><span aria-hidden="true">↳</span> Read active tab</button>
+      <details className="posting-details" open={!screened}>
+      <summary>Posting details</summary>
       <div className="split-fields">
         <label className="field">Job title<input value={job.title} maxLength={240} placeholder="Data Analyst"
           onChange={(event) => onJob({ ...job, title: event.target.value })} /></label>
@@ -60,14 +72,15 @@ export function JobWorkspace({ job, result, analysisRun, profile, mode, model, i
       </div>
       {!profile && <p className="hint">Confirm a candidate profile to unlock analysis.</p>}
       {mode === "demo" && <p className="hint">Demo Mode uses keyword rules. Enable OpenAI on the backend for evidence matching across different wording.</p>}
-      {mode === "openai" && <p className="hint">Analysis sends the job description and relevant confirmed profile entries to OpenAI{model ? " (" + model + ")" : ""}. Contact entries are excluded.</p>}
+      {mode === "openai" && <p className="hint">Quick Fit runs locally. Deep analysis sends the posting and relevant confirmed experience to OpenAI{model ? " (" + model + ")" : ""}.</p>}
       <div className="actions">
         <button disabled={!ready} onClick={onCheck}>Check duplicates</button>
         {!isSaved && !canUpdate && <button disabled={!ready} onClick={onDiscover}>Record discovery</button>}
-        <button disabled={!ready || isSaved} onClick={onSave}>{isSaved ? "Saved to tracker" : canUpdate ? "Update saved job" : "Save job"}</button>
-        {onApplied && <button onClick={onApplied}>Mark as Applied</button>}
-        <button className="primary" disabled={!ready || !profile} onClick={onAnalyze}>Analyze fit</button>
+        {!screened && <button disabled={!ready || isSaved} onClick={onSave}>{isSaved ? "Saved to tracker" : canUpdate ? "Update saved job" : "Save job"}</button>}
+        {!screened && isSaved && onApplied && <button onClick={onApplied}>Mark as Applied</button>}
+        <button className="primary" disabled={!ready || !profile} onClick={onQuick}>Run Quick Fit</button>
       </div>
+      </details>
     </section>
     {result && profile && <>
       <section className="card result">
@@ -94,7 +107,7 @@ export function JobWorkspace({ job, result, analysisRun, profile, mode, model, i
         {result.sponsorship.quotes.map((quote, index) => <blockquote key={index}>{quote}</blockquote>)}
         {!result.sponsorship.quotes.length && <p>No sponsorship statement found in the captured text.</p>}
       </section>
-      <section className="card">
+      <section className="card" id="resume-review" tabIndex={-1}>
         <div className="section-heading"><h2>Requirements & evidence</h2></div>
         {!result.findings.length && <p>No supported skill or hard requirement was extracted from this description.</p>}
         {result.findings.length > 0 && <p className="hint">Choose supporting experience or skip each requirement. Skipped evidence is left out of this export unless selected for another requirement.</p>}

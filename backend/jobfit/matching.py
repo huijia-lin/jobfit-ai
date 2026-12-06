@@ -3,7 +3,7 @@ from collections.abc import Callable
 
 from .models import Analysis, Evidence, EvidenceMatches, Finding, Job, Profile, Requirement, Requirements, Section, Sponsorship
 
-MATCHER_VERSION = "matching-v3"
+MATCHER_VERSION = "matching-v4"
 
 TOOLS = (
     "Python", "SQL", "Java", "JavaScript", "TypeScript", "React", "Node.js", "C++", "C#",
@@ -44,7 +44,7 @@ NON_VISA = re.compile(r"\b(?:event|conference|charity|marketing|advertising|comm
 DENIAL = re.compile(
     r"\b(?:no|without|does not|do not|cannot|can.t|will not|won.t|unable to|not able to)"
     r"\s+(?:(?:offer|provide|support|employment|work|visa|immigration|require|requiring|"
-    r"for|a|an|any|need|the|now|or|future|in)\s+){0,7}sponsor\w*"
+    r"for|a|an|any|need|the|now|or|future|in|h-?1b)\s+){0,7}sponsor\w*"
     r"|\bsponsor\w*\b.{0,20}\b(?:not available|not offered|not provided|not supported|unavailable)\b"
     r"|\bnot (?:currently )?eligible for (?:visa |employment )?sponsorship\b"
     r"|\b(?:visa|work visa|h-?1b) sponsorship\s*:\s*no\b"
@@ -61,6 +61,7 @@ SUPPORT = re.compile(
 )
 CONDITIONAL = re.compile(r"\b(?:may|might|could|if|unless|depending|case.by.case|subject to|consider\w*|"
                          r"certain|except|eligible|some roles|other (?:roles|positions))\b|可能|视情况|部分岗位", re.I)
+MUST_NOT_NEED_VISA = re.compile(r"\bmust not (?:require|need)\b.{0,25}\bsponsor\w*", re.I)
 NEGATIVE_EVIDENCE = re.compile(
     r"\b(?:no|not|never|without|lack\w*|unfamiliar|learning|beginner|Interested in|seeking|planning to|"
     r"exposure to|limited|didn.t|haven.t|isn.t)\b|不熟悉|未使用|没用过|正在学习|计划学习|无经验", re.I,
@@ -77,7 +78,8 @@ def contains(text: str, phrase: str) -> bool:
 
 
 def clauses(description: str) -> list[str]:
-    return [piece.strip() for piece in re.split(r"\n+|(?<=[.!?。！？])\s+|(?<=[。！？])", description) if piece.strip()]
+    boundary = r"\n+|(?<!\bU\.S\.)(?<!\bU\.K\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<=[.!?。！？])\s+|(?<=[。！？])"
+    return [piece.strip() for piece in re.split(boundary, description, flags=re.I) if piece.strip()]
 
 
 def requirement_lines(description: str):
@@ -112,11 +114,12 @@ def requirement_lines(description: str):
             continue
         if excluded_section:
             continue
-        for item in re.split(r"[;；]", line):
+        for item in re.split(r"[;；]|[,，]\s+(?:but|whereas)\s+", line, flags=re.I):
             item = item.strip()
             if item:
-                preferred = preferred_section or bool(OPTIONAL.search(item))
-                hard = bool((required_section or REQUIRED.search(item)) and not preferred)
+                explicit_required = bool(REQUIRED.search(item))
+                preferred = bool(OPTIONAL.search(item)) or (preferred_section and not explicit_required)
+                hard = (required_section or explicit_required) and not preferred
                 yield item, hard, preferred
 
 
@@ -144,7 +147,9 @@ def sponsorship(description: str) -> Sponsorship:
         if not VISA_MENTION.search(line) or not WORK_VISA.search(line) or NON_VISA.search(line):
             continue
         condition = CONDITIONAL.search(re.sub(r"\bnot (?:currently )?eligible for\b", "", line, flags=re.I))
-        if condition or re.search(r"\b(?:not require|do not need|no need)\b", line, re.I):
+        if not condition and MUST_NOT_NEED_VISA.search(line):
+            negatives.append(line)
+        elif condition or re.search(r"\b(?:not require|do not need|no need)\b", line, re.I):
             ambiguous.append(line)
         elif DENIAL.search(line):
             negatives.append(line)
@@ -154,7 +159,7 @@ def sponsorship(description: str) -> Sponsorship:
             ambiguous.append(line)
     if positives and not negatives and not ambiguous:
         return Sponsorship(status="supported", quotes=positives[:4])
-    if negatives and not positives:
+    if negatives and not positives and not ambiguous:
         return Sponsorship(status="not_supported", quotes=negatives[:4])
     return Sponsorship(status="unknown", quotes=(positives + negatives + ambiguous)[:4])
 
@@ -171,7 +176,7 @@ def source_findings(description: str, requirements: Requirements, *, structured:
         if not source or VISA_MENTION.search(source) or re.search(r"\bnot required\b", source, re.I):
             continue
         local_hard, local_preferred = line_info[source]
-        hard = not local_preferred and (item.importance == "required" or (local_hard and item.importance != "preferred"))
+        hard = not local_preferred and (local_hard or item.importance == "required")
         condition = item.kind == "hard_condition" or (
             structured and hard and bool(COMPLEX_CONDITION.search(source))
         )
@@ -190,6 +195,8 @@ def source_findings(description: str, requirements: Requirements, *, structured:
             selected[key] = Finding(
                 label=label, job_quote=source, hard=hard,
                 status="review" if condition else "gap", evidence=[],
+                importance="preferred" if local_preferred or (not hard and item.importance == "preferred")
+                else "mandatory" if local_hard or hard else "unclear",
             )
     return list(selected.values())
 

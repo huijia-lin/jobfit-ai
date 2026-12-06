@@ -13,6 +13,7 @@ from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
     AddedEvidence, Analysis, AnalysisRun, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
     ApplicationPacket, ApplicationReceipt, Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage, StartApplication,
+    ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy, ScreeningResult, ScreeningSnapshot, ScreeningView,
 )
 from .resumes import render_resume
 from .tracking import canonical_url, description_hash, duplicate, enrich
@@ -21,7 +22,7 @@ INTERVIEW_STAGES = {Stage.INTERVIEWING, Stage.FINAL_INTERVIEW}
 STAGE_EVENTS = {
     Stage.RECRUITER_SCREEN: "recruiter_response_received",
     Stage.INTERVIEWING: "interview_invited",
-    Stage.FINAL_INTERVIEW: "interview_invited",
+    Stage.FINAL_INTERVIEW: "interview_progressed",
     Stage.REJECTED: "rejection_received",
     Stage.OFFER: "offer_received",
 }
@@ -105,6 +106,24 @@ class Store:
                     application_id TEXT PRIMARY KEY REFERENCES applications(id) ON DELETE CASCADE,
                     payload TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS screening_policy (
+                    singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+                    payload TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS screening_snapshots (
+                    id TEXT PRIMARY KEY,
+                    application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+                    captured_at TEXT NOT NULL,
+                    payload TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS screenings_by_application ON screening_snapshots (application_id, captured_at);
+                CREATE TABLE IF NOT EXISTS screening_decisions (
+                    id TEXT PRIMARY KEY,
+                    screening_id TEXT NOT NULL REFERENCES screening_snapshots(id) ON DELETE CASCADE,
+                    decided_at TEXT NOT NULL,
+                    payload TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS decisions_by_screening ON screening_decisions (screening_id, decided_at);
                 CREATE TABLE IF NOT EXISTS markets (
                     id TEXT PRIMARY KEY,
                     payload TEXT NOT NULL
@@ -196,6 +215,9 @@ class Store:
             connection.execute("DELETE FROM analysis_cache")
             connection.execute("DELETE FROM resumes")
             connection.execute("DELETE FROM application_scoring")
+            connection.execute("DELETE FROM screening_snapshots")
+            connection.execute("DELETE FROM application_events WHERE kind = 'screening_decision'")
+            connection.execute("UPDATE application_snapshots SET payload = json_remove(payload, '$.screening_id', '$.screening_decision')")
             for market in self.market_records(connection):
                 market.preferences = MarketPreferences()
                 connection.execute("UPDATE markets SET payload = ? WHERE id = ?", (market.model_dump_json(), market.id))
@@ -429,6 +451,7 @@ class Store:
             connection.execute("UPDATE application_events SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE gmail_invitations SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
+            connection.execute("UPDATE screening_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("DELETE FROM applications WHERE id = ?", (str(duplicate_id),))
             return keeper
 
@@ -439,6 +462,108 @@ class Store:
                 "SELECT payload FROM analysis_cache WHERE cache_key = ? AND created_at >= ?", (key, floor),
             ).fetchone()
         return Analysis.model_validate_json(row[0]) if row else None
+
+    @staticmethod
+    def read_screening_policy(connection) -> ScreeningPolicy:
+        row = connection.execute("SELECT payload FROM screening_policy WHERE singleton = 1").fetchone()
+        return ScreeningPolicy.model_validate_json(row[0]) if row else ScreeningPolicy()
+
+    def screening_policy(self) -> ScreeningPolicy:
+        with self.connect() as connection:
+            return self.read_screening_policy(connection)
+
+    def save_screening_policy(self, policy: ScreeningPolicy) -> ScreeningPolicy:
+        with self.connect(write=True) as connection:
+            connection.execute("INSERT INTO screening_policy VALUES (1, ?) ON CONFLICT(singleton) DO UPDATE SET payload = excluded.payload",
+                               (policy.model_dump_json(),))
+        return policy
+
+    @staticmethod
+    def posting(record: SavedJob) -> Job:
+        return Job.model_validate({field: getattr(record, field) for field in Job.model_fields})
+
+    @staticmethod
+    def screening_rows(connection, identifier: UUID):
+        return connection.execute("SELECT payload FROM screening_snapshots WHERE application_id = ? ORDER BY captured_at DESC",
+                                  (str(identifier),))
+
+    @staticmethod
+    def decision_rows(connection, screening_id: UUID, as_of: datetime):
+        return connection.execute("SELECT payload FROM screening_decisions WHERE screening_id = ? AND decided_at <= ? "
+                                  "ORDER BY decided_at DESC", (str(screening_id), as_of.isoformat()))
+
+    def persist_screening(self, connection, record: SavedJob, job: Job, result: ScreeningResult,
+                          preferences: dict | None, now: datetime):
+        row = self.screening_rows(connection, record.id).fetchone()
+        if row:
+            latest = ScreeningSnapshot.model_validate_json(row[0])
+            if latest.posting == job and latest.result == result and latest.market_preferences == preferences:
+                decision = self.decision_rows(connection, latest.id, now).fetchone()
+                return ScreeningView(result=result, snapshot_id=latest.id,
+                                     decision=ScreeningDecision.model_validate_json(decision[0]) if decision else None)
+        snapshot = ScreeningSnapshot(id=uuid4(), application_id=record.id, captured_at=now, posting=job,
+                                     description_version=sha256(job.description.encode()).hexdigest(),
+                                     market_preferences=preferences, result=result)
+        connection.execute("INSERT INTO screening_snapshots VALUES (?, ?, ?, ?)",
+                           (str(snapshot.id), str(record.id), now.isoformat(), snapshot.model_dump_json()))
+        return ScreeningView(result=result, snapshot_id=snapshot.id)
+
+    def current_screening_inputs(self, connection, result: ScreeningResult, job: Job, preferences: dict | None) -> bool:
+        market = next((item for item in self.market_records(connection) if item.id == job.market_id), None)
+        current_preferences = market.preferences.model_dump(mode="json") if market else None
+        return (self.profile_revision(connection) == result.profile_revision and self.read_screening_policy(connection) == result.policy
+                and current_preferences == preferences)
+
+    def save_quick_screening(self, job: Job, result: ScreeningResult, preferences: dict | None, identifier: UUID | None):
+        with self.connect(write=identifier is not None) as connection:
+            if not self.current_screening_inputs(connection, result, job, preferences):
+                raise ApplicationConflict("Screening inputs changed. Run Quick Fit again.")
+            if identifier is None:
+                return ScreeningView(result=result)
+            record = self.get_application(connection, identifier)
+            if record is None:
+                return None
+            if self.posting(record) != job:
+                raise ApplicationConflict("Save the updated posting before attaching a screening result.")
+            return self.persist_screening(connection, record, job, result, preferences, datetime.now(UTC))
+
+    def screening_history(self, identifier: UUID, *, latest: bool = False):
+        with self.connect() as connection:
+            record = self.get_application(connection, identifier)
+            if record is None:
+                return None
+            now = datetime.now(UTC)
+            rows = self.screening_rows(connection, identifier)
+            snapshots = [ScreeningSnapshot.model_validate_json(row[0]) for row in (rows.fetchmany(1) if latest else rows)]
+            return [ScreeningHistoryEntry(snapshot=item, decisions=[ScreeningDecision.model_validate_json(row[0])
+                     for row in self.decision_rows(connection, item.id, now)],
+                     is_current=(self.posting(record) == item.posting and self.current_screening_inputs(
+                         connection, item.result, item.posting, item.market_preferences,
+                     )) if latest else None) for item in snapshots]
+
+    def record_screening_decision(self, identifier: UUID, request: ScreeningDecisionInput):
+        with self.connect(write=True) as connection:
+            record = self.get_application(connection, identifier)
+            row = self.screening_rows(connection, identifier).fetchone() if record else None
+            if record is None:
+                return None
+            snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
+            if not snapshot or snapshot.id != request.screening_id or self.posting(record) != snapshot.posting or not (
+                self.current_screening_inputs(connection, snapshot.result, snapshot.posting, snapshot.market_preferences)
+            ):
+                raise ApplicationConflict("Run a fresh screening on this saved posting before recording a decision.")
+            now = datetime.now(UTC)
+            prior = self.decision_rows(connection, snapshot.id, now).fetchone()
+            if prior:
+                previous = ScreeningDecision.model_validate_json(prior[0])
+                if previous.decision == request.decision and previous.reason == request.reason:
+                    return previous
+            decision = ScreeningDecision(id=uuid4(), decided_at=now, **request.model_dump())
+            connection.execute("INSERT INTO screening_decisions VALUES (?, ?, ?, ?)",
+                               (str(decision.id), str(snapshot.id), now.isoformat(), decision.model_dump_json()))
+            self.append_event(connection, identifier, "screening_decision", now, "user",
+                              {"decision": decision.decision, "recommendation": snapshot.result.recommendation})
+            return decision
 
     def get_requirements(self, key: str) -> Requirements | None:
         floor = (datetime.now(UTC) - timedelta(days=7)).isoformat()
@@ -457,6 +582,8 @@ class Store:
         with self.connect(write=True) as connection:
             if self.profile_revision(connection) != run.result.profile_revision:
                 return False
+            if run.result.screening and not self.current_screening_inputs(connection, run.result.screening, run.job, run.market_preferences):
+                raise ApplicationConflict("Screening preferences changed during analysis. Analyze again.")
             record = self.get_application(connection, identifier) if identifier else None
             if record and (record.description != run.job.description or record.market_id != run.job.market_id):
                 record = None
@@ -471,6 +598,8 @@ class Store:
                 raise DuplicateApplication(match)
             if self.profile_revision(connection) != run.result.profile_revision:
                 return None
+            if run.result.screening and not self.current_screening_inputs(connection, run.result.screening, run.job, run.market_preferences):
+                raise ApplicationConflict("Screening preferences changed during analysis. Retry the workflow.")
             record = self.new_application(job, uuid4(), datetime.now(UTC), Stage.DISCOVERED)
             record.intake_review = "pending"
             self.write_application(connection, record)
@@ -503,6 +632,8 @@ class Store:
             "INSERT INTO analysis_cache VALUES (?, ?, ?) ON CONFLICT(cache_key) DO NOTHING",
             (run.cache_key, run.result.model_dump_json(), now.isoformat()),
         )
+        screening = (self.persist_screening(connection, record, run.job, run.result.screening, run.market_preferences, now)
+                     if record and run.result.screening and self.posting(record) == run.job else None)
         if record and (
             not record.application_packet or record.application_packet.state != "awaiting_confirmation"
             or record.application_packet.analysis_key == run.cache_key
@@ -511,7 +642,7 @@ class Store:
             record.priority = run.result.priority
             record.sponsorship_status = run.result.sponsorship.status
             record.updated_at = now
-            self.prepare_application_packet(connection, run, record, now)
+            self.prepare_application_packet(connection, run, record, now, screening)
             self.write_application(connection, record)
             connection.execute(
                 "INSERT INTO application_scoring VALUES (?, ?) ON CONFLICT(application_id) DO UPDATE SET payload = excluded.payload",
@@ -551,13 +682,14 @@ class Store:
                 connection.execute("DELETE FROM resumes WHERE id = ?", (str(packet.resume_id),))
             record.application_packet = None
 
-    def prepare_application_packet(self, connection, run: AnalysisRun, record: SavedJob, now: datetime):
+    def prepare_application_packet(self, connection, run: AnalysisRun, record: SavedJob, now: datetime,
+                                   screening: ScreeningView | None):
         packet = record.application_packet
         if record.applied_at or record.stage not in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED} or (
             packet and packet.state != "draft_ready"
         ):
             return
-        if not ready_for_preparation(run.result):
+        if not ready_for_preparation(run.result) or (run.result.screening and screening is None):
             self.remove_packet_draft(connection, record)
             return
         if packet and packet.analysis_key == run.cache_key:
@@ -572,6 +704,7 @@ class Store:
         connection.execute("INSERT INTO resumes VALUES (?, ?, ?)", (str(resume_id), str(record.id), document))
         record.application_packet = ApplicationPacket(
             resume_id=resume_id, profile_revision=profile.revision, analysis_key=run.cache_key,
+            screening_id=screening.snapshot_id if screening else None,
         )
         self.append_event(connection, record.id, "resume_generated", now, "system",
                           {"resume_id": str(resume_id), "trigger": "assisted_application"})
@@ -599,6 +732,14 @@ class Store:
                 record.priority not in {"A", "S"} or self.profile_revision(connection) != packet.profile_revision
             ):
                 raise ApplicationConflict("Review the latest eligible draft before preparing the submission.")
+            if packet.screening_id:
+                row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
+                                         (str(packet.screening_id), str(identifier))).fetchone()
+                snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
+                if not snapshot or snapshot.posting != self.posting(record) or not self.current_screening_inputs(
+                    connection, snapshot.result, snapshot.posting, snapshot.market_preferences,
+                ):
+                    raise ApplicationConflict("Screening inputs changed. Analyze the posting again before approving the draft.")
             if not record.url or record.url.scheme != "https":
                 raise ApplicationConflict("Add the verified HTTPS posting URL and analyze the job again.")
             others = [
@@ -682,16 +823,30 @@ class Store:
         )
 
     def capture_snapshot(self, connection, record: SavedJob, now: datetime):
-        row = connection.execute("SELECT payload FROM application_scoring WHERE application_id = ?", (str(record.id),)).fetchone()
+        score_row = connection.execute("SELECT payload FROM application_scoring WHERE application_id = ?", (str(record.id),)).fetchone()
         market = next((item for item in self.market_records(connection) if item.id == record.market_id), None)
+        posting = self.posting(record)
+        revision = (record.application_packet.profile_revision if record.application_packet and record.application_packet.state == "confirmed"
+                    else self.profile_revision(connection))
+        packet = record.application_packet
+        pinned = packet.screening_id if packet and packet.state == "confirmed" else None
+        screening_id, screening_decision = None, None
+        for payload, in self.screening_rows(connection, record.id):
+            screening = ScreeningSnapshot.model_validate_json(payload)
+            if screening.captured_at <= now and screening.posting == posting and screening.result.profile_revision == revision:
+                if screening_id is None or screening.id == pinned:
+                    screening_id = screening.id
+                decision_row = self.decision_rows(connection, screening.id, now).fetchone()
+                if decision_row:
+                    decision = ScreeningDecision.model_validate_json(decision_row[0])
+                    if screening_decision is None or screening_decision.decided_at < decision.decided_at:
+                        screening_decision = decision
         snapshot = ApplicationSnapshot(
             application_id=record.id, captured_at=now,
-            posting=Job.model_validate({field: getattr(record, field) for field in Job.model_fields}),
+            posting=posting, screening_id=screening_id, screening_decision=screening_decision,
             sponsorship_status=record.sponsorship_status, match_score=record.score, priority=record.priority,
-            profile_revision=record.application_packet.profile_revision
-            if record.application_packet and record.application_packet.state == "confirmed"
-            else self.profile_revision(connection),
-            scoring=ScoreContext.model_validate_json(row[0]) if row else None, resume_id=record.resume_id,
+            profile_revision=revision,
+            scoring=ScoreContext.model_validate_json(score_row[0]) if score_row else None, resume_id=record.resume_id,
             market_name=market.name if market else None,
             market_preferences=market.preferences.model_dump(mode="json") if market else None,
         )
@@ -764,6 +919,7 @@ class Store:
             connection.execute("DELETE FROM requirements_cache")
             connection.execute("DELETE FROM duplicate_checks")
             connection.execute("DELETE FROM application_events")
+            connection.execute("DELETE FROM screening_policy")
             connection.execute("DELETE FROM gmail_connection")
             connection.execute("DELETE FROM gmail_invitations")
             connection.execute("DELETE FROM markets")

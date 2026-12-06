@@ -53,9 +53,10 @@ class OpenAILLM:
             )
         except (OpenAIError, ValidationError) as error:
             raise ProviderError from error
-        if response.output_parsed is None:
-            raise ProviderError
-        return response.output_parsed
+        try:
+            return schema.model_validate(response.output_parsed)
+        except ValidationError as error:
+            raise ProviderError from error
 
     def sections(self, lines: list[str]) -> dict[int, Section]:
         output = self.parse(

@@ -5,7 +5,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Workspace | What it does |
 | --- | --- |
 | Candidate profile | Imports text-based PDF or Word DOCX, gives users an editable draft, and requires confirmation before use. |
-| Fit analysis | Captures visible postings, cites JD and confirmed profile text, flags hard requirements for review, screens sponsorship, and recommends an S–C priority. |
+| Fit analysis | Screens visible postings with exact JD quotes, confirmed profile evidence, separate eligibility gates and a configurable 1–5 recommendation. |
 | Word export | Review each requirement, include confirmed evidence, or skip it. Saved applications retain downloadable resume versions. |
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
 | Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
@@ -35,11 +35,56 @@ npm run build
 1. Open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
 2. Select `extension/dist`. Pin **JobFit AI** to the toolbar and open it from a posting.
 3. In **Profile**, import a resume, edit the entries, and choose **Confirm & save**.
-4. In **Workspace**, choose **Read active tab** or paste a description. Review the capture and run **Analyze fit**.
-5. Under **Requirements & evidence**, choose **I meet this · Add evidence** to select a confirmed entry or confirm a new fact in your own words. Use **Skip** for a requirement you do not meet. Download the tailored Word resume after review. Saving the posting keeps a copy of the exported version in Tracker.
+4. In **Workspace**, choose **Read active tab**, or paste a description and select **Run Quick Fit**. Review the recommendation, eligibility and supporting evidence. Choose **Analyze in Depth**, **Save Job**, or record **Skip** or an override.
+5. Select **Generate Tailored Resume** to open the evidence review. Choose **I meet this · Add evidence** to select a confirmed entry or confirm a new fact in your own words. Use **Skip** for a requirement you do not meet. Download the tailored Word resume after review. Saving the posting keeps a copy of the exported version in Tracker.
 6. In **Tracker**, use **Mark as Applied** after submitting. Status changes and logged activity build the history. **Markets** manages per-market preferences and custom markets.
 
 To opt into automatic duplicate checks, select **Enable** in the side panel and grant access to supported ATS pages on Greenhouse, Lever, Ashby and Workday. For other pages use toolbar-triggered capture or manual paste. Open JobFit from the target tab again if Chrome revoked temporary access.
+
+## Evidence-grounded screening
+
+Quick Fit uses local rules, the visible posting and confirmed profile evidence. **Analyze in Depth**
+reuses the same screening rules and can add validated OpenAI evidence links when configured. Both
+passes require exact JD quotations. Candidate citations must refer to the current confirmed profile
+and, for provider results, contain a verbatim excerpt. Unsupported quotations and links are discarded.
+Transferable evidence can earn a partial rating. Status, confidence, evidence IDs and the source quote
+are available for each requirement. Confidence describes the type of support for an assessment.
+
+| Fit rating | Rubric |
+| --- | --- |
+| 5 | Strong, directly supported match |
+| 4 | Meets most requirements with minor gaps |
+| 3 | Partial match or meaningful transferable experience |
+| 2 | Significant gaps in applicable requirements |
+| 1 | Confirmed evidence that a requirement is unmet |
+| Unknown | Available evidence cannot establish a rating |
+
+Default weights are 35% must-have skills, 20% relevant experience, 15% seniority, 10% domain,
+10% preferred qualifications and 10% location/work compatibility. Dimension scores average their
+requirement ratings. Dimensions without a weighted requirement are excluded. Unresolved requirements
+within an applicable dimension retain their weight and contribute a **possible range** from 1 to 5.
+Evidence coverage is the weighted share of requirements rated with known evidence. A numeric fit
+score is withheld when a weighted requirement is unresolved. The score is a fit heuristic.
+
+The defaults are **Strong Apply** from 4.5, **Apply** from 4.0, **Consider** from 3.5 and **Skip**
+below 3.5. Open **Markets → Screening weights and thresholds** to set your own weights and minimum,
+including a strict 4/5 cutoff. If the possible range crosses a decision threshold, Quick Fit asks
+you to **Verify First**. A range that spans Apply and Strong Apply is shown as Apply.
+
+Eligibility gates independently evaluate evidence such as sponsorship denials, current authorization,
+explicit overseas restrictions, mandatory languages and licenses. A confirmed failure yields **Skip**,
+even at 5/5. Unresolved eligibility yields **Verify First**. Set market-specific declarations under
+**Markets**, including whether authorization is current, approved and awaiting activation, or expected
+in the future. Missing sponsorship language remains unknown. Quick Fit surfaces up to two specific
+questions where verification could change the decision.
+
+**Skip** and **Override Recommendation** save a separate decision in Tracker against the observed
+assessment. The original score and eligibility remain intact. Explicit submission records the
+applicable screening and decision at that time. Recruiter responses, interview stages and offers stay
+in the outcome history. [Architecture and SQLite migration](docs/ARCHITECTURE.md) · [Local API](docs/API.md)
+
+<img src="docs/screenshots/quick-fit.png" alt="Quick Fit side panel for a fictional data analyst role showing evidence coverage and the Verify First decision" width="360">
+<img src="docs/screenshots/screening-evidence.png" alt="Expanded Python requirement showing its exact source quotation and two fictional confirmed profile entries" width="320">
 
 ## Synthetic demo and tests
 
@@ -55,6 +100,7 @@ Open `http://127.0.0.1:5173/demo-posting.html` in Chrome and run the quick-start
 
 ```sh
 backend/.venv/bin/python -m pytest -c backend/pytest.ini -q
+PYTHONPATH=backend backend/.venv/bin/python evaluation/run_screening_benchmark.py
 cd extension
 npx playwright install chromium --no-shell
 npm run build
@@ -62,6 +108,11 @@ npm test
 ```
 
 Playwright runs a separate API on port 8765 with a temporary Demo Mode database. The browser test builds an MV3 test bundle pointed at that API, loads the bundle in isolated Chromium, and injects into a synthetic job tab. The installed Chrome toolbar gesture and optional ATS permission prompt remain manual checks.
+The [synthetic screening benchmark](evaluation/screening_cases.json) matched 24 of 24 hand-labeled
+quote and requirement-type pairs with no extra pairs. All 24 assessments passed the quotation and
+evidence ID integrity check. Eligibility, sponsorship, score and recommendation matched the labels in
+all 12 cases. Each case produced the same result on repeat. These measurements describe the local
+rules on this small synthetic corpus. [Calibration roadmap](ROADMAP.md#conversion-intelligence-and-experimentation)
 
 ## OpenAI mode and data
 
@@ -121,8 +172,8 @@ It supports Demo Mode and sends newly discovered jobs to the Tracker review queu
 
 ## Prepare and record an application
 
-1. Save and analyze a posting, or send it through the n8n workflow. An A/S result with confirmed
-   evidence and no unresolved hard requirement gets a Word draft. In **Tracker → Application prep**,
+1. Save and analyze a posting, or send it through the n8n workflow. An A/S result with an Apply or
+   Strong Apply recommendation, confirmed evidence and no unresolved hard requirement gets a Word draft. In **Tracker → Application prep**,
    open the record and choose **Download prepared resume**. To tailor it further, review the
    evidence in Workspace and export your edited selection.
 2. After reviewing the file, check the review box and choose **Approve draft for application**.
@@ -144,6 +195,8 @@ manual handling.
 
 - PDF extraction requires selectable text. Legacy Word `.doc`, scanned PDFs and OCR are outside the MVP. Review multi-column layouts and split lines after import.
 - Coverage scores and priorities are heuristics. Verify incomplete hard requirements, unknown visa status and market eligibility before applying.
+- Quick Fit uses rules for common wording. Unfamiliar licenses, language names, ambiguous compound requirements and unparsed dates can need manual review. Eligibility describes the clauses JobFit identified and your confirmed declarations. Recruiter and employer decisions remain separate evidence.
+- The legacy skill coverage and A/B/C/S priority remain available in deep analysis and the Tracker. Quick Fit uses a distinct 1–5 rubric and cannot be compared numerically with legacy coverage, conversion statistics, or an interview probability.
 - Duplicate detection uses normalized company and requisition ID, canonical URL, role and location, and description hash. Weak matches need user review and confirmation before merging.
 - Market inference uses the posting's location and configured aliases. Edit ambiguous assignments. Salary comparisons require the same currency and period. Dashboard conversions are descriptive across available history and may include pending cohorts.
 - The extension reads visible job posting text. It does not crawl job boards or submit applications automatically.

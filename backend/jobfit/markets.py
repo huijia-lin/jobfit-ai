@@ -15,7 +15,16 @@ class MarketPreferences(Model):
     expected_salary: Salary | None = None
     salary_currency: Currency | None = None
     salary_period: Literal["annual", "monthly", "hourly"] | None = None
-    authorization: Literal["authorized", "not_authorized", "unknown"] = "unknown"
+    authorization: Literal["authorized", "approved_pending", "future", "not_authorized", "unknown"] = "unknown"
+    authorization_note: Short | None = None
+    citizenship: Literal["yes", "no", "unknown"] = "unknown"
+    permanent_residency: Literal["yes", "no", "unknown"] = "unknown"
+    local_presence: Literal["yes", "no", "unknown"] = "unknown"
+    can_work_onsite: Literal["yes", "no", "unknown"] = "unknown"
+    licenses: list[Short] = Field(default_factory=list, max_length=20)
+    missing_licenses: list[Short] = Field(default_factory=list, max_length=20)
+    fluent_languages: list[Short] = Field(default_factory=list, max_length=20)
+    unavailable_languages: list[Short] = Field(default_factory=list, max_length=20)
     sponsorship: Literal["yes", "no", "unsure"] | None = None
     preferred_locations: list[Short] = Field(default_factory=list, max_length=20)
     languages: list[Short] = Field(default_factory=list, max_length=20)

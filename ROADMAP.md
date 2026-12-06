@@ -15,6 +15,11 @@ versions, resume version, application channel and any future experiment assignme
 Support configurable market identities and market-specific preferences, dashboard cohorts, currency
 separation, and unknown eligibility. Keep job market independent of candidate residence.
 
+Local Quick Fit is available with evidence-backed 1–5 ratings, configurable weights and thresholds,
+market eligibility gates, prioritized verification questions and separate user decision history.
+Expand natural-language eligibility coverage and build a larger independently labeled benchmark
+for compound qualifications, industry transfer and market-specific phrasing.
+
 ## P1 · Manual interviews
 
 - Add an interview record keyed by its own UUID and linked to an application UUID. Allow multiple
@@ -84,6 +89,10 @@ separation, and unknown eligibility. Keep job market independent of candidate re
   market features. Evaluate market-specific models when market-level validation data is adequate.
 - Track sample sizes, uncertainty, data quality, selection bias, drift and out-of-sample performance.
   Fit scores remain evidence coverage heuristics until a separately validated outcome model exists.
+- Use versioned screening and application-time snapshots as candidate features. Join only outcomes
+  recorded after submission and within each observation window. Treat overrides as user choices,
+  keep pending applications censored, and evaluate calibration per market and rubric version before
+  exposing probability estimates. Separate synthetic rule evaluation from representative outcome validation.
 
 ## Public distribution
 

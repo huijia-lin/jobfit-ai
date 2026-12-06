@@ -30,19 +30,32 @@ function list(value: string) {
   return value.split(",").map((part) => part.trim()).filter(Boolean);
 }
 
+const qualificationLists = {
+  fluent_languages: "Fluent or professional languages", unavailable_languages: "Languages you cannot work in",
+  licenses: "Current professional licenses", missing_licenses: "Required licenses you do not hold",
+};
+const gateLabels = {
+  citizenship: "Citizen of this market", permanent_residency: "Permanent resident of this market",
+  local_presence: "Currently based in this market", can_work_onsite: "Can meet on-site requirements in this market",
+};
+
+function preferenceLists(market: Market) {
+  const prefs = market.preferences;
+  return {
+    aliases: market.aliases.join(", "), categories: prefs.categories.join(", "),
+    preferred_locations: prefs.preferred_locations.join(", "), languages: prefs.languages.join(", "),
+    licenses: prefs.licenses?.join(", ") ?? "", missing_licenses: prefs.missing_licenses?.join(", ") ?? "",
+    fluent_languages: prefs.fluent_languages?.join(", ") ?? "", unavailable_languages: prefs.unavailable_languages?.join(", ") ?? "",
+  };
+}
+
 export function Markets({ markets, onSave }: { markets: Market[]; onSave: (market: Market) => void }) {
   const [editing, setEditing] = useState<Market>(markets[0] ?? blank);
   const prefs = editing.preferences;
-  const [lists, setLists] = useState({
-    aliases: editing.aliases.join(", "), categories: prefs.categories.join(", "),
-    preferred_locations: prefs.preferred_locations.join(", "), languages: prefs.languages.join(", "),
-  });
+  const [lists, setLists] = useState(() => preferenceLists(editing));
   function select(market: Market) {
     setEditing(market);
-    setLists({
-      aliases: market.aliases.join(", "), categories: market.preferences.categories.join(", "),
-      preferred_locations: market.preferences.preferred_locations.join(", "), languages: market.preferences.languages.join(", "),
-    });
+    setLists(preferenceLists(market));
   }
   const existing = markets.some(({ id }) => id === editing.id);
   function update(next: Partial<MarketPreferences>) {
@@ -79,7 +92,9 @@ export function Markets({ markets, onSave }: { markets: Market[]; onSave: (marke
       </select></label>
       <label className="field">Work authorization<select value={prefs.authorization}
         onChange={(event) => update({ authorization: event.target.value as MarketPreferences["authorization"] })}>
-        <option value="unknown">Unknown</option><option value="authorized">Authorized</option><option value="not_authorized">Not currently authorized</option>
+        <option value="unknown">Unknown</option><option value="authorized">Currently authorized</option>
+        <option value="approved_pending">Approved, activation pending</option><option value="future">Expected in the future</option>
+        <option value="not_authorized">Not currently authorized</option>
       </select></label>
       <label className="field">Needs sponsorship<select value={prefs.sponsorship ?? ""}
         onChange={(event) => update({ sponsorship: (event.target.value || null) as MarketPreferences["sponsorship"] })}>
@@ -95,10 +110,28 @@ export function Markets({ markets, onSave }: { markets: Market[]; onSave: (marke
         <option value="project">Projects</option><option value="skill">Skills</option>
       </select></label>
     </div>
+    <details className="screen-details">
+      <summary>Eligibility declarations for {editing.name || "this market"}</summary>
+      <p className="hint">Use current facts. Leave any status you have not confirmed as Unknown.</p>
+      <div className="split-fields">
+        <label className="field">Authorization details <small>optional</small><input value={prefs.authorization_note ?? ""} maxLength={240}
+          onChange={(event) => update({ authorization_note: event.target.value || null })} /></label>
+        {(Object.entries(gateLabels) as [keyof typeof gateLabels, string][]).map(([key, label]) =>
+          <label className="field" key={key}>{label}<select value={prefs[key] ?? "unknown"}
+            onChange={(event) => update({ [key]: event.target.value })}>
+            <option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option>
+          </select></label>)}
+        {(Object.entries(qualificationLists) as [keyof typeof qualificationLists, string][]).map(([key, label]) =>
+          <label className="field" key={key}>{label}<input value={lists[key]} placeholder="Comma-separated"
+            onChange={(event) => setLists({ ...lists, [key]: event.target.value })} /></label>)}
+      </div>
+    </details>
     <div className="actions"><button className="primary" disabled={!/^[a-z0-9][a-z0-9-]{0,39}$/.test(editing.id)
       || !/^[A-Z]{2}$/.test(editing.country_code) || !editing.name.trim()} onClick={() => onSave({
       ...editing, aliases: list(lists.aliases), preferences: { ...prefs, categories: list(lists.categories),
-        preferred_locations: list(lists.preferred_locations), languages: list(lists.languages) },
+        preferred_locations: list(lists.preferred_locations), languages: list(lists.languages),
+        licenses: list(lists.licenses), missing_licenses: list(lists.missing_licenses),
+        fluent_languages: list(lists.fluent_languages), unavailable_languages: list(lists.unavailable_languages) },
     })}>Save market preferences</button></div>
   </section>;
 }

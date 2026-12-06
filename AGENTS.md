@@ -14,6 +14,8 @@
 - Use application UUIDs for future interview associations. Keep external confirmation sources separate from application mutations and update `ROADMAP.md`.
 - Read mail only after explicit OAuth consent. Keep Gmail credentials and classification local, keep OAuth codes and mail content out of logs, and preserve manual events when removing imported activity.
 - Preserve application-time snapshots and version scoring changes. Identify status events by source and never treat coverage scores as interview probabilities.
+- Run Quick Fit locally. Ground each requirement in an exact JD quote and link only confirmed profile IDs. Treat unknown evidence as unresolved, calculate weighted scores deterministically, and apply hard eligibility gates separately.
+- Snapshot the scoring policy, input versions and market declarations. Store user decisions and later outcomes independently. Rerun the synthetic screening benchmark when changing extraction, evidence or scoring rules.
 - Use configurable job markets. Separate the job market from residence and retain salary in its stated currency and period.
 - Use synthetic evaluation fixtures. Review staged files and Git history before any approved publication. Never push without explicit approval.
 - Before handing off a change, run backend pytest tests and the extension build and tests. Document changes to setup, data handling, or permissions.

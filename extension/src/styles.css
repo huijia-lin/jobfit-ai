@@ -129,3 +129,27 @@ nav { flex-wrap: wrap; }
   .brand, nav { padding-inline: 24px; }
   .card { padding: 20px; }
 }
+
+.screening { border-top: 3px solid var(--accent); }
+.screening h2 { font-size: 20px; margin-top: 3px; }
+.screen-kicker { color: var(--accent); font-weight: 680; }
+.screening .section-heading > .tag { flex-shrink: 0; }
+.screen-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.screen-metrics .metric { background: #faf9ff; }
+.screen-eligibility { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin: 10px 0; color: var(--muted); }
+.screen-eligibility .tag { margin: 0; }
+.screen-blocker { color: #952b3d; margin: 6px 0; }
+.screen-summary { margin-top: 4px; }
+.screen-summary strong { color: #283147; margin-right: 5px; }
+.screen-questions { padding: 10px 12px; margin: 12px 0; background: #f7f6fd; border-radius: 8px; }
+.screen-questions h3 { font-size: 13px; margin: 0; }
+.screen-questions ol { margin: 4px 0 0; padding-left: 17px; color: var(--muted); line-height: 1.5; }
+.screen-details, .screen-override { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.screen-details summary, .screen-settings summary, .posting-details summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.screen-dimensions { display: grid; gap: 5px; margin: 12px 0; }
+.screen-dimensions > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+.screen-dimensions dd { margin: 0; color: var(--muted); }
+.screen-evidence { border-top: 1px solid var(--line); padding: 8px 0; }
+.screen-evidence summary .tag { margin-left: 6px; color: var(--muted); }
+.screen-actions { justify-content: flex-start; }
+.screen-actions button { padding: 7px 9px; }

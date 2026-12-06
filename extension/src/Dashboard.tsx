@@ -1,12 +1,22 @@
 import { useState } from "react";
 import { milestoneLabels, stages, type ApplicationInput, type Job, type Market, type Milestone,
   type SavedJob, type Stage, type TrackerEvent } from "./types";
-import type { Duplicate, Fact } from "./types";
+import type { Duplicate, Fact, ScreeningChoice } from "./types";
 import { MarketChoice } from "./Markets";
 import { marketMetrics } from "./marketMetrics";
 import { ApplicationAssist } from "./ApplicationAssist";
+import { screeningChoices } from "./ScreeningCard";
 
 export type DuplicateStats = Partial<Record<Duplicate["result"], number>>;
+
+function activityLabel(event: TrackerEvent) {
+  if (event.kind === "screening_decision") {
+    const decision = screeningChoices[event.details.decision as ScreeningChoice];
+    return decision ? "Screening · " + decision : "Screening decision";
+  }
+  if (event.kind === "interview_progressed") return "Final interview";
+  return milestoneLabels[event.kind as Milestone] ?? event.kind.replaceAll("_", " ");
+}
 
 export function toApplication(record: SavedJob): ApplicationInput {
   return {
@@ -226,7 +236,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
           <button onClick={() => onMilestone(selected, milestone)}>Record activity</button>
         </div>
         {events.slice(0, 8).map((event) => <p key={event.id}>
-          {milestoneLabels[event.kind as Milestone] ?? event.kind.replaceAll("_", " ")} · {localDate(event.occurred_at)}
+          {activityLabel(event)} · {localDate(event.occurred_at)}
           {event.source === "gmail" && " · Gmail"}
           {event.source === "browser_receipt" && " · Browser receipt"}
         </p>)}

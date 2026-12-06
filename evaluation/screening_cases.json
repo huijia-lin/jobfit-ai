@@ -1,0 +1,89 @@
+{
+  "profile": [
+    {"section": "experience", "text": "Built SQL and Python reporting tools for a fictional retail company."},
+    {"section": "experience", "text": "Five annual reports delivered. 5 years of professional experience."},
+    {"section": "skill", "text": "No Rust experience."},
+    {"section": "education", "text": "Bachelor's degree in English."}
+  ],
+  "cases": [
+    {
+      "id": "sponsorship-supported",
+      "sponsorship_need": "yes",
+      "description": "Required skills\nSQL\nVisa sponsorship is available for this role.",
+      "eligibility": "eligible", "recommendation": "strong_apply", "sponsorship": "supported", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["Visa sponsorship is available for this role.", "unclear"]]
+    },
+    {
+      "id": "sponsorship-prohibited",
+      "sponsorship_need": "yes",
+      "description": "Required skills\nSQL\nWe cannot provide visa sponsorship.",
+      "eligibility": "ineligible", "recommendation": "skip", "sponsorship": "not_supported", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["We cannot provide visa sponsorship.", "mandatory"]]
+    },
+    {
+      "id": "sponsorship-unspecified",
+      "sponsorship_need": "yes",
+      "description": "About us\nOur imaginary company builds reports.\nRequired skills\nSQL",
+      "eligibility": "requires_verification", "recommendation": "verify_first", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"]]
+    },
+    {
+      "id": "sponsorship-ambiguous",
+      "sponsorship_need": "yes",
+      "description": "Required skills\nSQL\nVisa sponsorship may be available on a case-by-case basis.",
+      "eligibility": "requires_verification", "recommendation": "verify_first", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["Visa sponsorship may be available on a case-by-case basis.", "unclear"]]
+    },
+    {
+      "id": "overseas-restriction",
+      "preferences": {"local_presence": "no"},
+      "description": "Required skills\nSQL\nInternational applicants are not accepted.",
+      "eligibility": "ineligible", "recommendation": "skip", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["International applicants are not accepted.", "mandatory"]]
+    },
+    {
+      "id": "ttps-pending-and-language",
+      "preferences": {"authorization": "approved_pending", "authorization_note": "approved Hong Kong TTPS status"},
+      "description": "Required skills\nSQL\nEmployees must already be authorized to work in Hong Kong.\nCantonese is mandatory.",
+      "eligibility": "requires_verification", "recommendation": "verify_first", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["Employees must already be authorized to work in Hong Kong.", "mandatory"], ["Cantonese is mandatory.", "mandatory"]]
+    },
+    {
+      "id": "confirmed-preferred-gap",
+      "description": "Required skills\nSQL\nPreferred skills\nRust",
+      "eligibility": "eligible", "recommendation": "apply", "sponsorship": "unknown", "score": 4.11,
+      "requirements": [["SQL", "mandatory"], ["Rust", "preferred"]]
+    },
+    {
+      "id": "unknown-required-tool",
+      "description": "Minimum qualifications\nSQL\nPower BI is required.",
+      "eligibility": "eligible", "recommendation": "verify_first", "sponsorship": "unknown", "score": null,
+      "requirements": [["SQL", "mandatory"], ["Power BI is required.", "mandatory"]]
+    },
+    {
+      "id": "explicit-seniority",
+      "description": "Qualifications\nSQL\nAt least 4 years of experience.",
+      "eligibility": "eligible", "recommendation": "strong_apply", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["At least 4 years of experience.", "mandatory"]]
+    },
+    {
+      "id": "discipline-unproven",
+      "description": "Minimum qualifications\nSQL\nBachelor's degree in mathematics.\nOnly shortlisted applicants will be contacted.",
+      "eligibility": "eligible", "recommendation": "verify_first", "sponsorship": "unknown", "score": null,
+      "requirements": [["SQL", "mandatory"], ["Bachelor's degree in mathematics.", "mandatory"]]
+    },
+    {
+      "id": "domain-and-technical",
+      "description": "Minimum qualifications\nSQL\nExperience in retail is required.",
+      "eligibility": "eligible", "recommendation": "strong_apply", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["Experience in retail is required.", "mandatory"]]
+    },
+    {
+      "id": "citizenship-or-residency",
+      "preferences": {"citizenship": "no", "permanent_residency": "yes"},
+      "description": "Required skills\nSQL\nApplicants must be a citizen or permanent resident.",
+      "eligibility": "eligible", "recommendation": "strong_apply", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["Applicants must be a citizen or permanent resident.", "mandatory"]]
+    }
+  ]
+}

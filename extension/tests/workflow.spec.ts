@@ -87,15 +87,36 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
 
     await panel.getByRole("button", { name: "Workspace", exact: true }).click();
     await panel.getByRole("button", { name: "Read active tab" }).click();
+    const screening = panel.getByRole("region", { name: "Quick Fit" });
+    await expect(screening.getByRole("heading", { name: "Data Analyst" })).toBeVisible();
+    await expect(screening.getByText("Verify First", { exact: true })).toBeVisible();
+    await expect(screening.getByText("Requirements & evidence", { exact: true })).toHaveCount(0);
+    if (process.env.JOBFIT_SCREENSHOT_DIR) {
+      await screening.screenshot({ path: join(process.env.JOBFIT_SCREENSHOT_DIR, "quick-fit.png"), animations: "disabled" });
+      await screening.getByText("Dimension scores and supporting evidence", { exact: true }).click();
+      const pythonEvidence = screening.locator("details.screen-evidence").filter({ has: panel.getByText("Python", { exact: true }) });
+      await pythonEvidence.locator("summary").click();
+      await expect(pythonEvidence.getByText("Python and SQL", { exact: true })).toBeVisible();
+      await pythonEvidence.screenshot({ path: join(process.env.JOBFIT_SCREENSHOT_DIR, "screening-evidence.png"), animations: "disabled" });
+      await screening.getByText("Dimension scores and supporting evidence", { exact: true }).click();
+    }
+    await panel.getByText("Posting details", { exact: true }).click();
     await expect(panel.getByLabel("Job description")).toHaveValue(/Python and SQL/);
     await expect(panel.getByLabel("Job description")).not.toHaveValue(/COBOL|Rust/);
     await expect(panel.getByLabel("Source URL")).toHaveValue(/jobId=42$/);
     await expect(panel.getByRole("heading", { name: "New opportunity" })).toBeVisible();
-    await panel.getByRole("button", { name: "Save job", exact: true }).click();
-    await panel.getByRole("button", { name: "Analyze fit" }).click();
+    await panel.getByRole("button", { name: "Save Job", exact: true }).click();
+    await screening.getByRole("button", { name: "Override Recommendation" }).click();
+    await screening.getByRole("textbox", { name: "Reason" }).fill("Synthetic override for the workflow test");
+    await screening.getByRole("button", { name: "Record decision" }).click();
+    await expect(screening.getByText(/Your decision · Override · Apply/)).toBeVisible();
+    await expect(screening.getByText("Verify First", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Analyze in Depth" }).click();
     await expect(panel.getByLabel("Priority A")).toBeVisible();
-    await expect(panel.getByText("Explicitly supported")).toBeVisible();
-    await expect(panel.getByText("Built Python and SQL pipelines", { exact: false }).first()).toBeVisible();
+    await expect(panel.getByText("Explicitly supported", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Generate Tailored Resume" }).click();
+    await expect(panel.locator("#resume-review")).toBeFocused();
+    await expect(panel.locator("#resume-review").getByText("Built Python and SQL pipelines", { exact: false }).first()).toBeVisible();
 
     const exportButton = panel.getByRole("button", { name: "Download tailored Word resume" });
     await expect(exportButton).toBeDisabled();
@@ -135,6 +156,7 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByText(/Previous match 75%/)).toBeVisible();
     await panel.getByRole("button", { name: "View previous application" }).click();
     await expect(panel.getByRole("heading", { name: "Application dashboard" })).toBeVisible();
+    await expect(panel.getByText(/Screening · Override · Apply/)).toBeVisible();
     await panel.getByRole("combobox", { name: "Market filter" }).selectOption("hk");
     await expect(panel.getByText("No matching applications.")).toBeVisible();
     await panel.getByRole("combobox", { name: "Market filter" }).selectOption("us");

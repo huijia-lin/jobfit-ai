@@ -92,7 +92,7 @@ export const milestoneLabels = {
   offer_received: "Offer received",
 };
 export type Milestone = keyof typeof milestoneLabels;
-export type TrackerEvent = { id: string; kind: string; occurred_at: string; source: string };
+export type TrackerEvent = { id: string; kind: string; occurred_at: string; source: string; details: Record<string, string | number | null> };
 export type MailInvitation = { id: string; subject: string; received_at: string };
 export type MailStatus = {
   configured: boolean;
@@ -109,7 +109,16 @@ export type MarketPreferences = {
   expected_salary: string | null;
   salary_currency: string | null;
   salary_period: Job["salary_period"];
-  authorization: "authorized" | "not_authorized" | "unknown";
+  authorization: "authorized" | "approved_pending" | "future" | "not_authorized" | "unknown";
+  authorization_note?: string | null;
+  citizenship?: "yes" | "no" | "unknown";
+  permanent_residency?: "yes" | "no" | "unknown";
+  local_presence?: "yes" | "no" | "unknown";
+  can_work_onsite?: "yes" | "no" | "unknown";
+  licenses?: string[];
+  missing_licenses?: string[];
+  fluent_languages?: string[];
+  unavailable_languages?: string[];
   sponsorship: NeedsSponsorship | null;
   preferred_locations: string[];
   languages: string[];
@@ -137,4 +146,58 @@ export type Analysis = {
   reasons: string[];
   sponsorship: { status: "supported" | "not_supported" | "unknown"; quotes: string[] };
   findings: Finding[];
+  screening: ScreeningResult | null;
+};
+
+export const scoringDimensions = {
+  skills: "Must-have skills", experience: "Relevant experience", seniority: "Seniority",
+  domain: "Industry and domain", preferred: "Preferred qualifications", location: "Location and work authorization",
+};
+export type WeightedDimension = keyof typeof scoringDimensions;
+export type Dimension = WeightedDimension | "sponsorship";
+export type ScreeningPolicy = {
+  weights: Record<WeightedDimension, number>;
+  strong_apply: number;
+  apply: number;
+  consider: number;
+  minimum: number;
+};
+export type Eligibility = "eligible" | "ineligible" | "requires_verification";
+export type Recommendation = "strong_apply" | "apply" | "consider" | "skip" | "verify_first";
+export type ScreenRequirement = {
+  id: string;
+  label: string;
+  quote: string;
+  importance: "mandatory" | "preferred" | "unclear";
+  dimension: Dimension;
+  evidence_ids: string[];
+  status: "matched" | "partial" | "missing" | "unknown";
+  score: number | null;
+  explanation: string;
+  confidence: "high" | "medium" | "low";
+};
+export type ScreeningResult = {
+  profile_revision: string;
+  rubric_version: string;
+  model: string;
+  prompt_version: string;
+  policy: ScreeningPolicy;
+  score: number | null;
+  possible_score: [number, number] | null;
+  evidence_coverage: number;
+  eligibility: Eligibility;
+  recommendation: Recommendation;
+  dimensions: { dimension: Dimension; score: number | null; applicable: boolean; evidence_coverage: number }[];
+  requirements: ScreenRequirement[];
+  checks: { kind: string; state: Eligibility; requirement_id: string | null; explanation: string }[];
+  questions: string[];
+  sponsorship: "supported" | "not_supported" | "unknown";
+};
+export type ScreeningChoice = "skip" | "override_apply" | "override_skip";
+export type ScreeningDecision = { id: string; screening_id: string; decision: ScreeningChoice; reason: string; decided_at: string };
+export type ScreeningView = { result: ScreeningResult; snapshot_id: string | null; decision: ScreeningDecision | null; stale?: boolean };
+export type ScreeningHistoryEntry = {
+  snapshot: { id: string; captured_at: string; posting: Job; result: ScreeningResult };
+  decisions: ScreeningDecision[];
+  is_current: boolean | null;
 };

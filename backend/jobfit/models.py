@@ -143,6 +143,7 @@ class ApplicationPacket(Model):
     analysis_key: str
     started_at: datetime | None = None
     confirmation_reference: Short | None = None
+    screening_id: UUID | None = None
 
 
 class SavedJob(ApplicationInput):
@@ -213,6 +214,7 @@ class ApplicationEvent(Model):
     kind: Literal[
         "job_viewed", "job_analyzed", "duplicate_detected", "resume_generated", "application_submitted",
         "recruiter_response_received", "interview_invited", "interview_completed", "rejection_received", "offer_received",
+        "screening_decision", "interview_progressed",
     ]
     occurred_at: datetime
     source: Literal["system", "user", "user_status", "gmail", "browser_receipt"]
@@ -228,6 +230,111 @@ class ScoreContext(Model):
     optional_skill_coverage: int | None
 
 
+WeightedDimension = Literal["skills", "experience", "seniority", "domain", "preferred", "location"]
+Dimension = Literal["skills", "experience", "seniority", "domain", "preferred", "location", "sponsorship"]
+Rating = Annotated[float, Field(ge=1, le=5, allow_inf_nan=False)]
+Eligibility = Literal["eligible", "ineligible", "requires_verification"]
+Recommendation = Literal["strong_apply", "apply", "consider", "skip", "verify_first"]
+
+
+class ScreeningPolicy(Model):
+    weights: dict[WeightedDimension, Annotated[int, Field(ge=0, le=100)]] = Field(default_factory=lambda: {
+        "skills": 35, "experience": 20, "seniority": 15, "domain": 10, "preferred": 10, "location": 10,
+    })
+    strong_apply: Rating = 4.5
+    apply: Rating = 4.0
+    consider: Rating = 3.5
+    minimum: Rating = 3.5
+
+    @model_validator(mode="after")
+    def valid_policy(self):
+        if len(self.weights) != 6 or sum(self.weights.values()) != 100:
+            raise ValueError("Set all six dimension weights and make them total 100%.")
+        if not self.consider < self.apply < self.strong_apply:
+            raise ValueError("Thresholds must increase from Consider to Apply to Strong Apply.")
+        return self
+
+
+class ScreenRequirement(Model):
+    id: str
+    label: str
+    quote: str
+    importance: Literal["mandatory", "preferred", "unclear"]
+    dimension: Dimension
+    evidence_ids: list[UUID]
+    status: Literal["matched", "partial", "missing", "unknown"]
+    score: Rating | None
+    explanation: str
+    confidence: Literal["high", "medium", "low"]
+
+
+class DimensionScore(Model):
+    dimension: Dimension
+    score: Rating | None
+    possible_score: tuple[Rating, Rating] | None = None
+    applicable: bool
+    evidence_coverage: int = Field(ge=0, le=100)
+
+
+class EligibilityCheck(Model):
+    kind: str
+    state: Eligibility
+    requirement_id: str | None = None
+    explanation: str
+    question: str | None = None
+
+
+class ScreeningResult(Model):
+    profile_revision: UUID
+    rubric_version: str
+    model: str
+    prompt_version: str
+    policy: ScreeningPolicy
+    score: Rating | None
+    possible_score: tuple[Rating, Rating] | None
+    evidence_coverage: int = Field(ge=0, le=100)
+    eligibility: Eligibility
+    recommendation: Recommendation
+    dimensions: list[DimensionScore]
+    requirements: list[ScreenRequirement]
+    checks: list[EligibilityCheck]
+    questions: list[str]
+    sponsorship: VisaStatus
+
+
+class ScreeningDecisionInput(Model):
+    screening_id: UUID
+    decision: Literal["skip", "override_apply", "override_skip"]
+    reason: Short = ""
+
+
+class ScreeningDecision(ScreeningDecisionInput):
+    id: UUID
+    decided_at: datetime
+
+
+class ScreeningSnapshot(Model):
+    id: UUID
+    application_id: UUID
+    captured_at: datetime
+    posting: Job
+    description_version: str
+    market_preferences: dict | None
+    result: ScreeningResult
+
+
+class ScreeningView(Model):
+    result: ScreeningResult
+    snapshot_id: UUID | None = None
+    decision: ScreeningDecision | None = None
+
+
+class ScreeningHistoryEntry(Model):
+    snapshot: ScreeningSnapshot
+    decisions: list[ScreeningDecision]
+    is_current: bool | None = None
+
+
 class ApplicationSnapshot(Model):
     application_id: UUID
     captured_at: datetime
@@ -241,6 +348,8 @@ class ApplicationSnapshot(Model):
     experiment_group: str | None = None
     market_name: str | None = None
     market_preferences: dict | None = None
+    screening_id: UUID | None = None
+    screening_decision: ScreeningDecision | None = None
 
 
 class Requirement(Model):
@@ -269,6 +378,7 @@ class Finding(Model):
     status: Literal["matched", "gap", "review"]
     hard: bool
     evidence: list[Evidence]
+    importance: Literal["mandatory", "preferred", "unclear"] = "unclear"
 
 
 class EvidenceCitation(Model):
@@ -297,6 +407,7 @@ class Analysis(Model):
     reasons: list[str]
     sponsorship: Sponsorship
     findings: list[Finding]
+    screening: ScreeningResult | None = None
 
 
 @dataclass(frozen=True)
@@ -307,6 +418,7 @@ class AnalysisRun:
     cache_key: str
     cached: bool
     extracted: tuple[str, Requirements] | None
+    market_preferences: dict | None = None
 
 
 class ExportSelection(Model):

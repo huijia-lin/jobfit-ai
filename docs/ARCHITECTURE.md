@@ -14,6 +14,11 @@
   skip the requirement. DOCX generation copies confirmed text and applies these export selections.
   Review choices are kept in the current panel. Confirmed additions are stored in the profile, while
   skipped evidence is omitted only from that export. A shared entry stays when selected elsewhere.
+- Quick Fit calls the same local requirement and evidence validators before the candidate chooses
+  deep analysis. Both passes project validated findings through one screening rubric. The provider
+  suggests evidence links. The backend resolves quotations and evidence indices, rates the
+  applicable dimensions, and applies independent hard eligibility gates. Market declarations and
+  configurable scoring policy are resolved locally.
 - The SQLite store uses immediate transactions for check-and-save, timestamps, snapshot creation,
   merge and deletion. Foreign keys own linked records. Loopback networking and origin and host
   validation establish the local boundary. Newly created databases have owner-only permissions.
@@ -31,6 +36,9 @@
 | `application_scoring` | Attached scoring context with version identifiers and required and optional skill coverage. |
 | `application_events` | Timestamped local events with provenance, indexed by application UUID and time. |
 | `application_snapshots` | Application-time feature payloads, including the original application ID. |
+| `screening_policy` | Singleton with the current weight vector and decision thresholds. |
+| `screening_snapshots` | Append-only evaluations for saved applications. Contains posting, SHA-256 of the exact JD, profile revision, rubric/provider/prompt versions, policy, market preferences, requirement evidence IDs, dimension ratings and eligibility result. |
+| `screening_decisions` | Append-only choices attached to the assessment the user saw. An identical immediate retry returns the existing decision. |
 | `duplicate_checks` | Daily distinct observations by hashed posting identity, retaining latest result and market at check time. |
 | `gmail_connection` | Optional local OAuth refresh token, hashed Gmail account identity and synchronization checkpoint. |
 | `gmail_invitations` | Deduplicated interview inbox with subject, receipt time and a linked application when confirmed. |
@@ -44,6 +52,27 @@ Tracked checks record view and duplicate events. Generated resumes and analyses 
 before a posting is saved. Outcomes come from user-entered milestones or status transitions, with
 distinct provenance. Application deletion removes linked history and generated documents. Workspace
 deletion also removes unlinked activity and observation counts.
+
+### Screening migration and temporal integrity
+
+Startup adds the three screening tables and their indexes with `CREATE IF NOT EXISTS`. Existing
+profile, application and resume records remain readable. Legacy application snapshots and draft
+packets default to having no screening reference. Historical evaluations are created on the first
+new screening of a saved application. A local preview can run before saving the posting.
+
+Non-identical scoring runs append snapshots. Exact retries of the latest run reuse its snapshot.
+Recorded skips and overrides append decisions to the applicable evaluation. Applying pins a
+screening visible at that time and the latest prior decision for the same posting and profile.
+Assisted submission prefers the version attached to the approved document. Changes to profile,
+policy or market preferences require reanalysis before approving a newly prepared draft. Later
+recruiter responses, interview progression, rejections and offers append UTC outcome events
+independently. Analytics should use observation windows anchored to the application timestamp.
+
+Screening history stores fact IDs and ratings. Candidate text is resolved from the confirmed profile
+when viewed. Profile deletion removes the screening snapshots and choices and clears their links
+from application-time snapshots. Workspace deletion also resets weights. Application deletion
+cascades to its screening records. Merges preserve every screening's original application UUID in
+the JSON payload while reassigning storage ownership.
 
 ## Decisions and trade-offs
 

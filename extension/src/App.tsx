@@ -12,7 +12,9 @@ import { Markets } from "./Markets";
 import { recordsForMarket } from "./marketMetrics";
 import { ProfileEditor } from "./ProfileEditor";
 import { resumeSelections, skipFinding, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
-import type { Analysis, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, Stage, TrackerEvent } from "./types";
+import { ScreeningSettings } from "./ScreeningSettings";
+import type { Analysis, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, ScreeningChoice, ScreeningPolicy,
+  ScreeningView, Stage, TrackerEvent } from "./types";
 
 const blankJob: Job = { title: "", company: "", description: "", url: null };
 const views = { job: "Workspace", profile: "Profile", saved: "Tracker", markets: "Markets", mail: "Email Agent" };
@@ -46,6 +48,9 @@ export default function App() {
   const [marketFilter, setMarketFilter] = useState("");
   const [events, setEvents] = useState<TrackerEvent[]>([]);
   const [analysis, setAnalysisResult] = useState<Analysis | null>(null);
+  const [screening, setScreening] = useState<ScreeningView | null>(null);
+  const [screeningPolicy, setScreeningPolicy] = useState<ScreeningPolicy>();
+  const [showReview, setShowReview] = useState(false);
   const [reviews, setReviews] = useState<ReviewDecisions>({});
   const [analysisRun, setAnalysisRun] = useState(0);
   const [busy, setBusy] = useState("");
@@ -88,13 +93,14 @@ export default function App() {
     setFacts(current?.facts.map(({ section, text }) => ({ section, text })) ?? []);
     setNeeds(current?.needs_sponsorship ?? "unsure");
     setAnalysis(null);
+    setScreening(null);
     setDirty(false);
   }
 
   function connect() {
     return run("Connecting…", async () => {
-      const [health, current, saved, stats, configured] = await Promise.all([
-        api.health(), api.profile(), api.jobs(), api.duplicateStats(), api.markets(),
+      const [health, current, saved, stats, configured, policy] = await Promise.all([
+        api.health(), api.profile(), api.jobs(), api.duplicateStats(), api.markets(), api.screeningPolicy(),
       ]);
       setMode(health.mode);
       setModel(health.model);
@@ -102,10 +108,17 @@ export default function App() {
       setJobs(saved);
       setDuplicateStats(stats);
       setMarkets(configured);
+      setScreeningPolicy(policy);
     });
   }
 
   useEffect(() => { void connect(); }, []);
+  useEffect(() => {
+    if (!showReview || !analysis) return;
+    const review = document.getElementById("resume-review");
+    review?.focus();
+    setShowReview(false);
+  }, [showReview, analysis]);
   useEffect(() => {
     if (view !== "saved") return;
     let active = true;
@@ -169,6 +182,7 @@ export default function App() {
   function editJob(next: Job) {
     setJob(next);
     setAnalysis(null);
+    setScreening(null);
     setDuplicate(null);
   }
 
@@ -222,6 +236,69 @@ export default function App() {
   const linked = jobs.find((record) => record.id === linkedId) ?? jobs.find((record) => sameJob(job, record));
   const matching = linked && sameJob(job, linked) ? linked : undefined;
   const detection = duplicate ?? autoDuplicate;
+
+  async function latestScreening(record: SavedJob): Promise<ScreeningView | null> {
+    const [latest] = await api.latestScreening(record.id);
+    return latest && sameJob(toJob(record), latest.snapshot.posting) ? {
+      result: latest.snapshot.result, snapshot_id: latest.snapshot.id, decision: latest.decisions[0] ?? null,
+      stale: latest.is_current === false,
+    } : null;
+  }
+
+  async function analyzePosting(posting: Job, record?: SavedJob) {
+    const analyzed = await api.analyze(posting, record?.id);
+    setAnalysis(analyzed);
+    if (analyzed.screening) {
+      setScreening(record ? await latestScreening(record) : { result: analyzed.screening, snapshot_id: null, decision: null });
+    }
+    if (record) setJobs(await api.jobs());
+  }
+
+  async function saveWorkspace(discovered = false) {
+    const saved = matching ? !discovered && matching.stage === "discovered" ? await api.setStage(matching.id, "saved") : matching
+      : linked ? await api.updateJob(linked.id, { ...job, notes: linked.notes }) : await api.saveJob(job, discovered);
+    replace(saved);
+    setLinkedId(saved.id);
+    setJob(toJob(saved));
+    return saved;
+  }
+
+  async function attachScreening(record: SavedJob) {
+    if (!screening || (screening.snapshot_id && matching?.id === record.id)) return screening;
+    if (analysis?.screening) {
+      await api.analyze(toJob(record), record.id);
+      const latest = await latestScreening(record);
+      setScreening(latest);
+      setJobs(await api.jobs());
+      return latest;
+    }
+    const attached = await api.quickScreen(toJob(record), record.id);
+    setScreening(attached);
+    return attached;
+  }
+
+  function decideScreening(decision: ScreeningChoice, reason: string) {
+    void run("Recording your decision…", async () => {
+      const record = await saveWorkspace(true);
+      const attached = await attachScreening(record);
+      if (!attached?.snapshot_id) throw new Error("Run Quick Fit again for this saved posting.");
+      const chosen = await api.screeningDecision(record.id, attached.snapshot_id, decision, reason);
+      setScreening({ ...attached, decision: chosen });
+      notify("Your decision is saved in Tracker.");
+    });
+  }
+
+  function markWorkspaceApplied() {
+    if (matching) { markApplied(matching); return; }
+    if (!window.confirm("Has the employer confirmed your application?")) return;
+    void run("Recording application…", async () => {
+      const record = await saveWorkspace(true);
+      await attachScreening(record);
+      replace(await api.markApplied(record.id));
+      notify("Application recorded.");
+    });
+  }
+
   const connection = mode ? mode === "demo" ? "Demo mode" : "OpenAI mode" : busy ? "Connecting" : "Offline";
   return <div className="shell">
     <header className="brand">
@@ -291,8 +368,7 @@ export default function App() {
             const updated = await api.updateJob(record.id, { ...toApplication(record), ...latest, notes: record.notes });
             replace(updated);
             openJob(updated);
-            setAnalysis(await api.analyze(toJob(updated), updated.id));
-            replace((await api.jobs()).find((item) => item.id === updated.id) ?? updated);
+            await analyzePosting(toJob(updated), updated);
           })}
           onMerge={(other) => {
             if (matching && window.confirm("Merge the previous record into this application? The previous record will be removed.")) {
@@ -306,7 +382,8 @@ export default function App() {
             }
           }}
         />}
-        {view === "job" && <JobWorkspace job={job} result={analysis} analysisRun={analysisRun} mode={mode} model={model} isSaved={Boolean(matching)} markets={markets}
+        {view === "job" && <JobWorkspace job={job} result={analysis} screening={screening} analysisRun={analysisRun} mode={mode} model={model}
+          isSaved={Boolean(matching && matching.stage !== "discovered")} markets={markets}
           canUpdate={Boolean(linked) && !matching}
           profile={profile} onJob={editJob}
           onCapture={() => void run("Reading the active tab…", async () => {
@@ -314,44 +391,29 @@ export default function App() {
             setLinkedId(undefined);
             editJob(next);
             await check(next);
-            notify("Page captured. Review the description before analyzing.");
+            if (profile) setScreening(await api.quickScreen(next));
+            else notify("Page captured. Confirm your profile to run Quick Fit.");
           })}
+          onQuick={() => void run("Checking fit locally…", async () => setScreening(await api.quickScreen(job, matching?.id)))}
           onCheck={() => void run("Checking local applications…", async () => check(job))}
           onAnalyze={() => void run("Analyzing requirements…", async () => {
             if (!matching) await check(job);
-            setAnalysis(await api.analyze(job, matching?.id));
-            if (matching) {
-              const records = await api.jobs();
-              setJobs(records);
-              if (records.find(({ id }) => id === matching.id)?.application_packet?.state === "draft_ready") {
-                notify("An application draft is ready in Tracker.");
-              }
-            }
+            await analyzePosting(job, matching);
+          })}
+          onTailor={() => void run("Opening resume review…", async () => {
+            if (!analysis) await analyzePosting(job, matching);
+            setShowReview(true);
           })}
           onSave={() => void run("Saving job…", async () => {
-            const saved = linked ? await api.updateJob(linked.id, { ...job, notes: linked.notes }) : await api.saveJob(job);
-            replace(saved);
-            setLinkedId(saved.id);
-            setJob(toJob(saved));
-            if (analysis) {
-              await api.analyze(toJob(saved), saved.id);
-              setJobs(await api.jobs());
-            }
+            await attachScreening(await saveWorkspace());
             notify("Job saved to your tracker.");
           })}
           onDiscover={() => void run("Recording discovery…", async () => {
-            const saved = await api.saveJob(job, true);
-            replace(saved);
-            setLinkedId(saved.id);
-            setJob(toJob(saved));
-            if (analysis) {
-              await api.analyze(toJob(saved), saved.id);
-              setJobs(await api.jobs());
-            }
+            await attachScreening(await saveWorkspace(true));
             notify("Job recorded as discovered.");
           })}
-          onApplied={matching && !matching.applied_at
-            ? () => markApplied(matching) : undefined}
+          onApplied={matching?.applied_at ? undefined : markWorkspaceApplied}
+          onDecision={decideScreening}
           reviews={reviews}
           onReview={review}
           onSkipRemaining={() => {
@@ -382,20 +444,33 @@ export default function App() {
             });
           }}
         />}
-        {view === "markets" && <Markets markets={markets} onSave={(market) => void run("Saving market…", async () => {
+        {view === "markets" && <>
+          {screeningPolicy && <ScreeningSettings policy={screeningPolicy} onSave={(policy) => void run("Saving screening settings…", async () => {
+            setScreeningPolicy(await api.saveScreeningPolicy(policy));
+            setScreening(null);
+            setAnalysis(null);
+            notify("Screening settings saved.");
+          })} />}
+          <Markets markets={markets} onSave={(market) => void run("Saving market…", async () => {
           await api.saveMarket(market);
           setMarkets(await api.markets());
           setAnalysis(null);
+          setScreening(null);
           notify("Market preferences saved.");
-        })} />}
+          })} />
+        </>}
         {view === "mail" && <EmailAgent records={jobs} onRecords={setJobs} />}
         {view === "saved" && <Dashboard records={recordsForMarket(jobs, marketFilter)} stats={duplicateStats} focused={focused}
           markets={markets} selectedMarket={marketFilter} events={events}
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
           onFocus={setFocused} onStage={setStage} onOpen={(record) => {
             openJob(record);
-            if ((record.intake_review === "pending" || record.application_packet?.state === "draft_ready") && profile) void run("Loading matching evidence…", async () => {
-              setAnalysis(await api.analyze(toJob(record), record.id));
+            if (profile) void run("Opening screening…", async () => {
+              if (record.intake_review === "pending" || record.application_packet?.state === "draft_ready") {
+                await analyzePosting(toJob(record), record);
+              } else {
+                setScreening(await latestScreening(record) ?? await api.quickScreen(toJob(record), record.id));
+              }
             });
           }} onResume={previousResume}
           onCsv={() => void run("Exporting CSV…", async () => api.exportCsv(marketFilter))}
@@ -456,6 +531,7 @@ export default function App() {
               applyProfile(null);
               setJobs([]);
               setMarkets(await api.markets());
+              setScreeningPolicy(await api.screeningPolicy());
               setMarketFilter("");
               setLinkedId(undefined);
               setFocused(null);

@@ -10,7 +10,11 @@ are UTC and the API serializes amounts as decimal strings.
 | `POST /resumes/import` | Multipart field `file`; returns an unsaved list of facts. |
 | `GET, PUT, DELETE /profile` | Reads, confirms or deletes the saved profile. PUT requires `confirmed: true`, sponsorship preference and facts. |
 | `POST /profile/evidence` | Appends one fact to the current profile using `profile_revision`, `confirmed: true` and `fact`. Returns the profile and the confirmed entry. Existing evidence IDs remain valid with the new revision. |
-| `POST /analysis?application_id=UUID` | Analyzes a Job payload and optionally attaches it to a matching saved posting. |
+| `POST /analysis?application_id=UUID` | Analyzes a Job payload and optionally attaches it to a matching saved posting. Includes the screening result alongside legacy findings and coverage. |
+| `POST /screening?application_id=UUID` | Runs local Quick Fit on a Job. Returns `{result, snapshot_id, decision}`. The optional ID attaches an immutable evaluation to an exact saved posting. Unlinked screening creates no record. |
+| `GET, PUT /screening/policy` | Reads or replaces the six weights and four decision thresholds. Weights total 100 and decision bands must increase. |
+| `GET /jobs/{id}/screenings` | Returns screening snapshots and the decisions for each, newest first. Add `?latest=true` for the latest snapshot. |
+| `POST /jobs/{id}/screening-decisions` | Records `screening_id`, `decision` (`skip`, `override_apply` or `override_skip`) and optional `reason` against the latest current screening. Scores and submission status are unchanged. |
 | `POST /resumes/export` | Takes profile revision, evidence IDs to emphasize, optional omitted evidence IDs and optional application ID. Returns DOCX. Omitted entries remain in the profile. |
 | `GET, POST /jobs` | Lists or creates records. POST accepts `?discovered=true` for discovery status. |
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
@@ -40,3 +44,9 @@ A Job requires a title and at least 30 characters of description. Company and st
 may remain unknown. A strong duplicate on creation returns 409 with a duplicate payload. Missing
 or stale profiles return 409 where required. Invalid drafts return 422 without echoing inputs.
 Provider failures return 502 with a configuration-safe message.
+
+Screening returns eligibility as `eligible`, `ineligible` or `requires_verification` and recommendations
+as `strong_apply`, `apply`, `consider`, `skip` and `verify_first`. Unknown ratings serialize as null.
+`possible_score` holds the lower and upper fit bounds when calculable. Requirement IDs are scoped to
+the quoted clause, dimension and type. Current and historical evidence IDs identify confirmed facts.
+Applying records an optional `screening_id` and `screening_decision` in the application-time snapshot.
