@@ -13,6 +13,7 @@
 - Keep workflow intake restricted to explicit job payloads and local credentials. Reuse JobFit analysis, check duplicates before processing, and keep automated review separate from submission.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.
 - Keep assisted applications reviewable and never activate an employer's submit control. Bind verified receipts to the approved posting and resume version.
+- Bind prepared Word files to the analysis and review version. Prevent download or approval of stale unapproved files while preserving the exact Word version already approved for receipt verification.
 - Use application UUIDs for future interview associations. Keep external confirmation sources separate from application mutations and update `ROADMAP.md`.
 - Read mail only after explicit OAuth consent. Keep Gmail credentials and classification local, keep OAuth codes and mail content out of logs, and preserve manual events when removing imported activity.
 - Preserve application-time snapshots and version scoring changes. Identify status events by source and never treat coverage scores as interview probabilities.

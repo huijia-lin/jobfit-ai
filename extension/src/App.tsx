@@ -39,6 +39,7 @@ export default function App() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [needs, setNeeds] = useState<NeedsSponsorship>("unsure");
   const [job, setJob] = useState<Job>(blankJob);
+  const [capturedUpdate, setCapturedUpdate] = useState<Job | null>(null);
   const [captureNeedsReview, setCaptureNeedsReview] = useState(false);
   const [resumeOnboarding, setResumeOnboarding] = useState(false);
   const [jobs, setJobs] = useState<SavedJob[]>([]);
@@ -203,6 +204,7 @@ export default function App() {
     setAnalysis(null);
     setScreening(null);
     setDuplicate(null);
+    setCapturedUpdate(null);
   }
 
   function replace(record: SavedJob) {
@@ -251,6 +253,7 @@ export default function App() {
     const result = await api.duplicate(next, true);
     setDuplicate(result);
     setDuplicateStats(await api.duplicateStats(marketFilter));
+    return result;
   }
 
   const linked = jobs.find((record) => record.id === linkedId) ?? jobs.find((record) => sameJob(job, record));
@@ -289,9 +292,45 @@ export default function App() {
   }
 
   async function screenCaptured(posting: Job, canAnalyze: boolean) {
-    await check(posting);
+    const record = linkExactDuplicate(await check(posting), posting);
+    if (record) {
+      if (canAnalyze) await restoreTrackedWorkspace(record, false);
+      if (posting.description.trim() !== record.description.trim()) {
+        notify("Opened the saved record. Use Update snapshot & reanalyze to review the latest posting text.");
+      }
+      return;
+    }
     if (canAnalyze) setScreening(await api.quickScreen(posting));
     else notify("Posting captured. Import your resume to see Quick Fit.");
+  }
+
+  function linkExactDuplicate(result: Duplicate, posting: Job): SavedJob | undefined {
+    const record = result.application;
+    if (!record || !["already_applied", "previously_saved"].includes(result.result)) return;
+    replace(record);
+    setLinkedId(record.id);
+    setJob(toJob(record));
+    setCapturedUpdate(posting.description.trim() !== record.description.trim() ? posting : null);
+    setAnalysis(null);
+    setScreening(null);
+    return record;
+  }
+
+  async function restoreTrackedWorkspace(record: SavedJob, fillMissingAnalysis: boolean) {
+    if (!profile) return;
+    const [review, prior] = await Promise.all([api.resumeReview(record.id), latestScreening(record)]);
+    if (review?.draft.profile_revision === profile.revision) {
+      setAnalysis(review.analysis, review.draft);
+    } else if (fillMissingAnalysis && (record.intake_review === "pending" || record.application_packet?.state === "draft_ready")) {
+      await analyzePosting(toJob(record), record);
+      return;
+    }
+    setScreening(prior ?? await api.quickScreen(toJob(record)));
+  }
+
+  async function analyzeCurrentPosting() {
+    const record = matching ?? (linked ? undefined : linkExactDuplicate(await check(job), job));
+    await analyzePosting(record ? toJob(record) : job, record);
   }
 
   async function latestScreening(record: SavedJob): Promise<ScreeningView | null> {
@@ -448,7 +487,7 @@ export default function App() {
           onReanalyze={(record) => void run("Updating job snapshot…", async () => {
             const capture = duplicate ? null : await captureActiveJob();
             if (capture?.needsReview) throw new Error("Read and confirm the posting in Workspace before updating the saved record.");
-            const latest = capture?.posting ?? job;
+            const latest = capture?.posting ?? capturedUpdate ?? job;
             const updated = await api.updateJob(record.id, { ...toApplication(record), ...latest, notes: record.notes });
             replace(updated);
             openJob(updated);
@@ -485,14 +524,19 @@ export default function App() {
             setCaptureNeedsReview(needsReview);
             if (!needsReview) await screenCaptured(posting, Boolean(profile));
           })}
-          onQuick={() => void run("Checking fit locally…", async () => setScreening(await api.quickScreen(job, matching?.id)))}
-          onCheck={() => void run("Checking local applications…", async () => check(job))}
-          onAnalyze={() => void run("Analyzing requirements…", async () => {
-            if (!matching) await check(job);
-            await analyzePosting(job, matching);
+          onQuick={() => void run("Checking fit locally…", async () => {
+            if (linked) setScreening(await api.quickScreen(job, matching?.id));
+            else await screenCaptured(job, Boolean(profile));
           })}
+          onCheck={() => void run("Checking local applications…", async () => {
+            const result = await check(job);
+            if (linked && !matching) return;
+            const record = linkExactDuplicate(result, job);
+            if (record) await restoreTrackedWorkspace(record, false);
+          })}
+          onAnalyze={() => void run("Analyzing requirements…", analyzeCurrentPosting)}
           onTailor={() => void run("Opening resume review…", async () => {
-            if (!analysis) await analyzePosting(job, matching);
+            if (!analysis) await analyzeCurrentPosting();
             setShowReview(true);
           })}
           onSave={() => void run("Saving job…", async () => {
@@ -534,7 +578,9 @@ export default function App() {
           }}
           onExport={() => {
             if (profile && analysis?.findings.every((_finding, index) => reviews[index] !== undefined)) void run("Preparing Word resume…", async () => {
-              await api.exportResume(profile.revision, resumeSelections(reviews).filter((id) => !omitted.includes(id)), omitted, matching?.id);
+              const review = matching && analysis.review_key && reviewVersion !== undefined
+                ? { analysis_key: analysis.review_key, version: reviewVersion } : undefined;
+              await api.exportResume(profile.revision, resumeSelections(reviews).filter((id) => !omitted.includes(id)), omitted, matching?.id, review);
               if (matching) setJobs(await api.jobs());
               notify("Word resume ready.");
             });
@@ -571,18 +617,11 @@ export default function App() {
         {view === "saved" && <Dashboard records={recordsForMarket(jobs, marketFilter)} stats={duplicateStats} focused={focused}
           markets={markets} selectedMarket={marketFilter} events={events}
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
-          onFocus={setFocused} onStage={setStage} onOpen={(record) => {
+          onFocus={setFocused} onStage={setStage} onOpen={(record, focusReview) => {
             openJob(record);
             if (profile) void run("Opening screening…", async () => {
-              const review = await api.resumeReview(record.id);
-              if (review?.draft.profile_revision === profile.revision) {
-                setAnalysis(review.analysis, review.draft);
-                setScreening(await latestScreening(record) ?? await api.quickScreen(toJob(record), record.id));
-              } else if (record.intake_review === "pending" || record.application_packet?.state === "draft_ready") {
-                await analyzePosting(toJob(record), record);
-              } else {
-                setScreening(await latestScreening(record) ?? await api.quickScreen(toJob(record), record.id));
-              }
+              await restoreTrackedWorkspace(record, true);
+              if (focusReview) setShowReview(true);
             });
           }} onResume={previousResume}
           onCsv={() => void run("Exporting CSV…", async () => api.exportCsv(marketFilter))}

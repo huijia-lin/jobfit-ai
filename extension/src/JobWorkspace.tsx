@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { sections, type Analysis, type Fact, type Job, type Market, type Profile, type ScreeningChoice, type ScreeningView } from "./types";
 import { MarketChoice } from "./Markets";
 import { RequirementReview, resumeSelections, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
@@ -50,6 +51,7 @@ export function JobWorkspace({ job, result, screening, analysisRun, profile, mod
   const ready = Boolean(job.title.trim()) && job.description.trim().length >= 30;
   const remaining = result?.findings.filter((_finding, index) => reviews[index] === undefined).length ?? 0;
   const screened = Boolean(screening && profile);
+  const postingDetails = useRef<HTMLDetailsElement>(null);
   const emphasized = new Set(resumeSelections(reviews));
   const hasResumeContent = Boolean(profile?.facts.some((fact) => fact.section !== "contact" && !omitted.includes(fact.id)));
   return <>
@@ -66,6 +68,14 @@ export function JobWorkspace({ job, result, screening, analysisRun, profile, mod
     </section>}
     {screening && profile && <ScreeningCard key={screening.result.profile_revision + job.description} screening={screening}
       job={job} profile={profile} saved={isSaved} applied={!onApplied}
+      marketName={markets.find((market) => market.id === screening.result.market_id)?.name}
+      hasSavedReview={reviewStored}
+      onChooseMarket={() => {
+        if (postingDetails.current) {
+          postingDetails.current.open = true;
+          postingDetails.current.querySelector("select")?.focus();
+        }
+      }}
       stale={Boolean(screening.stale || screening.result.profile_revision !== profile.revision)}
       onQuick={onQuick} onAnalyze={onAnalyze} onTailor={onTailor} onSave={onSave} onApplied={onApplied ?? (() => {})} onDecision={onDecision} />}
     <section className="card">
@@ -75,7 +85,7 @@ export function JobWorkspace({ job, result, screening, analysisRun, profile, mod
         <strong>Check this capture before analyzing</strong>
         <p>JobFit found general page text. Confirm the title, company and description belong to a job posting.</p>
       </div>}
-      <details className="posting-details" open={!screened}>
+      <details className="posting-details" open={!screened} ref={postingDetails}>
       <summary>Posting details</summary>
       <div className="split-fields">
         <label className="field">Job title<input value={job.title} maxLength={240} placeholder="Data Analyst"

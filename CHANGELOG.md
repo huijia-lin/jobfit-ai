@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Blocked stale prepared Word downloads and approvals after resume review edits. Kept approved files
+  pinned for receipt verification while new reviews remain editable.
+- Resolved definite duplicates to their saved record and resume review on capture. Added visible market
+  labels and detection of explicit country codes in remote postings.
+
 - Added a Word preview and explicit removal controls. Skipping requirements preserves confirmed
   resume facts, and tracked reviews resume with the original analysis and saved choices.
 - Added active security clearance checks, a single primary Quick Fit action, capture confirmation
@@ -35,7 +40,7 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 73 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 80 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
 in all 13 synthetic cases. All tests use synthetic data.
 

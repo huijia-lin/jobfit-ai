@@ -66,6 +66,12 @@ profile revision, analysis key, review version and confirmed evidence IDs. Repla
 profile discards the affected review. Adding a confirmed fact retains existing evidence IDs and review
 choices. Deleting tracked data removes its review links. Unlinked analyses use the regular cache lifetime.
 
+Prepared files carry their analysis key, profile revision and review version. A review edit makes an
+unapproved file stale. Export rechecks the review and selections in the same transaction that stores the
+new file. The approval endpoint checks freshness again. An approved file remains pinned while waiting
+for a receipt. Reanalysis preserves explicit omissions for the same posting and carries choices forward
+only when the exact requirement label and quote still match.
+
 Startup adds the three screening tables and their indexes with `CREATE IF NOT EXISTS`. Existing
 profile, application and resume records remain readable. Legacy application snapshots and draft
 packets default to having no screening reference. Historical evaluations are created on the first

@@ -82,12 +82,14 @@ export const api = {
   latestScreening: (id: string) => json<ScreeningHistoryEntry[]>("/jobs/" + id + "/screenings?latest=true"),
   screeningDecision: (id: string, screening_id: string, decision: ScreeningChoice, reason: string) =>
     json<ScreeningDecision>("/jobs/" + id + "/screening-decisions", payload("POST", { screening_id, decision, reason })),
-  exportResume: async (profile_revision: string, evidence_ids: string[], omitted_evidence_ids: string[], application_id?: string) => {
+  exportResume: async (profile_revision: string, evidence_ids: string[], omitted_evidence_ids: string[], application_id?: string,
+    review?: Pick<ResumeReviewDraft, "analysis_key" | "version">) => {
     const response = await request("/resumes/export", payload("POST", {
       profile_revision,
       evidence_ids,
       omitted_evidence_ids,
       application_id,
+      review,
     }));
     await download(response, "jobfit-resume.docx");
   },

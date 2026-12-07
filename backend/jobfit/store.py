@@ -14,7 +14,7 @@ from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
     AddedEvidence, Analysis, AnalysisRun, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
     ApplicationPacket, ApplicationReceipt, Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage, StartApplication,
-    ResumeReview, ResumeReviewDraft, ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy,
+    ExportSelection, ResumeReview, ResumeReviewDraft, ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy,
     ScreeningResult, ScreeningSnapshot, ScreeningView, Section,
 )
 from .resumes import render_resume
@@ -306,7 +306,7 @@ class Store:
     def write_application(connection: sqlite3.Connection, record: SavedJob):
         connection.execute(
             "INSERT INTO applications VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload",
-            (str(record.id), record.model_dump_json()),
+            (str(record.id), record.model_dump_json(exclude={"draft_needs_update"})),
         )
 
     @staticmethod
@@ -324,7 +324,9 @@ class Store:
                 "SELECT application_id, received_at FROM gmail_invitations WHERE state = 'linked' ORDER BY received_at"
             ):
                 invitations.setdefault(application_id, []).append(datetime.fromisoformat(received))
-            return [self.with_interviews(record, invitations.get(str(record.id), [])) for record in self.records(connection)]
+            profile_revision = self.profile_revision(connection)
+            return [self.with_draft_status(connection, self.with_interviews(record, invitations.get(str(record.id), [])),
+                                           profile_revision) for record in self.records(connection)]
 
     def view_application(self, record: SavedJob) -> SavedJob:
         with self.connect() as connection:
@@ -332,7 +334,18 @@ class Store:
                 "SELECT received_at FROM gmail_invitations WHERE application_id = ? AND state = 'linked' ORDER BY received_at",
                 (str(record.id),),
             )
-            return self.with_interviews(record, [datetime.fromisoformat(row[0]) for row in invites])
+            record = self.with_interviews(record, [datetime.fromisoformat(row[0]) for row in invites])
+            return self.with_draft_status(connection, record, self.profile_revision(connection))
+
+    @staticmethod
+    def with_draft_status(connection, record: SavedJob, profile_revision: UUID | None) -> SavedJob:
+        packet = record.application_packet
+        if packet and packet.state == "draft_ready":
+            row = connection.execute("SELECT json_extract(payload, '$.result.rubric_version') FROM screening_snapshots "
+                                     "WHERE id = ? AND application_id = ?", (str(packet.screening_id), str(record.id))).fetchone()
+            record.draft_needs_update = (packet.profile_revision != profile_revision or not row or row[0] != RUBRIC_VERSION
+                                         or not Store.matches_resume_review(connection, record.id, packet))
+        return record
 
     @staticmethod
     def with_interviews(record: SavedJob, received: list[datetime]) -> SavedJob:
@@ -546,6 +559,18 @@ class Store:
         with self.connect() as connection:
             return self.read_resume_review(connection, identifier)
 
+    @staticmethod
+    def current_resume_draft(connection, identifier: UUID) -> ResumeReviewDraft | None:
+        row = connection.execute("SELECT payload FROM resume_reviews WHERE application_id = ?", (str(identifier),)).fetchone()
+        return ResumeReviewDraft.model_validate_json(row[0]) if row else None
+
+    @staticmethod
+    def matches_resume_review(connection, identifier: UUID, packet: ApplicationPacket) -> bool:
+        draft = Store.current_resume_draft(connection, identifier)
+        if draft is None:
+            return packet.review_version is None
+        return packet.analysis_key == draft.analysis_key and (packet.review_version or 0) == draft.version
+
     def save_resume_review(self, identifier: UUID, draft: ResumeReviewDraft) -> ResumeReviewDraft:
         with self.connect(write=True) as connection:
             review = self.read_resume_review(connection, identifier)
@@ -561,6 +586,8 @@ class Store:
                 raise ValueError("Review only requirements from the saved analysis.")
             if not selected.issubset(selectable) or not omitted.issubset({fact.id for fact in profile.facts}):
                 raise ValueError("Select only confirmed profile entries for this review.")
+            if draft.decisions == review.draft.decisions and omitted == set(review.draft.omitted_evidence_ids):
+                return review.draft
             updated = draft.model_copy(update={"version": draft.version + 1})
             connection.execute("UPDATE resume_reviews SET payload = ? WHERE application_id = ?",
                                (updated.model_dump_json(), str(identifier)))
@@ -740,11 +767,7 @@ class Store:
         screening = (self.persist_screening(connection, record, run.job, run.result.screening, run.market_preferences, now)
                      if record and run.result.screening and self.posting(record) == run.job else None)
         if record and self.posting(record) == run.job:
-            draft = ResumeReviewDraft(analysis_key=run.cache_key, profile_revision=run.result.profile_revision, version=0)
-            connection.execute("INSERT INTO resume_reviews VALUES (?, ?, ?) ON CONFLICT(application_id) DO UPDATE "
-                               "SET analysis_key = excluded.analysis_key, payload = excluded.payload "
-                               "WHERE resume_reviews.analysis_key != excluded.analysis_key",
-                               (str(record.id), run.cache_key, draft.model_dump_json()))
+            self.attach_resume_review(connection, run, record)
         if record and (
             not record.application_packet or record.application_packet.state != "awaiting_confirmation"
             or record.application_packet.analysis_key == run.cache_key
@@ -765,16 +788,44 @@ class Store:
             details["trigger"] = trigger
         self.append_event(connection, record.id if record else None, "job_analyzed", now, "system", details)
 
-    def save_resume(self, identifier: UUID, revision: UUID, document: bytes) -> bool:
+    def attach_resume_review(self, connection, run: AnalysisRun, record: SavedJob):
+        existing = self.read_resume_review(connection, record.id)
+        if existing and existing.draft.analysis_key == run.cache_key:
+            return
+        draft = ResumeReviewDraft(analysis_key=run.cache_key, profile_revision=run.result.profile_revision, version=0)
+        if existing and existing.draft.version:
+            choices = {(finding.label, finding.job_quote): existing.draft.decisions[index]
+                       for index, finding in enumerate(existing.analysis.findings) if index in existing.draft.decisions}
+            draft.decisions = {index: choices[(finding.label, finding.job_quote)] for index, finding in enumerate(run.result.findings)
+                               if (finding.label, finding.job_quote) in choices}
+            draft.omitted_evidence_ids = existing.draft.omitted_evidence_ids
+            draft.version = existing.draft.version + 1
+        connection.execute("INSERT INTO resume_reviews VALUES (?, ?, ?) ON CONFLICT(application_id) DO UPDATE "
+                           "SET analysis_key = excluded.analysis_key, payload = excluded.payload",
+                           (str(record.id), run.cache_key, draft.model_dump_json()))
+
+    def save_resume(self, identifier: UUID, selection: ExportSelection, document: bytes) -> bool:
         with self.connect(write=True) as connection:
             record = self.get_application(connection, identifier)
-            if record is None or self.profile_revision(connection) != revision:
+            if record is None or self.profile_revision(connection) != selection.profile_revision:
                 return False
+            draft = self.current_resume_draft(connection, identifier)
+            if selection.review or (draft and draft.version):
+                if (not draft or not selection.review or (draft.analysis_key, draft.version) != (
+                    selection.review.analysis_key, selection.review.version,
+                )):
+                    raise ApplicationConflict("The resume review changed. Reopen it before exporting the Word file.")
+                omitted = set(draft.omitted_evidence_ids)
+                selected = {entry for entry in draft.decisions.values() if entry is not None} - omitted
+                if omitted != set(selection.omitted_evidence_ids) or selected != set(selection.evidence_ids):
+                    raise ApplicationConflict("The Word export must match the saved review. Reopen the latest review to continue.")
             packet = record.application_packet
-            if packet and packet.state == "draft_ready" and packet.profile_revision == revision:
+            if (packet and packet.state == "draft_ready" and packet.profile_revision == selection.profile_revision
+                    and (draft is None or packet.analysis_key == draft.analysis_key)):
                 self.remove_packet_draft(connection, record)
                 record.resume_id = uuid4()
-                record.application_packet = packet.model_copy(update={"resume_id": record.resume_id})
+                record.application_packet = packet.model_copy(update={"resume_id": record.resume_id,
+                                                                     "review_version": draft.version if draft else None})
             else:
                 record.resume_id = uuid4()
             record.updated_at = datetime.now(UTC)
@@ -809,13 +860,23 @@ class Store:
         if profile is None or profile.revision != run.result.profile_revision:
             return
         self.remove_packet_draft(connection, record)
-        selected = {fact.id for finding in run.result.findings if finding.status == "matched" for fact in finding.evidence}
+        draft = self.current_resume_draft(connection, record.id)
+        if draft and draft.version:
+            omitted = set(draft.omitted_evidence_ids)
+            profile.facts = [fact for fact in profile.facts if fact.id not in omitted]
+            if not any(fact.section != Section.CONTACT for fact in profile.facts):
+                return
+            selected = {entry for entry in draft.decisions.values() if entry is not None} - omitted
+        else:
+            selected = {fact.id for finding in run.result.findings if finding.status == "matched" for fact in finding.evidence}
         resume_id = uuid4()
-        document = render_resume(profile, selected).getvalue()
+        emphasis = (run.market_preferences or {}).get("resume_emphasis", "balanced")
+        document = render_resume(profile, selected, emphasis).getvalue()
         connection.execute("INSERT INTO resumes VALUES (?, ?, ?)", (str(resume_id), str(record.id), document))
         record.application_packet = ApplicationPacket(
             resume_id=resume_id, profile_revision=profile.revision, analysis_key=run.cache_key,
             screening_id=screening.snapshot_id if screening else None,
+            review_version=draft.version if draft else None,
         )
         self.append_event(connection, record.id, "resume_generated", now, "system",
                           {"resume_id": str(resume_id), "trigger": "assisted_application"})
@@ -828,6 +889,8 @@ class Store:
             packet = record.application_packet
             if packet.state == "draft_ready" and self.profile_revision(connection) != packet.profile_revision:
                 raise ApplicationConflict("Your profile changed. Analyze the posting again to refresh the draft.")
+            if packet.state == "draft_ready" and self.with_draft_status(connection, record, packet.profile_revision).draft_needs_update:
+                raise ApplicationConflict("The prepared draft is out of date. Reopen the resume review and export the reviewed Word file.")
             row = connection.execute("SELECT document FROM resumes WHERE id = ?", (str(packet.resume_id),)).fetchone()
             return row[0] if row else None
 
@@ -843,6 +906,8 @@ class Store:
                 record.priority not in {"A", "S"} or self.profile_revision(connection) != packet.profile_revision
             ):
                 raise ApplicationConflict("Review the latest eligible draft before preparing the submission.")
+            if not self.matches_resume_review(connection, identifier, packet):
+                raise ApplicationConflict("The resume review changed. Export the latest reviewed Word file before approving it.")
             row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
                                      (str(packet.screening_id), str(identifier))).fetchone() if packet.screening_id else None
             snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None

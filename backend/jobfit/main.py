@@ -242,7 +242,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         if not any(fact.section != Section.CONTACT for fact in resume_profile.facts):
             raise HTTPException(422, "Keep at least one confirmed experience, skill, education or other resume entry.")
         document = render_resume(resume_profile, selected, emphasis).getvalue()
-        logged = store.save_resume(selection.application_id, profile.revision, document) if selection.application_id \
+        logged = store.save_resume(selection.application_id, selection, document) if selection.application_id \
             else store.log_unlinked_resume(profile.revision)
         if not logged:
             raise HTTPException(409, "The application or profile changed. Reopen the workspace and try again.")

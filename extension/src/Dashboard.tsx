@@ -58,7 +58,7 @@ type Props = {
   onMarket: (market: string) => void;
   onMilestone: (record: SavedJob, kind: Milestone) => void;
   onFocus: (id: string | null) => void;
-  onOpen: (record: SavedJob) => void;
+  onOpen: (record: SavedJob, focusReview?: boolean) => void;
   onStage: (record: SavedJob, stage: Stage) => void;
   onApplied: (record: SavedJob) => void;
   onReviewIntake: (record: SavedJob) => void;
@@ -214,7 +214,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
         contacts={selected.application_packet?.profile_revision === profileRevision ? contacts : []}
         onDownload={() => onDownloadDraft(selected)} onApprove={(resumeId) => onApproveDraft(selected, resumeId)}
         onVerify={() => onVerifyReceipt(selected)} onCancel={() => onCancelApplication(selected)}
-        onPrefill={() => onPrefillForm(selected)} />
+        onPrefill={() => onPrefillForm(selected)} onReview={() => onOpen(selected, true)} />
       <div className="actions">
         <StageSelect record={selected} onStage={(value) => onStage(selected, value)} />
         {!selected.applied_at && <button className="primary" onClick={() => onApplied(selected)}>Mark as Applied</button>}

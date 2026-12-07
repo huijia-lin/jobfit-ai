@@ -207,11 +207,11 @@ def duplicate(job: Job, records: list[SavedJob], semantic: SimilarityProvider | 
 
 def export_csv(records: list[SavedJob]) -> str:
     output = io.StringIO(newline="")
-    fields = list(SavedJob.model_fields)
+    fields = [field for field in SavedJob.model_fields if field != "draft_needs_update"]
     writer = csv.DictWriter(output, fields)
     writer.writeheader()
     for record in records:
-        row = record.model_dump(mode="json")
+        row = record.model_dump(mode="json", include=set(fields))
         writer.writerow({
             key: "'" + value if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")) else value
             for key, value in row.items()

@@ -89,6 +89,54 @@ def test_ineligible_and_outdated_drafts_are_not_approvable(client, corpus, confi
     assert find_job(client, identifier)["application_packet"] is None
 
 
+def test_review_edits_block_old_draft_until_current_export_and_preserve_approved_file(client, corpus, confirmed):
+    identifier = prepare(client, eligible_posting(corpus))
+    path = f"/api/jobs/{identifier}"
+    original = find_job(client, identifier)["application_packet"]
+    project = confirmed["facts"][2]
+    assert client.get(path + "/application-draft").status_code == 200
+    draft = client.get(path + "/resume-review").json()["draft"]
+    saved = client.put(path + "/resume-review", json={**draft, "omitted_evidence_ids": [project["id"]]}).json()
+    assert find_job(client, identifier)["draft_needs_update"]
+    assert client.get(path + "/application-draft").status_code == 409
+
+    assert client.post(path + "/start-application", json={"confirmed": True, "resume_id": original["resume_id"]}).status_code == 409
+    selection = {"profile_revision": saved["profile_revision"], "application_id": identifier,
+                 "evidence_ids": [], "omitted_evidence_ids": saved["omitted_evidence_ids"],
+                 "review": {"analysis_key": saved["analysis_key"], "version": saved["version"]}}
+    assert client.post("/api/resumes/export", json={**selection, "review": {**selection["review"], "version": 0}}).status_code == 409
+    assert client.post("/api/resumes/export", json={**selection, "omitted_evidence_ids": []}).status_code == 409
+
+    exported = client.post("/api/resumes/export", json=selection)
+    assert exported.status_code == 200
+    current = find_job(client, identifier)
+    assert not current["draft_needs_update"]
+    assert current["application_packet"]["review_version"] == saved["version"]
+    assert current["resume_id"] != original["resume_id"]
+    assert project["text"] not in [paragraph.text for paragraph in Document(BytesIO(exported.content)).paragraphs]
+    assert client.get(path + "/application-draft").content == exported.content
+    assert client.post(path + "/start-application", json={"confirmed": True, "resume_id": current["resume_id"]}).status_code == 200
+
+    later = client.put(path + "/resume-review", json={**saved, "omitted_evidence_ids": []})
+    assert later.status_code == 200
+    assert not find_job(client, identifier)["draft_needs_update"]
+    assert client.get(path + "/application-draft").content == exported.content
+    assert client.post(path + "/cancel-application", json={"confirmed_not_submitted": True}).status_code == 200
+    assert find_job(client, identifier)["draft_needs_update"]
+    assert client.get(path + "/application-draft").status_code == 409
+
+    current_draft = later.json()
+    assert client.put(path + "/resume-review", json={**current_draft, "omitted_evidence_ids": [project["id"]]}).status_code == 200
+    profile = client.post("/api/profile/evidence", json={"profile_revision": confirmed["revision"], "confirmed": True,
+                          "fact": {"section": "skill", "text": "Maintained synthetic reporting schedules."}}).json()["profile"]
+    assert client.post("/api/analysis", params={"application_id": identifier}, json=eligible_posting(corpus)).status_code == 200
+    resumed = client.get(path + "/resume-review").json()["draft"]
+    assert resumed["profile_revision"] == profile["revision"] and resumed["omitted_evidence_ids"] == [project["id"]]
+    regenerated = client.get(path + "/application-draft")
+    assert regenerated.status_code == 200
+    assert project["text"] not in [paragraph.text for paragraph in Document(BytesIO(regenerated.content)).paragraphs]
+
+
 def test_cancel_and_manual_confirmation_preserve_correct_version(client, corpus, confirmed):
     job = eligible_posting(corpus)
     identifier = prepare(client, job)

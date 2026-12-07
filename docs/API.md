@@ -17,7 +17,7 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET, PUT /screening/policy` | Reads or replaces the six weights and four decision thresholds. Weights total 100 and decision bands must increase. |
 | `GET /jobs/{id}/screenings` | Returns screening snapshots and the decisions for each, newest first. Add `?latest=true` for the latest snapshot. |
 | `POST /jobs/{id}/screening-decisions` | Records `screening_id`, `decision` (`skip`, `override_apply` or `override_skip`) and optional `reason` against the latest current screening. Scores and submission status are unchanged. |
-| `POST /resumes/export` | Takes profile revision, evidence IDs to emphasize, optional omitted evidence IDs and optional application ID. Returns DOCX. Omitted entries remain in the profile. |
+| `POST /resumes/export` | Takes profile revision, emphasis and omission IDs, and optional application ID. For a changed saved review, pass `review` with the current `analysis_key` and `version` and matching selections. Returns DOCX. |
 | `GET, PUT /jobs/{id}/resume-review` | Reads the pinned analysis and review, or updates requirement decisions and explicit export omissions. Writes require the current analysis key, profile revision and review version. |
 | `GET, POST /jobs` | Lists or creates records. POST accepts `?discovered=true` for discovery status. |
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
@@ -26,7 +26,7 @@ are UTC and the API serializes amounts as decimal strings.
 | `DELETE /h1b/datasets/{year}` | Removes an imported fiscal year and its employer rows. |
 | `POST /h1b/lookup` | Takes a Job, resolves its market, and looks up the employer locally. Returns null outside the U.S. Returns coverage, identity confidence via the status, and any reported annual counts. |
 | `POST /jobs/{id}/review-intake` | Marks an automation-created record reviewed without marking it applied. |
-| `GET /jobs/{id}/application-draft` | Downloads the Word draft prepared from confirmed A/S evidence. |
+| `GET /jobs/{id}/application-draft` | Downloads the prepared or pinned Word draft. Stale unapproved review versions return 409. |
 | `POST /jobs/{id}/start-application` | Requires `confirmed: true` and the reviewed `resume_id`. Checks duplicates and records a pending submission. |
 | `POST /jobs/{id}/confirm-receipt` | Checks visible confirmation `url` and `text` against the pending posting, then records a single submission event. |
 | `POST /jobs/{id}/cancel-application` | Requires `confirmed_not_submitted: true` to reopen a draft. |

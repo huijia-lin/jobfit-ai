@@ -144,6 +144,7 @@ class ApplicationPacket(Model):
     started_at: datetime | None = None
     confirmation_reference: Short | None = None
     screening_id: UUID | None = None
+    review_version: int | None = None
 
 
 class SavedJob(ApplicationInput):
@@ -163,6 +164,7 @@ class SavedJob(ApplicationInput):
     status_changed_at: datetime | None = None
     intake_review: Literal["pending", "reviewed"] | None = None
     application_packet: ApplicationPacket | None = None
+    draft_needs_update: bool = False
 
 
 class StartApplication(Model):
@@ -300,6 +302,7 @@ class ScreeningResult(Model):
     checks: list[EligibilityCheck]
     questions: list[str]
     sponsorship: VisaStatus
+    market_id: str | None = None
 
 
 class ScreeningDecisionInput(Model):
@@ -411,10 +414,13 @@ class Analysis(Model):
     review_key: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")] | None = None
 
 
-class ResumeReviewDraft(Model):
+class ResumeReviewBinding(Model):
     analysis_key: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
-    profile_revision: UUID
     version: int = Field(ge=0)
+
+
+class ResumeReviewDraft(ResumeReviewBinding):
+    profile_revision: UUID
     decisions: dict[Annotated[int, Field(ge=0, lt=120)], UUID | None] = Field(default_factory=dict, max_length=120)
     omitted_evidence_ids: list[UUID] = Field(default_factory=list, max_length=300)
 
@@ -440,3 +446,4 @@ class ExportSelection(Model):
     evidence_ids: list[UUID] = Field(max_length=300)
     omitted_evidence_ids: list[UUID] = Field(default_factory=list, max_length=300)
     application_id: UUID | None = None
+    review: ResumeReviewBinding | None = None

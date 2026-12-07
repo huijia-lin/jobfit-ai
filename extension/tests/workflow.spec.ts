@@ -165,7 +165,7 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByText("Deep analysis scores and sponsorship details", { exact: true }).click();
     await expect(panel.getByLabel("Priority A")).toBeVisible();
     await expect(panel.getByText("Explicitly supported", { exact: true })).toBeVisible();
-    await panel.getByRole("button", { name: "Generate Tailored Resume" }).click();
+    await panel.getByRole("button", { name: "Resume review", exact: true }).click();
     await expect(panel.locator("#resume-review")).toBeFocused();
     await expect(panel.locator("#resume-review").getByText("Built Python and SQL pipelines", { exact: false }).first()).toBeVisible();
 
@@ -219,6 +219,11 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     const tracked = await (await request.get("/api/jobs")).json();
     expect(tracked[0].stage).toBe("resume_generated");
     expect(tracked[0].applied_at).toBeNull();
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByRole("heading", { name: "Previously saved" })).toBeVisible();
+    await expect(panel.getByText("Saved to Tracker", { exact: true })).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Save Job", exact: true })).toHaveCount(0);
+    await expect(project).not.toBeChecked();
     await panel.getByText("More actions", { exact: true }).click();
     await panel.getByRole("button", { name: "Mark as Applied", exact: true }).click();
     await expect(panel.getByRole("button", { name: "Mark as Applied", exact: true })).toHaveCount(0);
@@ -254,12 +259,24 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByRole("heading", { name: "Workflow review pending" })).toBeVisible();
     await panel.getByRole("button", { name: "Review in workspace" }).click();
     await expect(panel.getByRole("heading", { name: "Requirements & evidence" })).toBeVisible();
+    await panel.getByRole("button", { name: /Skip remaining/ }).click();
+    const workflowProject = panel.getByRole("region", { name: "Word resume preview" })
+      .getByRole("checkbox", { name: /Keep Created a Tableau dashboard/ });
+    await workflowProject.uncheck();
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await expect(panel.getByRole("heading", { name: "Draft needs update" })).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Approve draft for application" })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Download prepared resume" })).toHaveCount(0);
+    await panel.getByRole("button", { name: "Open resume review" }).click();
+    await expect(panel.locator("#resume-review")).toBeFocused();
+    await expect(workflowProject).not.toBeChecked();
+    expect(await downloadResume("latest-workflow.docx")).not.toContain("Created a Tableau dashboard");
     await panel.getByRole("button", { name: /^Tracker/ }).click();
     await panel.getByRole("button", { name: "Mark reviewed", exact: true }).click();
     await expect(panel.getByRole("button", { name: "Pending workflow review (0)" })).toBeVisible();
     const finalRecords = await (await request.get("/api/jobs")).json();
     const reviewed = finalRecords.find((item: { id: string }) => item.id === intakeRecord.application_id);
-    expect(reviewed.stage).toBe("discovered");
+    expect(reviewed.stage).toBe("resume_generated");
     expect(reviewed.applied_at).toBeNull();
     expect(reviewed.intake_review).toBe("reviewed");
     expect(reviewed.application_packet.state).toBe("draft_ready");
@@ -291,6 +308,43 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByText("Application reference QA-42")).toBeVisible();
     const events = await (await request.get("/api/jobs/" + reviewed.id + "/events")).json();
     expect(events.find((event: { kind: string }) => event.kind === "application_submitted").source).toBe("browser_receipt");
+
+    await panel.getByRole("button", { name: "Workspace", exact: true }).click();
+    const remoteUrl = origin + "/fixture/remote";
+    await context.route(remoteUrl, (route) => route.fulfill({ contentType: "text/html", body:
+      "<main><h1>Remote Analyst</h1><div data-testid='job-location'>Remote - US</div>" +
+      "<section id='job-description'><h2>Required skills</h2><p>Python and SQL</p>" +
+      "<p>Visa sponsorship is available for this role.</p></section></main>",
+    }));
+    await jobTab.goto(remoteUrl);
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByText("Detected market · United States", { exact: true })).toBeVisible();
+
+    await context.route(posting, (route) => route.fulfill({ contentType: "text/html", body:
+      "<main><h1>Data Analyst</h1><div data-testid='company-name'>Example Analytics Inc.</div>" +
+      "<section id='job-description'><p>Location: Seattle, WA</p><p>Requisition ID: R-42</p>" +
+      "<h2>Required skills</h2><p>Python and SQL</p><p>New synthetic responsibilities for analytics reporting.</p></section></main>",
+    }));
+    await jobTab.goto(posting);
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByText(/Opened the saved record/)).toBeVisible();
+    const savedEndpoint = "/api/jobs";
+    let original = (await (await request.get(savedEndpoint)).json()).find((row: { id: string }) => row.id === tracked[0].id);
+    expect(original.description).not.toContain("New synthetic responsibilities");
+    await panel.getByRole("button", { name: "Update snapshot & reanalyze" }).click();
+    await expect.poll(async () => (await (await request.get(savedEndpoint)).json())
+      .find((row: { id: string }) => row.id === original.id).description).toContain("New synthetic responsibilities");
+
+    const distinctPosting = origin + "/fixture/different-job";
+    await context.route(distinctPosting, (route) => route.fulfill({ contentType: "text/html", body:
+      "<main><h1>Data Analyst</h1><div data-testid='company-name'>Example Analytics Inc.</div>" +
+      "<section id='job-description'><p>Location: Seattle, WA</p><p>Requisition ID: R-600</p>" +
+      "<h2>Required skills</h2><p>Python and SQL for another synthetic department.</p></section></main>",
+    }));
+    await jobTab.goto(distinctPosting);
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByRole("heading", { name: "Possible duplicate" })).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Save Job", exact: true })).toBeVisible();
 
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();

@@ -43,6 +43,11 @@ npm run build
 
 To opt into automatic duplicate checks, select **Enable** in the side panel and grant access to supported ATS pages on Greenhouse, Lever, Ashby and Workday. For other pages use toolbar-triggered capture or manual paste. Open JobFit from the target tab again if Chrome revoked temporary access.
 
+Reading a confirmed duplicate opens its Tracker record and any saved resume review. If the page text
+has changed, choose **Update snapshot & reanalyze** to replace the saved posting. Possible duplicates
+remain separate until reviewed. Quick Fit shows the market used for screening, including explicit
+remote country labels such as **Remote - US**. An unknown or ambiguous market can be set in Workspace.
+
 ## Evidence-grounded screening
 
 Quick Fit uses local rules, the visible posting and confirmed profile evidence. **Analyze in Depth**
@@ -210,7 +215,9 @@ It supports Demo Mode and sends newly discovered jobs to the Tracker review queu
 1. Save and analyze a posting, or send it through the n8n workflow. An A/S result with an Apply or
    Strong Apply recommendation, confirmed evidence and no unresolved hard requirement gets a Word draft. In **Tracker → Application prep**,
    open the record and choose **Download prepared resume**. To tailor it further, review the
-   evidence in Workspace and export your edited selection.
+   evidence in Workspace and export your edited selection. After review changes, the Tracker shows
+   **Draft needs update** until a new Word file is exported from the current review. Prepared drafts
+   from older screening versions need a fresh analysis before approval.
 2. After reviewing the file, check the review box and choose **Approve draft for application**.
    The posting stays unsubmitted while you open the employer’s form. On a recognized form within
    the HTTPS posting path, **Fill confirmed contact fields on this tab** can fill empty email or

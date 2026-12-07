@@ -30,6 +30,9 @@ type Props = {
   saved: boolean;
   applied: boolean;
   stale: boolean;
+  marketName?: string;
+  hasSavedReview: boolean;
+  onChooseMarket: () => void;
   onQuick: () => void;
   onAnalyze: () => void;
   onTailor: () => void;
@@ -38,7 +41,7 @@ type Props = {
   onDecision: (decision: ScreeningChoice, reason: string) => void;
 };
 
-export function ScreeningCard({ screening, profile, job, saved, applied, stale,
+export function ScreeningCard({ screening, profile, job, saved, applied, stale, marketName, hasSavedReview, onChooseMarket,
   onQuick, onAnalyze, onTailor, onSave, onApplied, onDecision }: Props) {
   const { result, decision } = screening;
   const [override, setOverride] = useState(false);
@@ -50,6 +53,7 @@ export function ScreeningCard({ screening, profile, job, saved, applied, stale,
   const important = [...gaps].sort((left, right) => Number(right.importance === "mandatory") - Number(left.importance === "mandatory"));
   const tone = result.recommendation === "skip" ? "negative"
     : result.recommendation === "apply" || result.recommendation === "strong_apply" ? "positive" : "review";
+  const resumeLabel = hasSavedReview ? "Resume review" : "Generate Tailored Resume";
   const primary = stale ? { label: "Refresh Quick Fit", action: onQuick }
     : result.recommendation === "skip" ? { label: "Skip", action: () => onDecision("skip", "") }
     : result.recommendation === "verify_first" ? { label: "Review what to verify", action: () => {
@@ -59,13 +63,15 @@ export function ScreeningCard({ screening, profile, job, saved, applied, stale,
       }
     } }
     : result.recommendation === "consider" ? { label: saved ? "Analyze in Depth" : "Save Job", action: saved ? onAnalyze : onSave }
-    : { label: "Generate Tailored Resume", action: onTailor };
+    : { label: resumeLabel, action: onTailor };
   return <section className="card screening" aria-labelledby="quick-fit-heading">
     <div className="section-heading">
       <div><div className="screen-kicker" id="quick-fit-heading">{result.model === "local" ? "Quick Fit" : "Fit decision"}</div>
         <h2>{job.title}</h2><p>{job.company || "Company unknown"}{job.location && " · " + job.location}</p></div>
       <span className={"tag " + tone}>{recommendations[result.recommendation]}</span>
     </div>
+    <p className="screen-market">{marketName ? <>{job.market_confirmed ? "Selected market" : "Detected market"} · {marketName}</>
+      : <>Market unknown · <button className="text-button" onClick={onChooseMarket}>Choose market</button></>}</p>
     <div className="screen-eligibility">
       <span className={"tag " + (result.eligibility === "ineligible" ? "negative" : result.eligibility === "eligible" ? "positive" : "review")}>
         {eligibility[result.eligibility]}
@@ -113,7 +119,7 @@ export function ScreeningCard({ screening, profile, job, saved, applied, stale,
       <summary>More actions</summary>
       <div className="actions screen-actions">
         {primary.label !== "Analyze in Depth" && <button onClick={onAnalyze}>Analyze in Depth</button>}
-        {primary.label !== "Generate Tailored Resume" && <button onClick={onTailor}>Generate Tailored Resume</button>}
+        {primary.label !== resumeLabel && <button onClick={onTailor}>{resumeLabel}</button>}
         {!applied && <button onClick={onApplied}>Mark as Applied</button>}
         {primary.label !== "Skip" && <button disabled={stale} onClick={() => onDecision("skip", "")}>Skip</button>}
         <button disabled={stale} aria-expanded={override} onClick={() => setOverride(!override)}>Override Recommendation</button>

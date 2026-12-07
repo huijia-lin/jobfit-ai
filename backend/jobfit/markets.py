@@ -56,6 +56,10 @@ US_POSTAL = re.compile(r",\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|
                        r"LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|"
                        r"RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)(?:\s+\d{5}(?:-\d{4})?)?(?:,|$)")
 REMOTE_MARKER = re.compile(r"\b(?:remote|hybrid|on.site|multiple|anywhere|various)\b", re.I)
+REMOTE_COUNTRY = re.compile(
+    r"(?:[-–—(,/:]|(?i:\b(?:remote|hybrid|on[- ]?site|and|or)\b))\s*([A-Z]{2})"
+    r"(?=\s*(?:[,)/;]|$)|\s+(?i:and|or|only)\b)"
+)
 AUTHORIZATION = re.compile(r"authori[sz](?:ation|ed) to work|right to work|work permit|工作许可|工作资格", re.I)
 LANGUAGE = re.compile(r"\b(?:language(?:s)? requirements?|fluency in|fluent in|proficiency in|"
                       r"(?:English|Cantonese|Mandarin|French|Spanish|German|Japanese) (?:fluency|required|proficiency))\b|语言要求|流利", re.I)
@@ -73,6 +77,7 @@ def locate_market[Input: Job](job: Input, markets: list[Market]) -> Input:
     market = next((item for item in markets if item.id == job.market_id), None)
     if not market and not job.market_confirmed:
         matches = []
+        remote_codes = set(REMOTE_COUNTRY.findall(location)) if REMOTE_MARKER.search(location) else set()
         for item in markets:
             labels = [item.name, *item.aliases]
             if job.country_code == item.country_code:
@@ -80,10 +85,11 @@ def locate_market[Input: Job](job: Input, markets: list[Market]) -> Input:
             elif not job.country_code and location and (
                 any(re.search(rf"(?<!\w){re.escape(label)}(?!\w)", location, re.I) for label in labels)
                 or bool(re.search(rf"(?:^|[,(]\s*){item.country_code}(?:\s*\)|$)", location))
+                or (item.country_code in remote_codes and not US_POSTAL.search(", " + item.country_code))
                 or (item.country_code == "US" and bool(US_POSTAL.search(location)))
             ):
                 matches.append(item)
-        if len(matches) == 1:
+        if len(matches) == 1 and (job.country_code or len(remote_codes) <= 1):
             market = matches[0]
     updates = {}
     if market:

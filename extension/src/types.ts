@@ -65,6 +65,7 @@ export type ApplicationPacket = {
   profile_revision: string;
   started_at: string | null;
   confirmation_reference: string | null;
+  review_version?: number | null;
 };
 export type ApplicationReceipt = { url: string; text: string };
 export type SavedJob = ApplicationInput & {
@@ -83,6 +84,7 @@ export type SavedJob = ApplicationInput & {
   offered_at: string | null;
   intake_review?: "pending" | "reviewed" | null;
   application_packet?: ApplicationPacket | null;
+  draft_needs_update?: boolean;
 };
 export const milestoneLabels = {
   recruiter_response_received: "Recruiter response received",
@@ -203,6 +205,7 @@ export type ScreeningResult = {
   checks: { kind: string; state: Eligibility; requirement_id: string | null; explanation: string }[];
   questions: string[];
   sponsorship: "supported" | "not_supported" | "unknown";
+  market_id: string | null;
 };
 export type ScreeningChoice = "skip" | "override_apply" | "override_skip";
 export type ScreeningDecision = { id: string; screening_id: string; decision: ScreeningChoice; reason: string; decided_at: string };

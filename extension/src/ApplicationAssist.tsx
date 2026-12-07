@@ -10,14 +10,20 @@ type Props = {
   onVerify: () => void;
   onCancel: () => void;
   onPrefill: () => void;
+  onReview: () => void;
 };
 
-export function ApplicationAssist({ record, contacts, onDownload, onApprove, onVerify, onCancel, onPrefill }: Props) {
+export function ApplicationAssist({ record, contacts, onDownload, onApprove, onVerify, onCancel, onPrefill, onReview }: Props) {
   const [reviewed, setReviewed] = useState(false);
   const packet = record.application_packet;
   if (!packet) return null;
   if (packet.state === "confirmed") return packet.confirmation_reference
     ? <p>Application reference {packet.confirmation_reference}</p> : null;
+  if (packet.state === "draft_ready" && record.draft_needs_update) return <section className="activity">
+    <h2>Draft needs update</h2>
+    <p>Open the resume review and export the current Word file before approval. If screening inputs changed, analyze the posting again first.</p>
+    <div className="actions"><button className="primary" onClick={onReview}>Open resume review</button></div>
+  </section>;
 
   const awaiting = packet.state === "awaiting_confirmation";
   const postingUrl = record.url?.startsWith("https://") ? record.url : null;

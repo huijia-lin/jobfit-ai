@@ -15,7 +15,7 @@ from .models import (
     ScreenRequirement, ScreeningPolicy, ScreeningResult, Section, Sponsorship,
 )
 
-RUBRIC_VERSION = "quick-fit-v2"
+RUBRIC_VERSION = "quick-fit-v3"
 LOCAL_PROMPT_VERSION = "local-requirements-v1"
 DIMENSIONS = get_args(Dimension)
 YEARS = re.compile(r"\b(\d{1,2})(?:\+|\s*[-–]\s*\d{1,2})?\s+years?\b|(?<!\d)(\d{1,2})[年]", re.I)
@@ -412,4 +412,5 @@ def screen(job: Job, profile: Profile, findings: list[Finding], visa: Sponsorshi
         policy=policy, score=score, possible_score=tuple(round(value, 2) for value in bounds) if bounds else None,
         evidence_coverage=coverage, eligibility=eligibility, recommendation=decision, dimensions=dimensions,
         requirements=list(items.values()), checks=checks, questions=list(ranked.values())[:2], sponsorship=visa.status,
+        market_id=job.market_id,
     )

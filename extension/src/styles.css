@@ -182,3 +182,6 @@ nav { flex-wrap: wrap; }
 .resume-preview-entry span { white-space: pre-wrap; }
 .resume-preview-entry small { display: block; color: var(--muted); margin-bottom: 4px; }
 .offline-setup pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.screen-market { margin-bottom: 8px; font-size: 12px; }
+.screen-market button { color: var(--accent); padding: 0; }

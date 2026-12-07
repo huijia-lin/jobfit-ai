@@ -200,3 +200,27 @@ def test_malformed_openai_output_does_not_change_quick_or_store_a_bad_snapshot(s
         assert client.post("/api/analysis", json=job, params={"application_id": saved["id"]}).status_code == 502
         assert len(calls) == 1
         assert client.get("/api/jobs/" + saved["id"] + "/screenings").json() == []
+
+
+@pytest.mark.parametrize("location", ["Remote - US", "Remote – US", "Remote (US)", "Remote US only", "Hybrid / US"])
+def test_explicit_remote_country_code_applies_the_us_market(client, confirmed, location):
+    market = next(item for item in client.get("/api/markets").json() if item["id"] == "us")
+    market["preferences"]["authorization"] = "not_authorized"
+    assert client.put("/api/markets/us", json=market).status_code == 200
+    job = posting("Required skills\nPython and SQL\nVisa sponsorship is available.\n"
+                  "Applicants must already be authorized to work in the United States.", location=location)
+    result = quick(client, job)["result"]
+    assert result["market_id"] == "us"
+    assert result["eligibility"] == "ineligible" and result["recommendation"] == "skip"
+
+
+def test_remote_market_aliases_respect_ambiguity_and_explicit_corrections(client, confirmed):
+    market = {"id": "sg", "name": "Singapore", "country_code": "SG"}
+    assert client.put("/api/markets/sg", json=market).status_code == 200
+    job = posting("Required skills\nPython and SQL\nVisa sponsorship is available.")
+    for location, extras, expected in [
+        ("Remote - SG", {}, "sg"), ("Remote - US / SG", {}, None), ("Remote - US or JP", {}, None),
+        ("Remote - US", {"market_confirmed": True, "market_id": "hk"}, "hk"),
+        ("Remote - US", {"market_confirmed": True}, None), ("Remote", {}, None),
+    ]:
+        assert quick(client, {**job, "location": location, **extras})["result"]["market_id"] == expected
