@@ -153,3 +153,14 @@ nav { flex-wrap: wrap; }
 .screen-evidence summary .tag { margin-left: 6px; color: var(--muted); }
 .screen-actions { justify-content: flex-start; }
 .screen-actions button { padding: 7px 9px; }
+
+.h1b-history { border-block: 1px solid var(--line); padding: 10px 0; margin: 10px 0; }
+.h1b-heading, .h1b-dataset { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.h1b-heading h3 { font-size: 13px; margin: 0; }
+.h1b-history p { margin: 4px 0; }
+.h1b-details { margin-top: 6px; }
+.h1b-details summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.h1b-details table { border-collapse: collapse; text-align: left; width: 100%; font-size: 11px; margin-top: 6px; }
+.h1b-details th, .h1b-details td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
+.h1b-details small { color: var(--muted); font-weight: normal; }
+.h1b-dataset { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }

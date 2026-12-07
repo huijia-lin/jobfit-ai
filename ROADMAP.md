@@ -20,6 +20,9 @@ market eligibility gates, prioritized verification questions and separate user d
 Expand natural-language eligibility coverage and build a larger independently labeled benchmark
 for compound qualifications, industry transfer and market-specific phrasing.
 
+U.S. Quick Fit can check three completed fiscal years of locally imported USCIS employer data.
+Future updates may support a documented public USCIS data feed and confirmed legal-name aliases.
+
 ## P1 · Manual interviews
 
 - Add an interview record keyed by its own UUID and linked to an application UUID. Allow multiple

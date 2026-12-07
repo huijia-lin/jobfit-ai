@@ -19,6 +19,9 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET, POST /jobs` | Lists or creates records. POST accepts `?discovered=true` for discovery status. |
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
 | `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. |
+| `GET, POST /h1b/datasets` | Reads the fiscal-year window and import coverage, or accepts a multipart CSV `file` and optional `complete_year` boolean. A partial file cannot replace a complete release. |
+| `DELETE /h1b/datasets/{year}` | Removes an imported fiscal year and its employer rows. |
+| `POST /h1b/lookup` | Takes a Job, resolves its market, and looks up the employer locally. Returns null outside the U.S. Returns coverage, identity confidence via the status, and any reported annual counts. |
 | `POST /jobs/{id}/review-intake` | Marks an automation-created record reviewed without marking it applied. |
 | `GET /jobs/{id}/application-draft` | Downloads the Word draft prepared from confirmed A/S evidence. |
 | `POST /jobs/{id}/start-application` | Requires `confirmed: true` and the reviewed `resume_id`. Checks duplicates and records a pending submission. |

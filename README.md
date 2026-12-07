@@ -12,6 +12,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | n8n intake | Accepts job JSON, checks duplicates, analyzes new postings, and queues results for review in Tracker. |
 | Assisted applications | Prepares an A/S resume, offers limited contact-field prefill, and records verified submission receipts. |
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
+| U.S. H-1B history | Checks imported USCIS employer data for the last three completed federal fiscal years and shows coverage and possible legal-employer matches. |
 
 ## Quick start
 
@@ -85,6 +86,16 @@ in the outcome history. [Architecture and SQLite migration](docs/ARCHITECTURE.md
 
 <img src="docs/screenshots/quick-fit.png" alt="Quick Fit side panel for a fictional data analyst role showing evidence coverage and the Verify First decision" width="360">
 <img src="docs/screenshots/screening-evidence.png" alt="Expanded Python requirement showing its exact source quotation and two fictional confirmed profile entries" width="320">
+
+## U.S. H-1B employer history
+
+1. Open the [USCIS H-1B Employer Data Hub](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub). Choose **Crosstab View**, filter to one fiscal year per export, then choose **Download to Excel → CSV**.
+2. In JobFit **Markets → USCIS H-1B datasets**, import the CSV. Check the full-year box only if the release includes Q4 and the export covers all employers with no other filters. Partial files can still establish a positive record for a matching employer.
+3. Open a U.S. posting and run **Quick Fit**. The card looks back at the three most recently completed U.S. federal fiscal years, ending September 30 each year. Expand the card for the annual counts and which years are loaded. Reimport a complete release to refresh a year.
+
+The history uses published USCIS first decisions. Counts are grouped into initial (new employment and new concurrent employment) and continuing (continuation, change with the same employer, change of employer, and amendment). Missing values stay blank. Similar names and conflicting petitioner identities require verification. A company with no matching row in the imported releases may have used a different petitioner name. [USCIS data definitions](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub/understanding-our-h-1b-employer-data-hub)
+
+Employer history is an informational signal. The current posting still determines its sponsorship and eligibility labels. Imported files are indexed locally in SQLite. JobFit does not send search terms to USCIS or OpenAI, and you can delete individual fiscal years from the same settings. The importer supports the USCIS CSV Crosstab and archive CSV formats in UTF-8 or UTF-16, up to 40 MB per file.
 
 ## Synthetic demo and tests
 

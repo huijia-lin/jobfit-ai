@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { H1BHistory } from "./H1B";
 import { scoringDimensions, type Job, type Profile, type ScreenRequirement, type ScreeningChoice, type ScreeningView } from "./types";
 
 export const recommendations = {
@@ -65,6 +66,7 @@ export function ScreeningCard({ screening, profile, job, saved, applied, stale,
       </span>
       <span>Sponsorship · {sponsorship[result.sponsorship]}</span>
     </div>
+    <H1BHistory job={job} />
     {result.checks.filter((check) => check.state === "ineligible").map((check) => {
       const requirement = result.requirements.find(({ id }) => id === check.requirement_id);
       return <p className="screen-blocker" key={check.kind + (check.requirement_id ?? "")}>{requirement?.label ?? "Eligibility"} · {check.explanation}</p>;

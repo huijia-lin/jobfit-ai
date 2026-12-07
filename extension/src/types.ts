@@ -201,3 +201,18 @@ export type ScreeningHistoryEntry = {
   decisions: ScreeningDecision[];
   is_current: boolean | null;
 };
+
+export type H1BDataset = { fiscal_year: number; complete_year: boolean; imported_at: string; employer_rows: number };
+export type H1BWindow = { fiscal_years: number[]; datasets: H1BDataset[]; source_url: string };
+export type H1BEmployer = { name: string; states: string[]; tax_suffix: string | null };
+export type H1BYear = {
+  fiscal_year: number;
+  initial_approval: number | null; initial_denial: number | null;
+  continuing_approval: number | null; continuing_denial: number | null;
+};
+export type H1BHistory = H1BWindow & {
+  status: "history_found" | "possible_match" | "ambiguous" | "no_match" | "insufficient_data" | "company_unknown" | "no_reported_decisions";
+  employer: H1BEmployer | null;
+  candidates: H1BEmployer[];
+  counts: H1BYear[];
+};

@@ -6,6 +6,7 @@ import { captureActiveJob } from "./capture";
 import { Dashboard, toApplication, toJob, type DuplicateStats } from "./Dashboard";
 import { DuplicateNotice } from "./DuplicateNotice";
 import { EmailAgent } from "./EmailAgent";
+import { H1BSettings } from "./H1B";
 import { boardPermissions, isExtension } from "./jobBoards";
 import { JobWorkspace } from "./JobWorkspace";
 import { Markets } from "./Markets";
@@ -445,6 +446,7 @@ export default function App() {
           }}
         />}
         {view === "markets" && <>
+          <H1BSettings />
           {screeningPolicy && <ScreeningSettings policy={screeningPolicy} onSave={(policy) => void run("Saving screening settings…", async () => {
             setScreeningPolicy(await api.saveScreeningPolicy(policy));
             setScreening(null);

@@ -85,11 +85,30 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByRole("button", { name: "Confirm & save" }).click();
     await expect(panel.getByText("Profile confirmed and saved.")).toBeVisible();
 
+    const { fiscal_years: years } = await (await request.get("/api/h1b/datasets")).json();
+    const latest = years.at(-1);
+    await panel.getByRole("button", { name: "Markets", exact: true }).click();
+    await panel.getByText("USCIS H-1B datasets", { exact: true }).click();
+    await panel.getByLabel("USCIS CSV").setInputFiles({
+      name: "synthetic-uscis.csv", mimeType: "text/csv",
+      buffer: Buffer.from("Fiscal Year,Employer,Tax ID,State,Initial Approval,Initial Denial,Continuing Approval,Continuing Denial\n"
+        + latest + ",Example Analytics Inc.,0123,WA,7,1,3,0\n"),
+    });
+    await panel.getByRole("checkbox", { name: /complete fiscal year through Q4/ }).check();
+    await panel.getByRole("button", { name: "Import USCIS CSV" }).click();
+    await expect(panel.getByText("Imported FY " + latest + " complete export.")).toBeVisible();
+
     await panel.getByRole("button", { name: "Workspace", exact: true }).click();
     await panel.getByRole("button", { name: "Read active tab" }).click();
     const screening = panel.getByRole("region", { name: "Quick Fit" });
     await expect(screening.getByRole("heading", { name: "Data Analyst" })).toBeVisible();
     await expect(screening.getByText("Verify First", { exact: true })).toBeVisible();
+    const history = screening.getByRole("region", { name: "USCIS H-1B history" });
+    await expect(history.getByText("Petition history found", { exact: true })).toBeVisible();
+    await expect(history.getByText(/1\/3 complete exports loaded/)).toBeVisible();
+    await history.getByText("Fiscal years and petition counts", { exact: true }).click();
+    await expect(history.getByRole("cell", { name: "7 / 1", exact: true })).toBeVisible();
+    await history.getByText("Fiscal years and petition counts", { exact: true }).click();
     await expect(screening.getByText("Requirements & evidence", { exact: true })).toHaveCount(0);
     if (process.env.JOBFIT_SCREENSHOT_DIR) {
       await screening.screenshot({ path: join(process.env.JOBFIT_SCREENSHOT_DIR, "quick-fit.png"), animations: "disabled" });

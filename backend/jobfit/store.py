@@ -128,6 +128,27 @@ class Store:
                     id TEXT PRIMARY KEY,
                     payload TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS h1b_datasets (
+                    fiscal_year INTEGER PRIMARY KEY,
+                    complete_year INTEGER NOT NULL,
+                    imported_at TEXT NOT NULL,
+                    employer_rows INTEGER NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS h1b_employers (
+                    fiscal_year INTEGER NOT NULL REFERENCES h1b_datasets(fiscal_year) ON DELETE CASCADE,
+                    name_key TEXT NOT NULL,
+                    base_key TEXT NOT NULL,
+                    tax_suffix TEXT NOT NULL,
+                    name TEXT NOT NULL,
+                    states TEXT NOT NULL,
+                    initial_approval INTEGER,
+                    initial_denial INTEGER,
+                    continuing_approval INTEGER,
+                    continuing_denial INTEGER,
+                    has_decisions INTEGER NOT NULL,
+                    PRIMARY KEY (fiscal_year, name_key, tax_suffix)
+                );
+                CREATE INDEX IF NOT EXISTS h1b_employers_by_name ON h1b_employers (base_key, fiscal_year);
                 CREATE TABLE IF NOT EXISTS gmail_connection (
                     singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
                     generation TEXT NOT NULL,
@@ -920,6 +941,7 @@ class Store:
             connection.execute("DELETE FROM duplicate_checks")
             connection.execute("DELETE FROM application_events")
             connection.execute("DELETE FROM screening_policy")
+            connection.execute("DELETE FROM h1b_datasets")
             connection.execute("DELETE FROM gmail_connection")
             connection.execute("DELETE FROM gmail_invitations")
             connection.execute("DELETE FROM markets")

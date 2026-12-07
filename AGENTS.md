@@ -17,5 +17,6 @@
 - Run Quick Fit locally. Ground each requirement in an exact JD quote and link only confirmed profile IDs. Treat unknown evidence as unresolved, calculate weighted scores deterministically, and apply hard eligibility gates separately.
 - Snapshot the scoring policy, input versions and market declarations. Store user decisions and later outcomes independently. Rerun the synthetic screening benchmark when changing extraction, evidence or scoring rules.
 - Use configurable job markets. Separate the job market from residence and retain salary in its stated currency and period.
+- Keep public USCIS employer history separate from posting-level sponsorship and eligibility. Use official CSV exports, preserve missing values and year coverage, and keep employer queries local.
 - Use synthetic evaluation fixtures. Review staged files and Git history before any approved publication. Never push without explicit approval.
 - Before handing off a change, run backend pytest tests and the extension build and tests. Document changes to setup, data handling, or permissions.

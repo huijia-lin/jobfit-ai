@@ -30,6 +30,8 @@
 | `profile` | Confirmed profile facts, evidence IDs and profile revision. |
 | `applications` | Current editable application record keyed by UUID, including posting, market, salary, status and dates. |
 | `markets` | Configured market identities and preferences keyed by stable slug. Starter markets are US and Hong Kong. |
+| `h1b_datasets` | Local USCIS CSV import metadata keyed by federal fiscal year, with an explicit full-year flag. |
+| `h1b_employers` | Annual USCIS decision counts indexed by normalized petitioner name and tax suffix when available. Owned by the imported fiscal year. |
 | `resumes` | Generated Word versions keyed by UUID and associated with an application. The current record holds the latest reference. |
 | `analysis_cache` | Seven-day result cache scoped to input, profile, provider, model, prompt, matcher and market preferences. |
 | `requirements_cache` | Reuses JD requirement extraction for the same description and provider versions after candidate or market changes. |
@@ -73,6 +75,16 @@ when viewed. Profile deletion removes the screening snapshots and choices and cl
 from application-time snapshots. Workspace deletion also resets weights. Application deletion
 cascades to its screening records. Merges preserve every screening's original application UUID in
 the JSON payload while reassigning storage ownership.
+
+### USCIS employer history
+
+Startup creates the two USCIS import tables. Reimport replaces one validated fiscal year atomically.
+Lookups resolve the posting's market and query the current three-year window in one local read transaction.
+Name variants differing only by legal suffix are surfaced for review. Multiple identities stay separate.
+A negative lookup requires all three complete-year exports. Coverage and labels are derived from the
+currently imported releases. No job or candidate data is saved by the lookup or transmitted externally.
+The current posting's sponsorship label, eligibility, scoring and application-time snapshots remain
+independent of USCIS data. Deleting a fiscal year or the workspace removes the related USCIS counts.
 
 ## Decisions and trade-offs
 

@@ -1,4 +1,4 @@
-import type { Analysis, ApplicationInput, ApplicationReceipt, Duplicate, Evidence, Fact, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+import type { Analysis, ApplicationInput, ApplicationReceipt, Duplicate, Evidence, Fact, H1BDataset, H1BHistory, H1BWindow, Job, MailStatus, Market, Milestone, NeedsSponsorship,
   Profile, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -64,6 +64,15 @@ export const api = {
     "/screening" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
   ),
   screeningPolicy: () => json<ScreeningPolicy>("/screening/policy"),
+  h1bHistory: (job: Job) => json<H1BHistory | null>("/h1b/lookup", payload("POST", job)),
+  h1bDatasets: () => json<H1BWindow>("/h1b/datasets"),
+  importH1BDataset: (file: File, completeYear: boolean) => {
+    const data = new FormData();
+    data.append("file", file);
+    data.append("complete_year", String(completeYear));
+    return json<H1BDataset>("/h1b/datasets", { method: "POST", body: data });
+  },
+  deleteH1BDataset: (year: number) => request("/h1b/datasets/" + year, { method: "DELETE" }),
   saveScreeningPolicy: (policy: ScreeningPolicy) => json<ScreeningPolicy>("/screening/policy", payload("PUT", policy)),
   latestScreening: (id: string) => json<ScreeningHistoryEntry[]>("/jobs/" + id + "/screenings?latest=true"),
   screeningDecision: (id: string, screening_id: string, decision: ScreeningChoice, reason: string) =>

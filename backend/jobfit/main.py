@@ -16,6 +16,7 @@ from .assistance import ApplicationConflict
 from .automation import automation_router
 from .config import Settings
 from .gmail import GmailClient
+from .h1b import MAX_H1B_UPLOAD, h1b_router
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
 from .markets import Market
 from .mail_agent import CallbackLogFilter, MailAgent
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
 
     app = FastAPI(title="JobFit AI", version="0.1.0", lifespan=lifespan)
     app.include_router(agent.router())
+    app.include_router(h1b_router(store))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
     ))
@@ -89,7 +91,8 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         if origin is not None and origin not in allowed and not EXTENSION_ORIGIN.fullmatch(origin):
             return JSONResponse({"detail": "This origin cannot access the local JobFit API."}, status_code=403)
         length = request.headers.get("content-length", "0")
-        if not length.isdecimal() or int(length) > MAX_UPLOAD + 64 * 1024:
+        limit = MAX_H1B_UPLOAD if request.method == "POST" and request.url.path == "/api/h1b/datasets" else MAX_UPLOAD
+        if not length.isdecimal() or int(length) > limit + 64 * 1024:
             return JSONResponse({"detail": "Request is too large."}, status_code=413)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"

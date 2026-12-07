@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added U.S. employer H-1B history from local USCIS CSV imports, with a rolling three-year window,
+  per-year petition counts, coverage indicators and ambiguous employer matching.
+
 - Added local Quick Fit and a shared decision rubric with weighted dimensions, evidence coverage,
   explicit unknowns, market eligibility gates and focused verification questions.
 - Added configurable screening policy, accepted JD quotations and confirmed evidence references,
@@ -24,7 +27,7 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 50 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 58 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
 in all 12 synthetic cases. All tests use synthetic data.
 
