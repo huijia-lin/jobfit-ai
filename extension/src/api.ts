@@ -1,4 +1,4 @@
-import type { Analysis, ApplicationInput, ApplicationReceipt, Duplicate, Evidence, Fact, H1BDataset, H1BHistory, H1BWindow, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
   Profile, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -46,6 +46,8 @@ async function download(response: Response, filename: string) {
 
 export const api = {
   health: () => json<{ status: string; mode: "demo" | "openai"; model: string | null }>("/health"),
+  dataHealth: () => json<DataHealthReport>("/data-health"),
+  alertFeedback: (id: string, state: AlertState) => json<HealthAlert>("/data-health/alerts/" + id, payload("PATCH", { state })),
   profile: () => json<Profile | null>("/profile"),
   importResume: (file: File) => {
     const data = new FormData();

@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from .assistance import ApplicationConflict, ready_for_preparation, validate_receipt
+from .data_health import conflicting_receipt, receipt_warning
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
@@ -94,6 +95,35 @@ class Store:
                 );
                 CREATE INDEX IF NOT EXISTS events_by_application
                     ON application_events (application_id, occurred_at);
+                CREATE INDEX IF NOT EXISTS verified_receipt_events
+                    ON application_events (occurred_at, application_id)
+                    WHERE kind = 'application_submitted' AND source = 'browser_receipt';
+                CREATE TABLE IF NOT EXISTS health_counters (
+                    signal TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    bucket_start INTEGER NOT NULL,
+                    count INTEGER NOT NULL,
+                    PRIMARY KEY (signal, subject, bucket_start)
+                );
+                CREATE TABLE IF NOT EXISTS health_alerts (
+                    id TEXT PRIMARY KEY,
+                    rule TEXT NOT NULL,
+                    severity TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    first_seen TEXT NOT NULL,
+                    last_seen TEXT NOT NULL,
+                    resolved_at TEXT,
+                    count INTEGER NOT NULL,
+                    application_id TEXT REFERENCES applications(id) ON DELETE CASCADE,
+                    related_application_id TEXT REFERENCES applications(id) ON DELETE CASCADE,
+                    missing_years TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS health_feedback (
+                    sequence INTEGER PRIMARY KEY,
+                    alert_id TEXT NOT NULL REFERENCES health_alerts(id) ON DELETE CASCADE,
+                    state TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS application_snapshots (
                     id TEXT PRIMARY KEY,
                     application_id TEXT NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
@@ -473,6 +503,7 @@ class Store:
             connection.execute("UPDATE gmail_invitations SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE screening_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
+            connection.execute("DELETE FROM health_counters WHERE subject = ?", (str(duplicate_id),))
             connection.execute("DELETE FROM applications WHERE id = ?", (str(duplicate_id),))
             return keeper
 
@@ -791,6 +822,7 @@ class Store:
             return record
 
     def confirm_application(self, identifier: UUID, receipt: ApplicationReceipt) -> SavedJob | None:
+        conflict = None
         with self.connect(write=True) as connection:
             record = self.get_application(connection, identifier)
             if not record or record.applied_at:
@@ -800,13 +832,19 @@ class Store:
                 raise ApplicationConflict("Approve a resume for this posting before recording a receipt.")
             reference = validate_receipt(record, receipt)
             now = datetime.now(UTC)
-            self.record_submission(connection, record, now, source="browser_receipt", reference=reference)
-            if record.stage in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED, Stage.APPLIED}:
-                record.stage = Stage.APPLIED
-                record.status_changed_at = now
-            record.updated_at = now
-            self.write_application(connection, record)
-            return record
+            conflict = conflicting_receipt(connection, identifier, self.posting(record), reference) if reference else None
+            if conflict:
+                receipt_warning(connection, identifier, conflict, now)
+            else:
+                self.record_submission(connection, record, now, source="browser_receipt", reference=reference)
+                if record.stage in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED, Stage.APPLIED}:
+                    record.stage = Stage.APPLIED
+                    record.status_changed_at = now
+                record.updated_at = now
+                self.write_application(connection, record)
+        if conflict:
+            raise ApplicationConflict("This receipt reference is already linked to another posting from the same issuer. Review Data Health before recording this application.")
+        return record
 
     def record_submission(self, connection, record: SavedJob, now: datetime, *, source: str = "user",
                           reference: str | None = None):
@@ -930,6 +968,7 @@ class Store:
 
     def delete_job(self, identifier: UUID) -> bool:
         with self.connect(write=True) as connection:
+            connection.execute("DELETE FROM health_counters WHERE subject = ?", (str(identifier),))
             return bool(connection.execute("DELETE FROM applications WHERE id = ?", (str(identifier),)).rowcount)
 
     def delete_all(self):
@@ -942,6 +981,8 @@ class Store:
             connection.execute("DELETE FROM application_events")
             connection.execute("DELETE FROM screening_policy")
             connection.execute("DELETE FROM h1b_datasets")
+            connection.execute("DELETE FROM health_alerts")
+            connection.execute("DELETE FROM health_counters")
             connection.execute("DELETE FROM gmail_connection")
             connection.execute("DELETE FROM gmail_invitations")
             connection.execute("DELETE FROM markets")

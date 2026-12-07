@@ -164,3 +164,10 @@ nav { flex-wrap: wrap; }
 .h1b-details th, .h1b-details td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
 .h1b-details small { color: var(--muted); font-weight: normal; }
 .h1b-dataset { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+
+.health-usage { margin-bottom: 12px; background: #faf9ff; }
+.health-count { color: #825c10; background: #fff3d6; }
+.health-alert .section-heading { margin-bottom: 8px; }
+.health-alert .section-heading .tag { flex-shrink: 0; }
+.health-actions { justify-content: flex-start; }
+.health-actions button { padding: 7px 9px; }

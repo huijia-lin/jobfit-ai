@@ -13,6 +13,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Assisted applications | Prepares an A/S resume, offers limited contact-field prefill, and records verified submission receipts. |
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
 | U.S. H-1B history | Checks imported USCIS employer data for the last three completed federal fiscal years and shows coverage and possible legal-employer matches. |
+| Data Health | Surfaces local data-quality and automation warnings, records feedback, and tracks the daily OpenAI call limit. |
 
 ## Quick start
 
@@ -96,6 +97,29 @@ in the outcome history. [Architecture and SQLite migration](docs/ARCHITECTURE.md
 The history uses published USCIS first decisions. Counts are grouped into initial (new employment and new concurrent employment) and continuing (continuation, change with the same employer, change of employer, and amendment). Missing values stay blank. Similar names and conflicting petitioner identities require verification. A company with no matching row in the imported releases may have used a different petitioner name. [USCIS data definitions](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub/understanding-our-h-1b-employer-data-hub)
 
 Employer history is an informational signal. The current posting still determines its sponsorship and eligibility labels. Imported files are indexed locally in SQLite. JobFit does not send search terms to USCIS or OpenAI, and you can delete individual fiscal years from the same settings. The importer supports the USCIS CSV Crosstab and archive CSV formats in UTF-8 or UTF-16, up to 40 MB per file.
+
+## Data Health
+
+Open **Data Health** in the side panel to view alerts, compare linked Tracker records, and confirm,
+dismiss or mark a warning as a false positive. Reviewed and resolved items appear under **History**.
+The navigation badge counts open alerts from the current report.
+
+| Rule | Trigger and behavior |
+| --- | --- |
+| Conflicting receipt | A verified reference already belongs to another posting from the same issuer. The second record stays pending and the alert links both records. |
+| Repeated n8n intake | Three or more exact duplicate deliveries for one application in a 15-minute UTC bucket. JobFit continues to return the existing record. |
+| USCIS coverage | After any year is imported, show the missing complete releases in the current three-year window. The alert resolves when coverage is complete or the source is cleared. |
+| Daily OpenAI call limit | Warn at 80% of `JOBFIT_OPENAI_DAILY_CALL_LIMIT` (default 100 attempts per UTC day). At the cap, uncached provider calls return HTTP 429 until midnight UTC. Cache hits and local Quick Fit continue. |
+| Authentication and provider failures | Warn after five invalid n8n credentials or three OpenAI failures in a 15-minute UTC bucket. After 20 invalid n8n attempts in the bucket, invalid requests return 429. Correctly authenticated requests remain available. |
+
+The limit counts attempted calls, including provider failures. It measures call volume. Dollar costs
+depend on the provider and token usage. A complete analysis can use more than one call. Settings changes
+take effect after restarting the backend.
+
+Data Health stores local timestamps, counts, rule IDs, relevant Tracker UUIDs, and feedback. Alert
+records omit tokens, IP addresses, prompts, resumes, email contents and receipt references. The
+backend prunes inactive records older than 30 days on startup and report refresh. The same alert
+episode retains user feedback. An escalation to critical or a new episode appears for review.
 
 ## Synthetic demo and tests
 

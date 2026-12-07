@@ -2,6 +2,8 @@ import asyncio
 import logging
 import re
 from contextlib import asynccontextmanager, suppress
+from datetime import UTC, datetime
+from math import ceil
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
@@ -15,6 +17,7 @@ from .analysis_service import JobAnalyzer
 from .assistance import ApplicationConflict
 from .automation import automation_router
 from .config import Settings
+from .data_health import DataHealth, MeteredLLM, UsageBudgetExceeded, data_health_router
 from .gmail import GmailClient
 from .h1b import MAX_H1B_UPLOAD, h1b_router
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
@@ -38,6 +41,7 @@ DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 def create_app(settings: Settings | None = None, provider: LLM | None = None, gmail: GmailClient | None = None) -> FastAPI:
     settings = settings or Settings()
     store = Store(settings.database_path)
+    data_health = DataHealth(store, settings.jobfit_openai_daily_call_limit if settings.jobfit_mode == "openai" else None)
     gmail = gmail or GmailClient(
         settings.jobfit_gmail_client_id,
         settings.jobfit_gmail_client_secret.get_secret_value() if settings.jobfit_gmail_client_secret else "",
@@ -49,11 +53,14 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
             if settings.jobfit_mode == "openai" and settings.openai_api_key
             else MockLLM()
         )
+    if settings.jobfit_mode == "openai":
+        provider = MeteredLLM(provider, data_health)
     analyzer = JobAnalyzer(store, provider, settings)
 
     @asynccontextmanager
     async def lifespan(_app):
         store.initialize()
+        data_health.housekeeping()
         access_log = logging.getLogger("uvicorn.access")
         filter_callback = CallbackLogFilter()
         access_log.addFilter(filter_callback)
@@ -72,8 +79,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app = FastAPI(title="JobFit AI", version="0.1.0", lifespan=lifespan)
     app.include_router(agent.router())
     app.include_router(h1b_router(store))
+    app.include_router(data_health_router(data_health))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
+        data_health,
     ))
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     app.add_middleware(
@@ -111,6 +120,13 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
             {"detail": "OpenAI could not complete the request. Check the backend API key, billing, and model access."},
             status_code=502,
         )
+
+    @app.exception_handler(UsageBudgetExceeded)
+    async def usage_budget_error(_request: Request, error: UsageBudgetExceeded):
+        seconds = max(1, ceil((error.resets_at - datetime.now(UTC)).total_seconds()))
+        return JSONResponse({"detail": "The daily OpenAI call limit was reached. Quick Fit is still available.",
+                             "resets_at": error.resets_at.isoformat()}, status_code=429,
+                            headers={"Retry-After": str(seconds)})
 
     @app.exception_handler(DuplicateApplication)
     async def duplicate_error(_request: Request, error: DuplicateApplication):

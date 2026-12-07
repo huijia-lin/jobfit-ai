@@ -7,6 +7,8 @@ are UTC and the API serializes amounts as decimal strings.
 | Method and path | Request or behavior |
 | --- | --- |
 | `GET /health` | Reports status, provider mode, and configured model in OpenAI mode. |
+| `GET /data-health` | Returns up to 100 local alerts and optional UTC-day OpenAI usage and reset time. Refresh evaluates USCIS coverage and prunes old alert metadata. |
+| `PATCH /data-health/alerts/{id}` | Accepts a `state` of `open`, `confirmed`, `dismissed`, or `false_positive`. Appends feedback when it changes. |
 | `POST /resumes/import` | Multipart field `file`; returns an unsaved list of facts. |
 | `GET, PUT, DELETE /profile` | Reads, confirms or deletes the saved profile. PUT requires `confirmed: true`, sponsorship preference and facts. |
 | `POST /profile/evidence` | Appends one fact to the current profile using `profile_revision`, `confirmed: true` and `fact`. Returns the profile and the confirmed entry. Existing evidence IDs remain valid with the new revision. |
@@ -47,6 +49,8 @@ A Job requires a title and at least 30 characters of description. Company and st
 may remain unknown. A strong duplicate on creation returns 409 with a duplicate payload. Missing
 or stale profiles return 409 where required. Invalid drafts return 422 without echoing inputs.
 Provider failures return 502 with a configuration-safe message.
+When the daily OpenAI budget is exhausted, new provider calls return 429 with `Retry-After` and
+`resets_at`. Repeated invalid n8n credentials can also return 429 with `Retry-After`.
 
 Screening returns eligibility as `eligible`, `ineligible` or `requires_verification` and recommendations
 as `strong_apply`, `apply`, `consider`, `skip` and `verify_first`. Unknown ratings serialize as null.

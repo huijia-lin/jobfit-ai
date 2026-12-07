@@ -74,6 +74,11 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 
 ## Conversion intelligence and experimentation
 
+- Data Health has rule-based checks for data quality, usage budgets and unusual automation traffic.
+  Use confirmed alerts and false-positive feedback to evaluate fixed rules on synthetic scenarios
+  and measure reviewed alert precision and detection delay before introducing historical baselines.
+  Once enough comparable activity is available, evaluate robust volume baselines by event source.
+
 - Local n8n job intake is available. It processes authenticated postings and adds new roles to a
   review queue. Future integrations can consume intake outcomes while honoring explicit access and consent.
 - A/S applications can use local resume preparation, narrow contact-field prefill and manual submission

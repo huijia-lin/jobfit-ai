@@ -216,3 +216,24 @@ export type H1BHistory = H1BWindow & {
   candidates: H1BEmployer[];
   counts: H1BYear[];
 };
+
+export type AlertRule = "receipt_conflict" | "automation_duplicates" | "h1b_coverage" | "openai_budget"
+  | "automation_auth_failures" | "openai_failures";
+export type AlertState = "open" | "confirmed" | "dismissed" | "false_positive";
+export type HealthAlert = {
+  id: string;
+  rule: AlertRule;
+  severity: "info" | "warning" | "critical";
+  state: AlertState;
+  first_seen: string;
+  last_seen: string;
+  resolved_at: string | null;
+  count: number;
+  application_id: string | null;
+  related_application_id: string | null;
+  missing_years: number[];
+};
+export type DataHealthReport = {
+  alerts: HealthAlert[];
+  openai_usage: { attempts: number; failures: number; limit: number; resets_at: string } | null;
+};

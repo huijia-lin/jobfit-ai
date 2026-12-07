@@ -18,5 +18,6 @@
 - Snapshot the scoring policy, input versions and market declarations. Store user decisions and later outcomes independently. Rerun the synthetic screening benchmark when changing extraction, evidence or scoring rules.
 - Use configurable job markets. Separate the job market from residence and retain salary in its stated currency and period.
 - Keep public USCIS employer history separate from posting-level sponsorship and eligibility. Use official CSV exports, preserve missing values and year coverage, and keep employer queries local.
+- Keep Data Health signals local and metadata-only. Count actual provider attempts, preserve alert feedback separately, and never let an anomaly itself change application status.
 - Use synthetic evaluation fixtures. Review staged files and Git history before any approved publication. Never push without explicit approval.
 - Before handing off a change, run backend pytest tests and the extension build and tests. Document changes to setup, data handling, or permissions.

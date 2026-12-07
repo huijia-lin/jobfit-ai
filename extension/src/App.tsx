@@ -3,6 +3,7 @@ import { api } from "./api";
 import { contactFields, prefillApplication } from "./applicationForm";
 import { captureApplicationReceipt } from "./applicationReceipt";
 import { captureActiveJob } from "./capture";
+import { DataHealth, needsAlertReview } from "./DataHealth";
 import { Dashboard, toApplication, toJob, type DuplicateStats } from "./Dashboard";
 import { DuplicateNotice } from "./DuplicateNotice";
 import { EmailAgent } from "./EmailAgent";
@@ -14,11 +15,11 @@ import { recordsForMarket } from "./marketMetrics";
 import { ProfileEditor } from "./ProfileEditor";
 import { resumeSelections, skipFinding, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
 import { ScreeningSettings } from "./ScreeningSettings";
-import type { Analysis, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, ScreeningChoice, ScreeningPolicy,
+import type { Analysis, DataHealthReport, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, ScreeningChoice, ScreeningPolicy,
   ScreeningView, Stage, TrackerEvent } from "./types";
 
 const blankJob: Job = { title: "", company: "", description: "", url: null };
-const views = { job: "Workspace", profile: "Profile", saved: "Tracker", markets: "Markets", mail: "Email Agent" };
+const views = { job: "Workspace", profile: "Profile", saved: "Tracker", markets: "Markets", mail: "Email Agent", health: "Data Health" };
 type View = keyof typeof views;
 
 function sameJob(first: Job, second: Job) {
@@ -49,6 +50,7 @@ export default function App() {
   const [marketFilter, setMarketFilter] = useState("");
   const [events, setEvents] = useState<TrackerEvent[]>([]);
   const [analysis, setAnalysisResult] = useState<Analysis | null>(null);
+  const [healthReport, setHealthReport] = useState<DataHealthReport>();
   const [screening, setScreening] = useState<ScreeningView | null>(null);
   const [screeningPolicy, setScreeningPolicy] = useState<ScreeningPolicy>();
   const [showReview, setShowReview] = useState(false);
@@ -114,6 +116,20 @@ export default function App() {
   }
 
   useEffect(() => { void connect(); }, []);
+  useEffect(() => {
+    if (!mode) return;
+    let active = true;
+    async function poll() {
+      if (pending.current) return;
+      try {
+        const report = await api.dataHealth();
+        if (active && !pending.current) setHealthReport(report);
+      } catch {}
+    }
+    void poll();
+    const timer = window.setInterval(poll, 30_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [mode]);
   useEffect(() => {
     if (!showReview || !analysis) return;
     const review = document.getElementById("resume-review");
@@ -301,6 +317,10 @@ export default function App() {
   }
 
   const connection = mode ? mode === "demo" ? "Demo mode" : "OpenAI mode" : busy ? "Connecting" : "Offline";
+  const openAlerts = healthReport?.alerts.filter(needsAlertReview).length ?? 0;
+  function refreshHealth() {
+    void run("Refreshing Data Health…", async () => setHealthReport(await api.dataHealth()));
+  }
   return <div className="shell">
     <header className="brand">
       <div className="wordmark"><span className="logo" aria-hidden="true"><i /><i /><i /></span> JobFit <span>AI</span></div>
@@ -311,6 +331,7 @@ export default function App() {
         aria-current={view === key ? "page" : undefined} onClick={() => {
           setView(key as View);
           setMessage(undefined);
+          if (key === "health") refreshHealth();
           if (key === "saved") void run("Refreshing dashboard…", async () => {
             const [records, stats] = await Promise.all([api.jobs(), api.duplicateStats(marketFilter)]);
             setJobs(records);
@@ -318,6 +339,7 @@ export default function App() {
           });
         }}>
         {name}{key === "saved" && jobs.length > 0 && <span className="nav-count">{jobs.length}</span>}
+        {key === "health" && openAlerts > 0 && <span className="nav-count health-count" aria-label={openAlerts + " alerts"}>{openAlerts}</span>}
       </button>)}
     </nav>
     <main>
@@ -462,6 +484,17 @@ export default function App() {
           })} />
         </>}
         {view === "mail" && <EmailAgent records={jobs} onRecords={setJobs} />}
+        {view === "health" && <DataHealth report={healthReport} onRefresh={refreshHealth}
+          onDatasets={() => setView("markets")}
+          onFeedback={(id, state) => void run("Saving alert feedback…", async () => {
+            const updated = await api.alertFeedback(id, state);
+            setHealthReport((report) => report && { ...report, alerts: report.alerts.map((alert) => alert.id === id ? updated : alert) });
+          })}
+          onOpenJob={(id) => void run("Opening Tracker record…", async () => {
+            const record = (await api.jobs()).find((job) => job.id === id);
+            if (!record) throw new Error("This Tracker record was removed.");
+            show(record);
+          })} />}
         {view === "saved" && <Dashboard records={recordsForMarket(jobs, marketFilter)} stats={duplicateStats} focused={focused}
           markets={markets} selectedMarket={marketFilter} events={events}
           onMarket={(next) => { setFocused(null); setMarketFilter(next); }}
@@ -528,7 +561,7 @@ export default function App() {
         <footer>
           <span>{mode === "demo" ? "Local Demo Mode" : "Local workspace"}</span>
           <button className="text-button danger" onClick={() => {
-            if (window.confirm("Delete all saved jobs, the saved profile, and drafts from this workspace?")) void run("Deleting workspace data…", async () => {
+            if (window.confirm("Delete workspace data including saved jobs, the profile, drafts, and alert history?")) void run("Deleting workspace data…", async () => {
               await api.deleteAll();
               applyProfile(null);
               setJobs([]);
@@ -539,6 +572,7 @@ export default function App() {
               setFocused(null);
               setAutoDuplicate(null);
               setDuplicateStats({});
+              setHealthReport(await api.dataHealth());
               editJob(blankJob);
               notify("Workspace data deleted.");
             });

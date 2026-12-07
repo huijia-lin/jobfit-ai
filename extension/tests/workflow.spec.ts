@@ -98,6 +98,14 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByRole("button", { name: "Import USCIS CSV" }).click();
     await expect(panel.getByText("Imported FY " + latest + " complete export.")).toBeVisible();
 
+    await panel.getByRole("button", { name: /^Data Health/ }).click();
+    const coverageAlert = panel.locator("article").filter({ hasText: "Incomplete USCIS fiscal-year coverage" });
+    await expect(coverageAlert).toBeVisible();
+    await coverageAlert.getByRole("button", { name: "False positive" }).click();
+    await expect(panel.getByText("No alerts need review.")).toBeVisible();
+    await panel.getByRole("button", { name: "History (1)" }).click();
+    await expect(coverageAlert.getByText("False positive", { exact: true })).toBeVisible();
+
     await panel.getByRole("button", { name: "Workspace", exact: true }).click();
     await panel.getByRole("button", { name: "Read active tab" }).click();
     const screening = panel.getByRole("region", { name: "Quick Fit" });

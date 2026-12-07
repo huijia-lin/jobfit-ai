@@ -32,6 +32,9 @@
 | `markets` | Configured market identities and preferences keyed by stable slug. Starter markets are US and Hong Kong. |
 | `h1b_datasets` | Local USCIS CSV import metadata keyed by federal fiscal year, with an explicit full-year flag. |
 | `h1b_employers` | Annual USCIS decision counts indexed by normalized petitioner name and tax suffix when available. Owned by the imported fiscal year. |
+| `health_counters` | Atomic counts by rule and fixed UTC interval. Only duplicate intake counters include a Tracker UUID. |
+| `health_alerts` | One alert per rule and episode. Contains severity, timestamps, count, review state, and optional linked records or missing fiscal years. |
+| `health_feedback` | Append-only user decisions attached to each alert. |
 | `resumes` | Generated Word versions keyed by UUID and associated with an application. The current record holds the latest reference. |
 | `analysis_cache` | Seven-day result cache scoped to input, profile, provider, model, prompt, matcher and market preferences. |
 | `requirements_cache` | Reuses JD requirement extraction for the same description and provider versions after candidate or market changes. |
@@ -85,6 +88,20 @@ A negative lookup requires all three complete-year exports. Coverage and labels 
 currently imported releases. No job or candidate data is saved by the lookup or transmitted externally.
 The current posting's sponsorship label, eligibility, scoring and application-time snapshots remain
 independent of USCIS data. Deleting a fiscal year or the workspace removes the related USCIS counts.
+
+### Data Health
+
+Startup adds the three Data Health tables and an index over verified receipt event timestamps.
+Receipt checks use the original posting saved at submission time and scope references to an issuer
+and tenant. A conflict commits the alert and leaves the later application pending. UUID-linked
+alerts and their feedback cascade when a tracked record is deleted. Workspace deletion clears all
+monitoring state. Health records contain only local rule metadata and no request bodies.
+
+The OpenAI limiter reserves a slot in an immediate SQLite transaction before a provider call.
+Its day resets at UTC midnight. Local matching, cached results and Demo Mode bypass the meter.
+The invalid-credential cap is scoped to invalid n8n responses, leaving authenticated work available.
+Fixed windows group events without relying on sparse historical baselines or treating volume changes
+as proof of abuse. Report refresh has local persistence effects for retention and coverage state.
 
 ## Decisions and trade-offs
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added Data Health alerts, reviewed alert history and feedback, scoped receipt-conflict checks,
+  USCIS coverage checks, n8n duplicate and authentication alerts, and a configurable OpenAI call limit.
+
 - Added U.S. employer H-1B history from local USCIS CSV imports, with a rolling three-year window,
   per-year petition counts, coverage indicators and ambiguous employer matching.
 
@@ -27,7 +30,7 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 58 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 64 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
 in all 12 synthetic cases. All tests use synthetic data.
 
