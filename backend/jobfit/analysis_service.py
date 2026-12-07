@@ -65,6 +65,7 @@ class JobAnalyzer:
             required_skill_coverage=coverage(result.findings, True),
             optional_skill_coverage=coverage(result.findings, False),
         )
+        result.review_key = cache_key
         return AnalysisRun(job, result, scoring, cache_key, cached, extracted, prefs.model_dump(mode="json") if prefs else None)
 
     @staticmethod

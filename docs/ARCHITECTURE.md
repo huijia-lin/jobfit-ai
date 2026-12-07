@@ -12,8 +12,8 @@
   evidence. It excludes contact entries and checks the returned source excerpts verbatim. Demo Mode
   uses lexical matching. The user can review each requirement, select confirmed evidence, confirm a new fact, or
   skip the requirement. DOCX generation copies confirmed text and applies these export selections.
-  Review choices are kept in the current panel. Confirmed additions are stored in the profile, while
-  skipped evidence is omitted only from that export. A shared entry stays when selected elsewhere.
+  Skipping a finding leaves confirmed resume entries intact. The preview controls explicit per-file
+  omissions. Tracked jobs retain review decisions and restore the original validated analysis locally.
 - Quick Fit calls the same local requirement and evidence validators before the candidate chooses
   deep analysis. Both passes project validated findings through one screening rubric. The provider
   suggests evidence links. The backend resolves quotations and evidence indices, rates the
@@ -36,7 +36,8 @@
 | `health_alerts` | One alert per rule and episode. Contains severity, timestamps, count, review state, and optional linked records or missing fiscal years. |
 | `health_feedback` | Append-only user decisions attached to each alert. |
 | `resumes` | Generated Word versions keyed by UUID and associated with an application. The current record holds the latest reference. |
-| `analysis_cache` | Seven-day result cache scoped to input, profile, provider, model, prompt, matcher and market preferences. |
+| `resume_reviews` | Versioned review for a tracked job, with emphasis decisions and explicit Word omissions by evidence ID. |
+| `analysis_cache` | Versioned result cache. Reviews pin a validated analysis so it can reopen locally beyond the seven-day cache window. |
 | `requirements_cache` | Reuses JD requirement extraction for the same description and provider versions after candidate or market changes. |
 | `application_scoring` | Attached scoring context with version identifiers and required and optional skill coverage. |
 | `application_events` | Timestamped local events with provenance, indexed by application UUID and time. |
@@ -59,6 +60,11 @@ distinct provenance. Application deletion removes linked history and generated d
 deletion also removes unlinked activity and observation counts.
 
 ### Screening migration and temporal integrity
+
+Startup adds the review table with foreign keys to the job and analysis. Review writes check the
+profile revision, analysis key, review version and confirmed evidence IDs. Replacing the posting or
+profile discards the affected review. Adding a confirmed fact retains existing evidence IDs and review
+choices. Deleting tracked data removes its review links. Unlinked analyses use the regular cache lifetime.
 
 Startup adds the three screening tables and their indexes with `CREATE IF NOT EXISTS`. Existing
 profile, application and resume records remain readable. Legacy application snapshots and draft

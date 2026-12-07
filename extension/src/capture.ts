@@ -1,6 +1,8 @@
 import type { Job } from "./types";
 
-export function readVisibleJob(): Job | null {
+export type CapturedJob = { posting: Job; needsReview: boolean };
+
+export function readVisibleJob(): CapturedJob | null {
   const url = new URL(location.href);
   if (!["http:", "https:"].includes(url.protocol)) return null;
   url.username = "";
@@ -44,9 +46,11 @@ export function readVisibleJob(): Job | null {
     ".posting-page .posting", "main article", "article", "main", "[role='main']",
   ];
   const jobTerms = /responsibilit|qualification|requirements|about the role|what you.ll do|experience|岗位|任职|职责/i;
+  const jobHeading = /(?:^|\n)(?:job description|responsibilities|required skills|minimum qualifications|what you.ll do|岗位职责|任职要求)(?=\s*(?:[:：]|\n|$))/i;
   const gate = /verify you are human|access denied|enable javascript and cookies to continue/i;
   const selected = window.getSelection()?.toString().trim() ?? "";
   let description = selected.length >= 30 ? selected : "";
+  let needsReview = true;
   if (!description) {
     for (const selector of selectors) {
       const explicit = selectors.indexOf(selector) < 7;
@@ -54,6 +58,7 @@ export function readVisibleJob(): Job | null {
         .find((text) => text.length >= (explicit ? 40 : 100) && (explicit || jobTerms.test(text)));
       if (candidate && !gate.test(candidate)) {
         description = candidate;
+        needsReview = !explicit && !jobHeading.test(candidate);
         break;
       }
     }
@@ -67,18 +72,18 @@ export function readVisibleJob(): Job | null {
   const company = read(document.querySelector("[itemprop='hiringOrganization'] [itemprop='name']"))
     || read(document.querySelector("[data-testid='company-name']"));
   const locationText = read(document.querySelector("[itemprop='jobLocation'], [data-testid='job-location'], .location, .posting-categories .location"));
-  return {
+  return { needsReview, posting: {
     title: (title.trim() || "Untitled posting").slice(0, 240),
     company: company.slice(0, 240), description: description.slice(0, 30_000), url: url.href,
     location: locationText.slice(0, 240) || null,
-  };
+  } };
 }
 
-export async function captureActiveJob(): Promise<Job> {
+export async function captureActiveJob(): Promise<CapturedJob> {
   if (!globalThis.chrome?.runtime?.id || !chrome.scripting) {
     throw new Error("Open JobFit from the Chrome toolbar to capture a page, or paste the description below.");
   }
-  let result: Job | null | undefined;
+  let result: CapturedJob | null | undefined;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id !== undefined) {
@@ -91,7 +96,7 @@ export async function captureActiveJob(): Promise<Job> {
   return result;
 }
 
-export async function captureTab(tabId: number): Promise<Job | null> {
+export async function captureTab(tabId: number): Promise<CapturedJob | null> {
   const [frame] = await chrome.scripting.executeScript({ target: { tabId }, func: readVisibleJob });
   return frame?.result ?? null;
 }

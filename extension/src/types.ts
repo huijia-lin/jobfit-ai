@@ -115,6 +115,7 @@ export type MarketPreferences = {
   permanent_residency?: "yes" | "no" | "unknown";
   local_presence?: "yes" | "no" | "unknown";
   can_work_onsite?: "yes" | "no" | "unknown";
+  security_clearance?: "unknown" | "none" | "confidential" | "secret" | "top_secret" | "other_active";
   licenses?: string[];
   missing_licenses?: string[];
   fluent_languages?: string[];
@@ -147,7 +148,17 @@ export type Analysis = {
   sponsorship: { status: "supported" | "not_supported" | "unknown"; quotes: string[] };
   findings: Finding[];
   screening: ScreeningResult | null;
+  review_key: string | null;
 };
+
+export type ResumeReviewDraft = {
+  analysis_key: string;
+  profile_revision: string;
+  version: number;
+  decisions: Record<number, string | null | undefined>;
+  omitted_evidence_ids: string[];
+};
+export type ResumeReview = { analysis: Analysis; draft: ResumeReviewDraft };
 
 export const scoringDimensions = {
   skills: "Must-have skills", experience: "Relevant experience", seniority: "Seniority",

@@ -1,27 +1,11 @@
 import { useState } from "react";
 import { sections, type Evidence, type Fact, type Finding, type Profile } from "./types";
 
-export type ReviewDecision = { included: string } | { omitted: string[] };
+export type ReviewDecision = string | null;
 export type ReviewDecisions = Record<number, ReviewDecision | undefined>;
 
-export function skipFinding(finding: Finding, prior?: ReviewDecision): ReviewDecision {
-  return {
-    omitted: [...new Set([
-      ...finding.evidence.map(({ id }) => id),
-      ...(prior ? "included" in prior ? [prior.included] : prior.omitted : []),
-    ])],
-  };
-}
-
-export function resumeSelections(reviews: ReviewDecisions) {
-  const included = new Set<string>();
-  const omitted = new Set<string>();
-  for (const decision of Object.values(reviews)) {
-    if (!decision) continue;
-    if ("included" in decision) included.add(decision.included);
-    else for (const id of decision.omitted) omitted.add(id);
-  }
-  return { selected: [...included], omitted: [...omitted].filter((id) => !included.has(id)) };
+export function resumeSelections(reviews: ReviewDecisions): string[] {
+  return [...new Set(Object.values(reviews).filter((value): value is string => typeof value === "string"))];
 }
 
 const findingLabels = { matched: "Evidence found", gap: "Evidence gap", review: "Needs review" };
@@ -31,23 +15,22 @@ type Props = {
   finding: Finding;
   profile: Profile;
   decision?: ReviewDecision;
+  omitted: boolean;
   onDecision: (decision: ReviewDecision) => void;
   onConfirm: (fact: Fact, onSaved: () => void) => void;
 };
 
-export function RequirementReview({ finding, profile, decision, onDecision, onConfirm }: Props) {
+export function RequirementReview({ finding, profile, decision, omitted, onDecision, onConfirm }: Props) {
   const [picker, setPicker] = useState(false);
   const [entry, setEntry] = useState<Fact>({ section: "experience", text: "" });
-  const activeEvidence = decision && "included" in decision
-    ? profile.facts.find(({ id }) => id === decision.included)
-    : undefined;
+  const activeEvidence = decision ? profile.facts.find(({ id }) => id === decision) : undefined;
   const [selectedId, setSelectedId] = useState("");
   const suggested = new Set(finding.evidence.map(({ id }) => id));
   const options = profile.facts.filter(({ section }) => section !== "contact")
     .sort((first, second) => Number(suggested.has(second.id)) - Number(suggested.has(first.id)));
 
   function select(fact: Evidence) {
-    onDecision({ included: fact.id });
+    onDecision(fact.id);
     setPicker(false);
   }
 
@@ -60,17 +43,18 @@ export function RequirementReview({ finding, profile, decision, onDecision, onCo
     {finding.evidence.length > 0 && <ul className="evidence">
       {finding.evidence.map(({ id, text }) => <li key={id}>{text}</li>)}
     </ul>}
-    {activeEvidence && <p className="review-status"><strong>Included:</strong> {activeEvidence.text}</p>}
-    {decision && "omitted" in decision && <p className="review-status">Skipped for this resume.</p>}
+    {activeEvidence && <p className="review-status"><strong>Emphasized:</strong> {activeEvidence.text}
+      {omitted && <small> · Excluded from this Word file</small>}</p>}
+    {decision === null && <p className="review-status">Requirement skipped. Your confirmed entries stay in the resume.</p>}
     <div className="actions review-actions">
       <button aria-expanded={picker} onClick={() => {
         setSelectedId(activeEvidence?.id ?? "");
         setPicker(!picker);
       }}>{activeEvidence ? "Change evidence" : "I meet this · Add evidence"}</button>
-      <button aria-pressed={Boolean(decision && "omitted" in decision)} onClick={() => {
-        onDecision(skipFinding(finding, decision));
+      <button aria-pressed={decision === null} onClick={() => {
+        onDecision(null);
         setPicker(false);
-      }}>Skip</button>
+      }}>Skip requirement</button>
     </div>
     {picker && <div className="evidence-picker">
       {options.length > 0 && <>
@@ -87,7 +71,7 @@ export function RequirementReview({ finding, profile, decision, onDecision, onCo
           <button disabled={!selectedId} onClick={() => {
             const fact = options.find(({ id }) => id === selectedId);
             if (fact) select(fact);
-          }}>Include selected entry</button>
+          }}>Emphasize selected entry</button>
         </div>
       </>}
       <label className="field">New evidence section

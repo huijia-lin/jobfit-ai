@@ -171,3 +171,14 @@ nav { flex-wrap: wrap; }
 .health-alert .section-heading .tag { flex-shrink: 0; }
 .health-actions { justify-content: flex-start; }
 .health-actions button { padding: 7px 9px; }
+
+.capture-review { padding: 10px 12px; margin-top: 12px; border-radius: 8px; background: #fff3d6; }
+.capture-review p { margin: 4px 0; }
+.screen-details > .screen-metrics { margin-top: 12px; }
+.resume-preview { margin-top: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+.resume-preview-entries { max-height: 18rem; overflow-y: auto; padding-inline-end: 4px; }
+.resume-preview-entry { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.resume-preview-entry input { margin-top: 3px; }
+.resume-preview-entry span { white-space: pre-wrap; }
+.resume-preview-entry small { display: block; color: var(--muted); margin-bottom: 4px; }
+.offline-setup pre { white-space: pre-wrap; overflow-wrap: anywhere; }

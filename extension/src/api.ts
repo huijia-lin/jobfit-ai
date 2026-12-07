@@ -1,5 +1,5 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
-  Profile, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
+  Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
 const local = "http://127.0.0.1:" + port + "/api";
@@ -62,6 +62,9 @@ export const api = {
   analyze: (job: Job, applicationId?: string) => json<Analysis>(
     "/analysis" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
   ),
+  resumeReview: (id: string) => json<ResumeReview | null>("/jobs/" + id + "/resume-review"),
+  saveResumeReview: (id: string, draft: ResumeReviewDraft) =>
+    json<ResumeReviewDraft>("/jobs/" + id + "/resume-review", payload("PUT", draft)),
   quickScreen: (job: Job, applicationId?: string) => json<ScreeningView>(
     "/screening" + (applicationId ? "?application_id=" + applicationId : ""), payload("POST", job),
   ),

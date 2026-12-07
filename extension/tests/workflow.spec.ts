@@ -74,8 +74,23 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByRole("button", { name: "Email Agent", exact: true }).click();
     await expect(panel.getByRole("heading", { name: "Email Agent" })).toBeVisible();
     await expect(panel.getByText("Set the Google Desktop OAuth client", { exact: false })).toBeVisible();
-    await panel.getByRole("button", { name: "Profile", exact: true }).click();
-    await panel.getByLabel("Import a resume").setInputFiles(fixture);
+    await panel.getByRole("button", { name: "Workspace", exact: true }).click();
+    const faq = origin + "/fixture/resources";
+    await context.route(faq, (route) => route.fulfill({ contentType: "text/html", body:
+      "<main><h1>Customer resources</h1><article>Find requirements for your enterprise account and read about " +
+      "the experience customers can expect when they use our fictional support service.</article></main>",
+    }));
+    await jobTab.goto(faq);
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByText("Check this capture before analyzing")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Save Job", exact: true })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Run Quick Fit" })).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Confirm posting", exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Discard capture" }).click();
+    await jobTab.goto(posting);
+    await panel.getByRole("button", { name: "Read active tab" }).click();
+    await expect(panel.getByText(/Posting captured/)).toBeVisible();
+    await panel.getByLabel("Import resume to start").setInputFiles(fixture);
     await expect(panel.getByText("Draft imported.", { exact: false })).toBeVisible();
     await expect(panel.getByRole("textbox", { name: "Entry 2", exact: true })).toHaveValue(/Python and SQL/);
     await panel.getByRole("button", { name: "+ Add entry", exact: true }).click();
@@ -84,6 +99,7 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByRole("combobox", { name: "Do you need visa sponsorship?" }).selectOption("yes");
     await panel.getByRole("button", { name: "Confirm & save" }).click();
     await expect(panel.getByText("Profile confirmed and saved.")).toBeVisible();
+    await expect(panel.getByRole("region", { name: "Quick Fit" })).toBeVisible();
 
     const { fiscal_years: years } = await (await request.get("/api/h1b/datasets")).json();
     const latest = years.at(-1);
@@ -111,21 +127,26 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     const screening = panel.getByRole("region", { name: "Quick Fit" });
     await expect(screening.getByRole("heading", { name: "Data Analyst" })).toBeVisible();
     await expect(screening.getByText("Verify First", { exact: true })).toBeVisible();
+    await expect(screening.getByRole("button", { name: "Review what to verify" })).toBeVisible();
     const history = screening.getByRole("region", { name: "USCIS H-1B history" });
+    await expect(history).toBeHidden();
+    const fitDetails = screening.getByText("Scores, evidence and employer history", { exact: true });
+    await fitDetails.click();
     await expect(history.getByText("Petition history found", { exact: true })).toBeVisible();
     await expect(history.getByText(/1\/3 complete exports loaded/)).toBeVisible();
     await history.getByText("Fiscal years and petition counts", { exact: true }).click();
     await expect(history.getByRole("cell", { name: "7 / 1", exact: true })).toBeVisible();
     await history.getByText("Fiscal years and petition counts", { exact: true }).click();
+    await fitDetails.click();
     await expect(screening.getByText("Requirements & evidence", { exact: true })).toHaveCount(0);
     if (process.env.JOBFIT_SCREENSHOT_DIR) {
       await screening.screenshot({ path: join(process.env.JOBFIT_SCREENSHOT_DIR, "quick-fit.png"), animations: "disabled" });
-      await screening.getByText("Dimension scores and supporting evidence", { exact: true }).click();
+      await fitDetails.click();
       const pythonEvidence = screening.locator("details.screen-evidence").filter({ has: panel.getByText("Python", { exact: true }) });
       await pythonEvidence.locator("summary").click();
       await expect(pythonEvidence.getByText("Python and SQL", { exact: true })).toBeVisible();
       await pythonEvidence.screenshot({ path: join(process.env.JOBFIT_SCREENSHOT_DIR, "screening-evidence.png"), animations: "disabled" });
-      await screening.getByText("Dimension scores and supporting evidence", { exact: true }).click();
+      await fitDetails.click();
     }
     await panel.getByText("Posting details", { exact: true }).click();
     await expect(panel.getByLabel("Job description")).toHaveValue(/Python and SQL/);
@@ -133,12 +154,15 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByLabel("Source URL")).toHaveValue(/jobId=42$/);
     await expect(panel.getByRole("heading", { name: "New opportunity" })).toBeVisible();
     await panel.getByRole("button", { name: "Save Job", exact: true }).click();
+    await panel.getByText("More actions", { exact: true }).click();
     await screening.getByRole("button", { name: "Override Recommendation" }).click();
     await screening.getByRole("textbox", { name: "Reason" }).fill("Synthetic override for the workflow test");
     await screening.getByRole("button", { name: "Record decision" }).click();
     await expect(screening.getByText(/Your decision · Override · Apply/)).toBeVisible();
     await expect(screening.getByText("Verify First", { exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "Analyze in Depth" }).click();
+    await expect(panel.getByLabel("Priority A")).toBeHidden();
+    await panel.getByText("Deep analysis scores and sponsorship details", { exact: true }).click();
     await expect(panel.getByLabel("Priority A")).toBeVisible();
     await expect(panel.getByText("Explicitly supported", { exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "Generate Tailored Resume" }).click();
@@ -150,24 +174,44 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     const pythonFinding = panel.locator("article.finding").filter({ hasText: "Python · Required" });
     await pythonFinding.getByRole("button", { name: "I meet this · Add evidence" }).click();
     await pythonFinding.getByLabel("Confirmed profile entry").selectOption({ label: "Experience · Built Python and SQL pipelines for 3 internal reports." });
-    await pythonFinding.getByRole("button", { name: "Include selected entry" }).click();
-    await expect(pythonFinding.getByText("Included:")).toBeVisible();
+    await pythonFinding.getByRole("button", { name: "Emphasize selected entry" }).click();
+    await expect(pythonFinding.getByText("Emphasized:")).toBeVisible();
     const etlFinding = panel.locator("article.finding").filter({ hasText: "ETL would be advantageous." });
     await etlFinding.getByRole("button", { name: "I meet this · Add evidence" }).click();
     await etlFinding.getByLabel("Describe your actual experience").fill("Designed an ETL workflow for a fictional reporting project.");
     await etlFinding.getByRole("button", { name: "Confirm & add to resume" }).click();
-    await expect(etlFinding.getByText("Included:")).toBeVisible();
+    await expect(etlFinding.getByText("Emphasized:")).toBeVisible();
     const tableauFinding = panel.locator("article.finding").filter({ hasText: "Tableau is a plus." });
-    await tableauFinding.getByRole("button", { name: "Skip" }).click();
-    await expect(tableauFinding.getByText("Skipped for this resume.")).toBeVisible();
+    await tableauFinding.getByRole("button", { name: "Skip requirement" }).click();
+    await expect(tableauFinding.getByText(/Requirement skipped/)).toBeVisible();
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("button", { name: "View application", exact: true }).click();
+    await panel.getByRole("button", { name: "Open in workspace" }).click();
+    await expect(pythonFinding.getByText("Emphasized:")).toBeVisible();
+    await expect(etlFinding.getByText("Emphasized:")).toBeVisible();
+    await expect(tableauFinding.getByText(/Requirement skipped/)).toBeVisible();
     await panel.getByRole("button", { name: "Skip remaining (1)", exact: true }).click();
-    const download = panel.waitForEvent("download");
-    await panel.getByRole("button", { name: "Download tailored Word resume" }).click();
-    const exported = await download;
-    expect(exported.suggestedFilename()).toBe("jobfit-resume.docx");
-    const resumePath = join(temp, "tailored.docx");
-    await exported.saveAs(resumePath);
-    const text = execFileSync(python, ["-c", "import sys; from docx import Document; print('\\n'.join(item.text for item in Document(sys.argv[1]).paragraphs))", resumePath], { encoding: "utf8" });
+    const preview = panel.getByRole("region", { name: "Word resume preview" });
+    const project = preview.getByRole("checkbox", { name: /Keep Created a Tableau dashboard/ });
+    await expect(project).toBeChecked();
+    async function downloadResume(filename: string) {
+      const download = panel.waitForEvent("download");
+      await exportButton.click();
+      const exported = await download;
+      expect(exported.suggestedFilename()).toBe("jobfit-resume.docx");
+      const resumePath = join(temp, filename);
+      await exported.saveAs(resumePath);
+      await expect(panel.getByText("Word resume ready.")).toBeVisible();
+      return execFileSync(python, ["-c", "import sys; from docx import Document; print('\\n'.join(item.text for item in Document(sys.argv[1]).paragraphs))", resumePath], { encoding: "utf8" });
+    }
+    expect(await downloadResume("kept.docx")).toContain("Created a Tableau dashboard");
+    const experience = preview.getByRole("checkbox", { name: /Keep Built Python and SQL pipelines/ });
+    await experience.uncheck();
+    await expect(pythonFinding.getByText(/Excluded from this Word file/)).toBeVisible();
+    await experience.check();
+    await expect(pythonFinding.getByText("Emphasized:")).toBeVisible();
+    await project.uncheck();
+    const text = await downloadResume("trimmed.docx");
     expect(text).toContain("Designed an ETL workflow for a fictional reporting project.");
     expect(text).toContain("Built Python and SQL pipelines for 3 internal reports.");
     expect(text).not.toContain("Created a Tableau dashboard");
@@ -175,6 +219,7 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     const tracked = await (await request.get("/api/jobs")).json();
     expect(tracked[0].stage).toBe("resume_generated");
     expect(tracked[0].applied_at).toBeNull();
+    await panel.getByText("More actions", { exact: true }).click();
     await panel.getByRole("button", { name: "Mark as Applied", exact: true }).click();
     await expect(panel.getByRole("button", { name: "Mark as Applied", exact: true })).toHaveCount(0);
 
@@ -246,4 +291,10 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByText("Application reference QA-42")).toBeVisible();
     const events = await (await request.get("/api/jobs/" + reviewed.id + "/events")).json();
     expect(events.find((event: { kind: string }) => event.kind === "application_submitted").source).toBe("browser_receipt");
+
+    await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
+    await panel.reload();
+    await expect(panel.getByText("Offline", { exact: true })).toBeVisible();
+    await panel.getByText("Start the local JobFit backend", { exact: true }).click();
+    await expect(panel.locator(".offline-setup pre")).toContainText("uvicorn jobfit.main:create_app");
 }

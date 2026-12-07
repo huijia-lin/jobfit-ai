@@ -14,9 +14,11 @@ from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
     AddedEvidence, Analysis, AnalysisRun, ApplicationEvent, ApplicationInput, ApplicationSnapshot, ConfirmEvidence, ConfirmProfile, Duplicate, Evidence,
     ApplicationPacket, ApplicationReceipt, Job, ManualEvent, Profile, Requirements, SavedJob, ScoreContext, Stage, StartApplication,
-    ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy, ScreeningResult, ScreeningSnapshot, ScreeningView,
+    ResumeReview, ResumeReviewDraft, ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy,
+    ScreeningResult, ScreeningSnapshot, ScreeningView, Section,
 )
 from .resumes import render_resume
+from .screening import RUBRIC_VERSION
 from .tracking import canonical_url, description_hash, duplicate, enrich
 
 INTERVIEW_STAGES = {Stage.INTERVIEWING, Stage.FINAL_INTERVIEW}
@@ -74,6 +76,12 @@ class Store:
                     payload TEXT NOT NULL,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS resume_reviews (
+                    application_id TEXT PRIMARY KEY REFERENCES applications(id) ON DELETE CASCADE,
+                    analysis_key TEXT NOT NULL REFERENCES analysis_cache(cache_key) ON DELETE CASCADE,
+                    payload TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS resume_reviews_by_analysis ON resume_reviews (analysis_key);
                 CREATE TABLE IF NOT EXISTS requirements_cache (
                     cache_key TEXT PRIMARY KEY,
                     payload TEXT NOT NULL,
@@ -230,7 +238,7 @@ class Store:
             "INSERT INTO profile VALUES (1, ?) ON CONFLICT(singleton) DO UPDATE SET payload = excluded.payload",
             (profile.model_dump_json(),),
         )
-        connection.execute("DELETE FROM analysis_cache")
+        connection.execute("DELETE FROM analysis_cache WHERE cache_key NOT IN (SELECT analysis_key FROM resume_reviews)")
 
     def save_profile(self, draft: ConfirmProfile) -> Profile:
         profile = Profile(
@@ -239,6 +247,7 @@ class Store:
             facts=[Evidence(id=uuid4(), **fact.model_dump()) for fact in draft.facts],
         )
         with self.connect(write=True) as connection:
+            connection.execute("DELETE FROM resume_reviews")
             self.write_profile(connection, profile)
         return profile
 
@@ -258,6 +267,8 @@ class Store:
             evidence = Evidence(id=uuid4(), **draft.fact.model_dump())
             profile = profile.model_copy(update={"revision": uuid4(), "facts": [*profile.facts, evidence]})
             self.write_profile(connection, profile)
+            connection.execute("UPDATE resume_reviews SET payload = json_set(payload, '$.profile_revision', ?)",
+                               (str(profile.revision),))
             return AddedEvidence(profile=profile, evidence=evidence)
 
     def delete_profile(self):
@@ -394,6 +405,8 @@ class Store:
                 raise ApplicationConflict("Resolve the pending submission before editing the posting.")
             if changed and packet and packet.state == "draft_ready":
                 self.remove_packet_draft(connection, current)
+            if changed:
+                connection.execute("DELETE FROM resume_reviews WHERE application_id = ?", (str(identifier),))
             record.application_packet = current.application_packet
             record.applied_at = current.applied_at
             record.updated_at = datetime.now(UTC)
@@ -472,6 +485,7 @@ class Store:
             merged = self.get_application(connection, duplicate_id)
             if keeper is None or merged is None:
                 return None
+            original_posting = self.posting(keeper)
             if any(record.application_packet and record.application_packet.state == "awaiting_confirmation" for record in (keeper, merged)):
                 raise ApplicationConflict("Resolve pending submissions before merging applications.")
             self.remove_packet_draft(connection, keeper)
@@ -497,6 +511,8 @@ class Store:
                 setattr(keeper, field, min((value for value in (getattr(keeper, field), getattr(merged, field)) if value), default=None))
             keeper.resume_id = keeper.resume_id or merged.resume_id
             keeper.updated_at = datetime.now(UTC)
+            if self.posting(keeper) != original_posting:
+                connection.execute("DELETE FROM resume_reviews WHERE application_id = ?", (str(keep_id),))
             self.write_application(connection, keeper)
             connection.execute("UPDATE resumes SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_events SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
@@ -511,9 +527,44 @@ class Store:
         floor = (datetime.now(UTC) - timedelta(days=7)).isoformat()
         with self.connect() as connection:
             row = connection.execute(
-                "SELECT payload FROM analysis_cache WHERE cache_key = ? AND created_at >= ?", (key, floor),
+                "SELECT payload FROM analysis_cache WHERE cache_key = ? AND (created_at >= ? OR "
+                "cache_key IN (SELECT analysis_key FROM resume_reviews))", (key, floor),
             ).fetchone()
         return Analysis.model_validate_json(row[0]) if row else None
+
+    @staticmethod
+    def read_resume_review(connection, identifier: UUID) -> ResumeReview | None:
+        row = connection.execute(
+            "SELECT c.payload, r.payload FROM resume_reviews AS r JOIN analysis_cache AS c ON r.analysis_key = c.cache_key "
+            "WHERE r.application_id = ?", (str(identifier),),
+        ).fetchone()
+        if not row:
+            return None
+        return ResumeReview(analysis=Analysis.model_validate_json(row[0]), draft=ResumeReviewDraft.model_validate_json(row[1]))
+
+    def resume_review(self, identifier: UUID) -> ResumeReview | None:
+        with self.connect() as connection:
+            return self.read_resume_review(connection, identifier)
+
+    def save_resume_review(self, identifier: UUID, draft: ResumeReviewDraft) -> ResumeReviewDraft:
+        with self.connect(write=True) as connection:
+            review = self.read_resume_review(connection, identifier)
+            profile = self.read_profile(connection)
+            if not review or not profile or profile.revision != draft.profile_revision or (
+                draft.analysis_key != review.draft.analysis_key or draft.version != review.draft.version
+            ):
+                raise ApplicationConflict("This resume review changed. Reopen the saved posting before editing it.")
+            selectable = {fact.id for fact in profile.facts if fact.section != Section.CONTACT}
+            selected = {entry for entry in draft.decisions.values() if entry is not None}
+            omitted = set(draft.omitted_evidence_ids)
+            if any(index >= len(review.analysis.findings) for index in draft.decisions):
+                raise ValueError("Review only requirements from the saved analysis.")
+            if not selected.issubset(selectable) or not omitted.issubset({fact.id for fact in profile.facts}):
+                raise ValueError("Select only confirmed profile entries for this review.")
+            updated = draft.model_copy(update={"version": draft.version + 1})
+            connection.execute("UPDATE resume_reviews SET payload = ? WHERE application_id = ?",
+                               (updated.model_dump_json(), str(identifier)))
+            return updated
 
     @staticmethod
     def read_screening_policy(connection) -> ScreeningPolicy:
@@ -563,7 +614,8 @@ class Store:
     def current_screening_inputs(self, connection, result: ScreeningResult, job: Job, preferences: dict | None) -> bool:
         market = next((item for item in self.market_records(connection) if item.id == job.market_id), None)
         current_preferences = market.preferences.model_dump(mode="json") if market else None
-        return (self.profile_revision(connection) == result.profile_revision and self.read_screening_policy(connection) == result.policy
+        return (result.rubric_version == RUBRIC_VERSION and self.profile_revision(connection) == result.profile_revision
+                and self.read_screening_policy(connection) == result.policy
                 and current_preferences == preferences)
 
     def save_quick_screening(self, job: Job, result: ScreeningResult, preferences: dict | None, identifier: UUID | None):
@@ -672,7 +724,8 @@ class Store:
     def persist_analysis(self, connection, run: AnalysisRun, record: SavedJob | None, *, trigger: str | None = None):
         now = datetime.now(UTC)
         cache_floor = (now - timedelta(days=7)).isoformat()
-        connection.execute("DELETE FROM analysis_cache WHERE created_at < ?", (cache_floor,))
+        connection.execute("DELETE FROM analysis_cache WHERE created_at < ? AND "
+                           "cache_key NOT IN (SELECT analysis_key FROM resume_reviews)", (cache_floor,))
         if run.extracted:
             requirement_key, requirements = run.extracted
             connection.execute("DELETE FROM requirements_cache WHERE created_at < ?", (cache_floor,))
@@ -686,6 +739,12 @@ class Store:
         )
         screening = (self.persist_screening(connection, record, run.job, run.result.screening, run.market_preferences, now)
                      if record and run.result.screening and self.posting(record) == run.job else None)
+        if record and self.posting(record) == run.job:
+            draft = ResumeReviewDraft(analysis_key=run.cache_key, profile_revision=run.result.profile_revision, version=0)
+            connection.execute("INSERT INTO resume_reviews VALUES (?, ?, ?) ON CONFLICT(application_id) DO UPDATE "
+                               "SET analysis_key = excluded.analysis_key, payload = excluded.payload "
+                               "WHERE resume_reviews.analysis_key != excluded.analysis_key",
+                               (str(record.id), run.cache_key, draft.model_dump_json()))
         if record and (
             not record.application_packet or record.application_packet.state != "awaiting_confirmation"
             or record.application_packet.analysis_key == run.cache_key
@@ -784,14 +843,13 @@ class Store:
                 record.priority not in {"A", "S"} or self.profile_revision(connection) != packet.profile_revision
             ):
                 raise ApplicationConflict("Review the latest eligible draft before preparing the submission.")
-            if packet.screening_id:
-                row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
-                                         (str(packet.screening_id), str(identifier))).fetchone()
-                snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
-                if not snapshot or snapshot.posting != self.posting(record) or not self.current_screening_inputs(
-                    connection, snapshot.result, snapshot.posting, snapshot.market_preferences,
-                ):
-                    raise ApplicationConflict("Screening inputs changed. Analyze the posting again before approving the draft.")
+            row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
+                                     (str(packet.screening_id), str(identifier))).fetchone() if packet.screening_id else None
+            snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
+            if not snapshot or snapshot.posting != self.posting(record) or not self.current_screening_inputs(
+                connection, snapshot.result, snapshot.posting, snapshot.market_preferences,
+            ):
+                raise ApplicationConflict("Screening inputs changed. Analyze the posting again before approving the draft.")
             if not record.url or record.url.scheme != "https":
                 raise ApplicationConflict("Add the verified HTTPS posting URL and analyze the job again.")
             others = [

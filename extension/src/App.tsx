@@ -13,9 +13,9 @@ import { JobWorkspace } from "./JobWorkspace";
 import { Markets } from "./Markets";
 import { recordsForMarket } from "./marketMetrics";
 import { ProfileEditor } from "./ProfileEditor";
-import { resumeSelections, skipFinding, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
+import { resumeSelections, type ReviewDecision, type ReviewDecisions } from "./RequirementReview";
 import { ScreeningSettings } from "./ScreeningSettings";
-import type { Analysis, DataHealthReport, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, SavedJob, ScreeningChoice, ScreeningPolicy,
+import type { Analysis, DataHealthReport, Duplicate, Fact, Job, Market, NeedsSponsorship, Profile, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningPolicy,
   ScreeningView, Stage, TrackerEvent } from "./types";
 
 const blankJob: Job = { title: "", company: "", description: "", url: null };
@@ -39,6 +39,8 @@ export default function App() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [needs, setNeeds] = useState<NeedsSponsorship>("unsure");
   const [job, setJob] = useState<Job>(blankJob);
+  const [captureNeedsReview, setCaptureNeedsReview] = useState(false);
+  const [resumeOnboarding, setResumeOnboarding] = useState(false);
   const [jobs, setJobs] = useState<SavedJob[]>([]);
   const [linkedId, setLinkedId] = useState<string>();
   const [focused, setFocused] = useState<string | null>(null);
@@ -55,6 +57,8 @@ export default function App() {
   const [screeningPolicy, setScreeningPolicy] = useState<ScreeningPolicy>();
   const [showReview, setShowReview] = useState(false);
   const [reviews, setReviews] = useState<ReviewDecisions>({});
+  const [omitted, setOmitted] = useState<string[]>([]);
+  const [reviewVersion, setReviewVersion] = useState<number>();
   const [analysisRun, setAnalysisRun] = useState(0);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState<{ error: boolean; text: string }>();
@@ -81,14 +85,12 @@ export default function App() {
     setMessage({ error: false, text });
   }
 
-  function setAnalysis(result: Analysis | null) {
+  function setAnalysis(result: Analysis | null, draft?: ResumeReviewDraft) {
     setAnalysisResult(result);
-    setReviews({});
+    setReviews(draft?.decisions ?? {});
+    setOmitted(draft?.omitted_evidence_ids ?? []);
+    setReviewVersion(draft?.version);
     if (result) setAnalysisRun((current) => current + 1);
-  }
-
-  function review(index: number, decision: ReviewDecision) {
-    setReviews((current) => ({ ...current, [index]: decision }));
   }
 
   function applyProfile(current: Profile | null) {
@@ -226,6 +228,7 @@ export default function App() {
 
   function openJob(record: SavedJob) {
     editJob(toJob(record));
+    setCaptureNeedsReview(false);
     setLinkedId(record.id);
     setView("job");
   }
@@ -254,6 +257,43 @@ export default function App() {
   const matching = linked && sameJob(job, linked) ? linked : undefined;
   const detection = duplicate ?? autoDuplicate;
 
+  function importProfile(file: File) {
+    void run("Reading resume…", async () => {
+      if (dirty && !window.confirm("Replace your unsaved profile edits with this import?")) return;
+      setFacts(await api.importResume(file));
+      setDirty(true);
+      notify("Draft imported. Review and confirm the entries below.");
+    });
+  }
+
+  async function persistReview(nextReviews: ReviewDecisions, removed: string[], revision = profile?.revision) {
+    setReviews(nextReviews);
+    setOmitted(removed);
+    if (matching && revision && analysis?.review_key && reviewVersion !== undefined) {
+      try {
+        const draft = await api.saveResumeReview(matching.id, {
+          analysis_key: analysis.review_key, profile_revision: revision, version: reviewVersion,
+          decisions: nextReviews, omitted_evidence_ids: removed,
+        });
+        setReviewVersion(draft.version);
+      } catch (error) {
+        setReviews(reviews);
+        setOmitted(omitted);
+        throw error;
+      }
+    }
+  }
+
+  function review(index: number, decision: ReviewDecision) {
+    void run("Saving resume review…", () => persistReview({ ...reviews, [index]: decision }, omitted));
+  }
+
+  async function screenCaptured(posting: Job, canAnalyze: boolean) {
+    await check(posting);
+    if (canAnalyze) setScreening(await api.quickScreen(posting));
+    else notify("Posting captured. Import your resume to see Quick Fit.");
+  }
+
   async function latestScreening(record: SavedJob): Promise<ScreeningView | null> {
     const [latest] = await api.latestScreening(record.id);
     return latest && sameJob(toJob(record), latest.snapshot.posting) ? {
@@ -264,7 +304,8 @@ export default function App() {
 
   async function analyzePosting(posting: Job, record?: SavedJob) {
     const analyzed = await api.analyze(posting, record?.id);
-    setAnalysis(analyzed);
+    const review = record ? await api.resumeReview(record.id) : null;
+    setAnalysis(analyzed, review?.draft.analysis_key === analyzed.review_key ? review.draft : undefined);
     if (analyzed.screening) {
       setScreening(record ? await latestScreening(record) : { result: analyzed.screening, snapshot_id: null, decision: null });
     }
@@ -283,7 +324,17 @@ export default function App() {
   async function attachScreening(record: SavedJob) {
     if (!screening || (screening.snapshot_id && matching?.id === record.id)) return screening;
     if (analysis?.screening) {
-      await api.analyze(toJob(record), record.id);
+      const scored = await api.analyze(toJob(record), record.id);
+      const stored = await api.resumeReview(record.id);
+      if (stored?.draft.analysis_key === scored.review_key) {
+        const decisions = Object.fromEntries(scored.findings.flatMap((item, index) => {
+          const before = analysis.findings.findIndex((prior) => prior.job_quote === item.job_quote && prior.label === item.label);
+          return reviews[before] !== undefined ? [[index, reviews[before]]] : [];
+        }));
+        const draft = Object.keys(decisions).length || omitted.length
+          ? await api.saveResumeReview(record.id, { ...stored.draft, decisions, omitted_evidence_ids: omitted }) : stored.draft;
+        setAnalysis(scored, draft);
+      }
       const latest = await latestScreening(record);
       setScreening(latest);
       setJobs(await api.jobs());
@@ -346,19 +397,27 @@ export default function App() {
       {(busy || message) && <div className={"notice " + (message?.error ? "error" : "")} role={message?.error ? "alert" : "status"}>
         {busy || message?.text}{!mode && !busy && <button onClick={connect}>Retry connection</button>}
       </div>}
+      {!mode && !busy && <details className="card posting-details offline-setup">
+        <summary>Start the local JobFit backend</summary>
+        <p className="hint">In Terminal, open the JobFit project folder. Run these commands, then choose Retry connection.</p>
+        <pre>{"cd backend\n.venv/bin/python -m uvicorn jobfit.main:create_app --factory --host 127.0.0.1 --port 8000"}</pre>
+        <p className="hint">For a fresh installation, start with the Quick start section in the project README.</p>
+      </details>}
       <fieldset disabled={Boolean(busy) || !mode}>
         {view === "profile" && <ProfileEditor
           mode={mode} facts={facts} needs={needs} saved={Boolean(profile)}
           onFacts={(next) => { setFacts(next); setDirty(true); }}
           onNeeds={(next) => { setNeeds(next); setDirty(true); }}
-          onImport={(file) => void run("Reading resume…", async () => {
-            if (dirty && !window.confirm("Replace your unsaved profile edits with this import?")) return;
-            setFacts(await api.importResume(file));
-            setDirty(true);
-            notify("Draft imported. Review and confirm the entries below.");
-          })}
+          onImport={importProfile}
           onSave={() => void run("Saving profile…", async () => {
-            applyProfile(await api.saveProfile(facts, needs));
+            const saved = await api.saveProfile(facts, needs);
+            applyProfile(saved);
+            const ready = job.title.trim() && job.description.trim().length >= 30;
+            if (resumeOnboarding || (!profile && ready)) {
+              setView("job");
+              setResumeOnboarding(false);
+              if (ready && !captureNeedsReview) setScreening(await api.quickScreen(job, matching?.id));
+            }
             notify("Profile confirmed and saved.");
           })}
           onDelete={() => {
@@ -387,7 +446,9 @@ export default function App() {
           canMerge={Boolean(matching && detection.application && matching.id !== detection.application.id && detection.result === "possible_duplicate")}
           onOpen={show} onStage={setStage} onResume={previousResume}
           onReanalyze={(record) => void run("Updating job snapshot…", async () => {
-            const latest = duplicate ? job : await captureActiveJob();
+            const capture = duplicate ? null : await captureActiveJob();
+            if (capture?.needsReview) throw new Error("Read and confirm the posting in Workspace before updating the saved record.");
+            const latest = capture?.posting ?? job;
             const updated = await api.updateJob(record.id, { ...toApplication(record), ...latest, notes: record.notes });
             replace(updated);
             openJob(updated);
@@ -408,14 +469,21 @@ export default function App() {
         {view === "job" && <JobWorkspace job={job} result={analysis} screening={screening} analysisRun={analysisRun} mode={mode} model={model}
           isSaved={Boolean(matching && matching.stage !== "discovered")} markets={markets}
           canUpdate={Boolean(linked) && !matching}
+          captureNeedsReview={captureNeedsReview}
+          onConfirmCapture={() => void run("Checking the confirmed posting…", async () => {
+            await screenCaptured(job, Boolean(profile));
+            setCaptureNeedsReview(false);
+          })}
+          onDiscardCapture={() => { setCaptureNeedsReview(false); setLinkedId(undefined); setAutoDuplicate(null); editJob(blankJob); }}
+          onStartProfile={(file) => { setResumeOnboarding(true); setView("profile"); if (file) importProfile(file); }}
           profile={profile} onJob={editJob}
           onCapture={() => void run("Reading the active tab…", async () => {
-            const next = await captureActiveJob();
+            const { posting, needsReview } = await captureActiveJob();
             setLinkedId(undefined);
-            editJob(next);
-            await check(next);
-            if (profile) setScreening(await api.quickScreen(next));
-            else notify("Page captured. Confirm your profile to run Quick Fit.");
+            setAutoDuplicate(null);
+            editJob(posting);
+            setCaptureNeedsReview(needsReview);
+            if (!needsReview) await screenCaptured(posting, Boolean(profile));
           })}
           onQuick={() => void run("Checking fit locally…", async () => setScreening(await api.quickScreen(job, matching?.id)))}
           onCheck={() => void run("Checking local applications…", async () => check(job))}
@@ -438,11 +506,17 @@ export default function App() {
           onApplied={matching?.applied_at ? undefined : markWorkspaceApplied}
           onDecision={decideScreening}
           reviews={reviews}
+          reviewStored={reviewVersion !== undefined}
+          omitted={omitted}
+          onOmitEntry={(id) => void run("Saving resume preview…", () => {
+            if (omitted.includes(id)) return persistReview(reviews, omitted.filter((entry) => entry !== id));
+            return persistReview(reviews, [...omitted, id]);
+          })}
           onReview={review}
           onSkipRemaining={() => {
             if (!analysis) return;
-            setReviews((current) => Object.fromEntries(analysis.findings.map((finding, index) =>
-              [index, current[index] ?? skipFinding(finding)])));
+            void run("Saving resume review…", () => persistReview(Object.fromEntries(analysis.findings.map((_finding, index) =>
+              [index, reviews[index] ?? null])), omitted));
           }}
           onConfirmEvidence={(index, fact, onSaved) => {
             if (!profile) return;
@@ -453,15 +527,14 @@ export default function App() {
                 const { section, text } = result.evidence;
                 setFacts((current) => [...current, { section, text }]);
               }
-              review(index, { included: result.evidence.id });
+              await persistReview({ ...reviews, [index]: result.evidence.id }, omitted.filter((id) => id !== result.evidence.id), result.profile.revision);
               onSaved();
               notify("Evidence saved to your profile and selected for this resume.");
             });
           }}
           onExport={() => {
-            if (profile && analysis?.findings.every((_finding, index) => reviews[index])) void run("Preparing Word resume…", async () => {
-              const { selected, omitted } = resumeSelections(reviews);
-              await api.exportResume(profile.revision, selected, omitted, matching?.id);
+            if (profile && analysis?.findings.every((_finding, index) => reviews[index] !== undefined)) void run("Preparing Word resume…", async () => {
+              await api.exportResume(profile.revision, resumeSelections(reviews).filter((id) => !omitted.includes(id)), omitted, matching?.id);
               if (matching) setJobs(await api.jobs());
               notify("Word resume ready.");
             });
@@ -501,7 +574,11 @@ export default function App() {
           onFocus={setFocused} onStage={setStage} onOpen={(record) => {
             openJob(record);
             if (profile) void run("Opening screening…", async () => {
-              if (record.intake_review === "pending" || record.application_packet?.state === "draft_ready") {
+              const review = await api.resumeReview(record.id);
+              if (review?.draft.profile_revision === profile.revision) {
+                setAnalysis(review.analysis, review.draft);
+                setScreening(await latestScreening(record) ?? await api.quickScreen(toJob(record), record.id));
+              } else if (record.intake_review === "pending" || record.application_packet?.state === "draft_ready") {
                 await analyzePosting(toJob(record), record);
               } else {
                 setScreening(await latestScreening(record) ?? await api.quickScreen(toJob(record), record.id));
@@ -553,6 +630,8 @@ export default function App() {
               if (linkedId === record.id) setLinkedId(undefined);
               setDuplicate(null);
               setAutoDuplicate(null);
+              setCaptureNeedsReview(false);
+              setResumeOnboarding(false);
               setFocused(null);
               notify("Application removed.");
             });

@@ -36,9 +36,9 @@ npm run build
 
 1. Open `chrome://extensions`, enable Developer mode, and choose **Load unpacked**.
 2. Select `extension/dist`. Pin **JobFit AI** to the toolbar and open it from a posting.
-3. In **Profile**, import a resume, edit the entries, and choose **Confirm & save**.
-4. In **Workspace**, choose **Read active tab**, or paste a description and select **Run Quick Fit**. Review the recommendation, eligibility and supporting evidence. Choose **Analyze in Depth**, **Save Job**, or record **Skip** or an override.
-5. Select **Generate Tailored Resume** to open the evidence review. Choose **I meet this · Add evidence** to select a confirmed entry or confirm a new fact in your own words. Use **Skip** for a requirement you do not meet. Download the tailored Word resume after review. Saving the posting keeps a copy of the exported version in Tracker.
+3. In **Workspace**, import a resume, review the entries, and choose **Confirm & save**. JobFit returns to the workspace and checks a posting you already captured there.
+4. Choose **Read active tab**, or paste a description and select **Run Quick Fit**. Confirm or discard a capture from general page text before analysis. Quick Fit shows one recommendation with a next action. Expand **Scores, evidence and employer history** for supporting detail or **More actions** for deep analysis and overrides.
+5. Select **Generate Tailored Resume**. Choose which confirmed entries to emphasize or skip requirements. In the Word preview, uncheck entries you want to omit from this file, then download. Save the posting and reopen it from **Tracker** for the stored review and any exported Word version.
 6. In **Tracker**, use **Mark as Applied** after submitting. Status changes and logged activity build the history. **Markets** manages per-market preferences and custom markets.
 
 To opt into automatic duplicate checks, select **Enable** in the side panel and grant access to supported ATS pages on Greenhouse, Lever, Ashby and Workday. For other pages use toolbar-triggered capture or manual paste. Open JobFit from the target tab again if Chrome revoked temporary access.
@@ -74,7 +74,7 @@ including a strict 4/5 cutoff. If the possible range crosses a decision threshol
 you to **Verify First**. A range that spans Apply and Strong Apply is shown as Apply.
 
 Eligibility gates independently evaluate evidence such as sponsorship denials, current authorization,
-explicit overseas restrictions, mandatory languages and licenses. A confirmed failure yields **Skip**,
+explicit overseas restrictions, mandatory languages, licenses and active security clearance. A confirmed failure yields **Skip**,
 even at 5/5. Unresolved eligibility yields **Verify First**. Set market-specific declarations under
 **Markets**, including whether authorization is current, approved and awaiting activation, or expected
 in the future. Missing sponsorship language remains unknown. Quick Fit surfaces up to two specific
@@ -85,14 +85,14 @@ assessment. The original score and eligibility remain intact. Explicit submissio
 applicable screening and decision at that time. Recruiter responses, interview stages and offers stay
 in the outcome history. [Architecture and SQLite migration](docs/ARCHITECTURE.md) · [Local API](docs/API.md)
 
-<img src="docs/screenshots/quick-fit.png" alt="Quick Fit side panel for a fictional data analyst role showing evidence coverage and the Verify First decision" width="360">
+<img src="docs/screenshots/quick-fit.png" alt="Quick Fit side panel for a fictional data analyst role showing the Verify First decision and a suggested next action" width="360">
 <img src="docs/screenshots/screening-evidence.png" alt="Expanded Python requirement showing its exact source quotation and two fictional confirmed profile entries" width="320">
 
 ## U.S. H-1B employer history
 
 1. Open the [USCIS H-1B Employer Data Hub](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub). Choose **Crosstab View**, filter to one fiscal year per export, then choose **Download to Excel → CSV**.
 2. In JobFit **Markets → USCIS H-1B datasets**, import the CSV. Check the full-year box only if the release includes Q4 and the export covers all employers with no other filters. Partial files can still establish a positive record for a matching employer.
-3. Open a U.S. posting and run **Quick Fit**. The card looks back at the three most recently completed U.S. federal fiscal years, ending September 30 each year. Expand the card for the annual counts and which years are loaded. Reimport a complete release to refresh a year.
+3. Open a U.S. posting and run **Quick Fit**. Open **Scores, evidence and employer history** for the three most recently completed U.S. federal fiscal years, ending September 30 each year. Reimport a complete release to refresh a year.
 
 The history uses published USCIS first decisions. Counts are grouped into initial (new employment and new concurrent employment) and continuing (continuation, change with the same employer, change of employer, and amendment). Missing values stay blank. Similar names and conflicting petitioner identities require verification. A company with no matching row in the imported releases may have used a different petitioner name. [USCIS data definitions](https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub/understanding-our-h-1b-employer-data-hub)
 
@@ -143,10 +143,10 @@ npm test
 ```
 
 Playwright runs a separate API on port 8765 with a temporary Demo Mode database. The browser test builds an MV3 test bundle pointed at that API, loads the bundle in isolated Chromium, and injects into a synthetic job tab. The installed Chrome toolbar gesture and optional ATS permission prompt remain manual checks.
-The [synthetic screening benchmark](evaluation/screening_cases.json) matched 24 of 24 hand-labeled
-quote and requirement-type pairs with no extra pairs. All 24 assessments passed the quotation and
+The [synthetic screening benchmark](evaluation/screening_cases.json) matched 26 of 26 hand-labeled
+quote and requirement-type pairs with no extra pairs. All 26 assessments passed the quotation and
 evidence ID integrity check. Eligibility, sponsorship, score and recommendation matched the labels in
-all 12 cases. Each case produced the same result on repeat. These measurements describe the local
+all 13 cases. Each case produced the same result on repeat. These measurements describe the local
 rules on this small synthetic corpus. [Calibration roadmap](ROADMAP.md#conversion-intelligence-and-experimentation)
 
 ## OpenAI mode and data

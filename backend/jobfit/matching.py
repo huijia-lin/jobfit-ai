@@ -3,7 +3,7 @@ from collections.abc import Callable
 
 from .models import Analysis, Evidence, EvidenceMatches, Finding, Job, Profile, Requirement, Requirements, Section, Sponsorship
 
-MATCHER_VERSION = "matching-v4"
+MATCHER_VERSION = "matching-v5"
 
 TOOLS = (
     "Python", "SQL", "Java", "JavaScript", "TypeScript", "React", "Node.js", "C++", "C#",
@@ -22,6 +22,10 @@ SKILLS = (
 REQUIRED = re.compile(r"\b(?:must|required|minimum|mandatory|at least|essential)\b|必须|必需|至少|硬性", re.I)
 OPTIONAL = re.compile(r"\b(?:preferred|nice[- ]to[- ]have|optional|a plus|bonus|advantageous|desirable|"
                       r"an advantage|not required)\b|优先|加分|非必", re.I)
+CLEARANCE_NOT_REQUIRED = re.compile(
+    r"\b(?:no (?:active )?(?:security )?clearance (?:is )?required|"
+    r"(?:does not|do not) require (?:an? )?(?:active )?(?:security )?clearance)\b", re.I,
+)
 APPLICATION_INSTRUCTIONS = re.compile(
     r"\b(?:apply now|how to apply|please apply|applying directly|submit your (?:application|resume|cv)|"
     r"upload your (?:resume|cv)|(?:please )?contact .+ for (?:details|information)|"
@@ -116,7 +120,7 @@ def requirement_lines(description: str):
             continue
         for item in re.split(r"[;；]|[,，]\s+(?:but|whereas)\s+", line, flags=re.I):
             item = item.strip()
-            if item:
+            if item and not CLEARANCE_NOT_REQUIRED.search(item):
                 explicit_required = bool(REQUIRED.search(item))
                 preferred = bool(OPTIONAL.search(item)) or (preferred_section and not explicit_required)
                 hard = (required_section or explicit_required) and not preferred

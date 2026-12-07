@@ -84,6 +84,12 @@
       "description": "Required skills\nSQL\nApplicants must be a citizen or permanent resident.",
       "eligibility": "eligible", "recommendation": "strong_apply", "sponsorship": "unknown", "score": 5,
       "requirements": [["SQL", "mandatory"], ["Applicants must be a citizen or permanent resident.", "mandatory"]]
+    },
+    {
+      "id": "unverified-active-security-clearance",
+      "description": "Required skills\nSQL\nAn active Secret security clearance is mandatory.",
+      "eligibility": "requires_verification", "recommendation": "verify_first", "sponsorship": "unknown", "score": 5,
+      "requirements": [["SQL", "mandatory"], ["An active Secret security clearance is mandatory.", "mandatory"]]
     }
   ]
 }

@@ -27,7 +27,8 @@ from .models import (
     AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationReceipt, ApplicationSnapshot, CancelApplication,
     ConfirmEvidence, ConfirmProfile, Duplicate,
     DuplicateCheck, ExportSelection, Fact, Job, LogEvent, MergeApplication, Profile, SavedJob,
-    ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, StartApplication, UpdateStage,
+    ResumeReview, ResumeReviewDraft, ScreeningDecision, ScreeningDecisionInput, ScreeningHistoryEntry, ScreeningPolicy,
+    ScreeningView, Section, Stage, StartApplication, UpdateStage,
 )
 from .resumes import MAX_UPLOAD, draft_facts, read_lines, render_resume
 from .store import DuplicateApplication, Store
@@ -238,12 +239,25 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         market = store.application_market(selection.application_id) if selection.application_id else None
         emphasis = market.preferences.resume_emphasis if market else "balanced"
         resume_profile = profile.model_copy(update={"facts": [fact for fact in profile.facts if fact.id not in omitted]})
+        if not any(fact.section != Section.CONTACT for fact in resume_profile.facts):
+            raise HTTPException(422, "Keep at least one confirmed experience, skill, education or other resume entry.")
         document = render_resume(resume_profile, selected, emphasis).getvalue()
         logged = store.save_resume(selection.application_id, profile.revision, document) if selection.application_id \
             else store.log_unlinked_resume(profile.revision)
         if not logged:
             raise HTTPException(409, "The application or profile changed. Reopen the workspace and try again.")
         return download_docx(document)
+
+    @app.get("/api/jobs/{identifier}/resume-review")
+    def get_resume_review(identifier: UUID) -> ResumeReview | None:
+        return store.resume_review(identifier)
+
+    @app.put("/api/jobs/{identifier}/resume-review")
+    def put_resume_review(identifier: UUID, draft: ResumeReviewDraft) -> ResumeReviewDraft:
+        try:
+            return store.save_resume_review(identifier, draft)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
 
     def download_docx(document: bytes):
         return Response(document, media_type=DOCX_MEDIA,

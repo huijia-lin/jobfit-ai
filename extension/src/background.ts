@@ -10,9 +10,9 @@ async function scan(tabId: number, url?: string) {
   if (!url || !isSupportedPosting(url)) return null;
   const origin = new URL(url).origin;
   if (!await chrome.permissions.contains({ origins: [origin + "/*"] })) return null;
-  const job = await captureTab(tabId);
-  if (!job || new URL(job.url ?? url).pathname !== new URL(url).pathname) return null;
-  return api.duplicate(job, true);
+  const capture = await captureTab(tabId);
+  if (!capture || capture.needsReview || new URL(capture.posting.url ?? url).pathname !== new URL(url).pathname) return null;
+  return api.duplicate(capture.posting, true);
 }
 
 chrome.tabs.onUpdated.addListener((tabId, change, tab) => {

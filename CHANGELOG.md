@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a Word preview and explicit removal controls. Skipping requirements preserves confirmed
+  resume facts, and tracked reviews resume with the original analysis and saved choices.
+- Added active security clearance checks, a single primary Quick Fit action, capture confirmation
+  for unstructured pages, and resume onboarding that returns to the captured posting.
+
 - Added Data Health alerts, reviewed alert history and feedback, scoped receipt-conflict checks,
   USCIS coverage checks, n8n duplicate and authentication alerts, and a configurable OpenAI call limit.
 
@@ -14,7 +19,7 @@
   and integrated the recommendation into assisted Word draft preparation.
 - Added versioned screening snapshots, separate Skip and Override decisions, and application-time
   links that preserve what was known before recruiter responses and interview outcomes.
-- Added a reproducible 12-case synthetic screening benchmark and screenshots of the MV3 side panel.
+- Added a reproducible 13-case synthetic screening benchmark and screenshots of the MV3 side panel.
 
 - Added requirement-by-requirement review with confirmed resume evidence, new profile entries,
   skip decisions, and tailored Word export.
@@ -30,9 +35,9 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 64 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 73 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
-in all 12 synthetic cases. All tests use synthetic data.
+in all 13 synthetic cases. All tests use synthetic data.
 
 ## 0.1.0
 

@@ -408,6 +408,20 @@ class Analysis(Model):
     sponsorship: Sponsorship
     findings: list[Finding]
     screening: ScreeningResult | None = None
+    review_key: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")] | None = None
+
+
+class ResumeReviewDraft(Model):
+    analysis_key: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+    profile_revision: UUID
+    version: int = Field(ge=0)
+    decisions: dict[Annotated[int, Field(ge=0, lt=120)], UUID | None] = Field(default_factory=dict, max_length=120)
+    omitted_evidence_ids: list[UUID] = Field(default_factory=list, max_length=300)
+
+
+class ResumeReview(Model):
+    analysis: Analysis
+    draft: ResumeReviewDraft
 
 
 @dataclass(frozen=True)

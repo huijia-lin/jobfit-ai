@@ -18,6 +18,7 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET /jobs/{id}/screenings` | Returns screening snapshots and the decisions for each, newest first. Add `?latest=true` for the latest snapshot. |
 | `POST /jobs/{id}/screening-decisions` | Records `screening_id`, `decision` (`skip`, `override_apply` or `override_skip`) and optional `reason` against the latest current screening. Scores and submission status are unchanged. |
 | `POST /resumes/export` | Takes profile revision, evidence IDs to emphasize, optional omitted evidence IDs and optional application ID. Returns DOCX. Omitted entries remain in the profile. |
+| `GET, PUT /jobs/{id}/resume-review` | Reads the pinned analysis and review, or updates requirement decisions and explicit export omissions. Writes require the current analysis key, profile revision and review version. |
 | `GET, POST /jobs` | Lists or creates records. POST accepts `?discovered=true` for discovery status. |
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
 | `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. |
@@ -48,7 +49,8 @@ are UTC and the API serializes amounts as decimal strings.
 A Job requires a title and at least 30 characters of description. Company and structured metadata
 may remain unknown. A strong duplicate on creation returns 409 with a duplicate payload. Missing
 or stale profiles return 409 where required. Invalid drafts return 422 without echoing inputs.
-Provider failures return 502 with a configuration-safe message.
+Provider failures return 502 with a configuration-safe message. Word export requires at least one
+included confirmed entry beyond contact details.
 When the daily OpenAI budget is exhausted, new provider calls return 429 with `Retry-After` and
 `resets_at`. Repeated invalid n8n credentials can also return 429 with `Retry-After`.
 

@@ -21,6 +21,7 @@ class MarketPreferences(Model):
     permanent_residency: Literal["yes", "no", "unknown"] = "unknown"
     local_presence: Literal["yes", "no", "unknown"] = "unknown"
     can_work_onsite: Literal["yes", "no", "unknown"] = "unknown"
+    security_clearance: Literal["unknown", "none", "confidential", "secret", "top_secret", "other_active"] = "unknown"
     licenses: list[Short] = Field(default_factory=list, max_length=20)
     missing_licenses: list[Short] = Field(default_factory=list, max_length=20)
     fluent_languages: list[Short] = Field(default_factory=list, max_length=20)

@@ -15,7 +15,7 @@ from .models import (
     ScreenRequirement, ScreeningPolicy, ScreeningResult, Section, Sponsorship,
 )
 
-RUBRIC_VERSION = "quick-fit-v1"
+RUBRIC_VERSION = "quick-fit-v2"
 LOCAL_PROMPT_VERSION = "local-requirements-v1"
 DIMENSIONS = get_args(Dimension)
 YEARS = re.compile(r"\b(\d{1,2})(?:\+|\s*[-–]\s*\d{1,2})?\s+years?\b|(?<!\d)(\d{1,2})[年]", re.I)
@@ -42,6 +42,9 @@ OVERSEAS = re.compile(
 )
 ONSITE = re.compile(r"\b(?:on[- ]?site|in[- ]office|hybrid|commut(?:e|ing)|relocat(?:e|ion))\b|到岗|到崗|驻场|駐場", re.I)
 LICENSE = re.compile(r"\b(?:licen[cs](?:e|ed|ing|ure))\b|执照|執照", re.I)
+CLEARANCE = re.compile(r"\b(?:security clearance|(?:top secret|secret|confidential|TS/SCI) clearance)\b|安全审查许可|安全審查許可", re.I)
+CLEARANCE_LEVEL = re.compile(r"\b(top secret|secret|confidential)\b", re.I)
+CLEARANCE_CONDITIONS = re.compile(r"\b(?:SCI|polygraph|SAP|obtain|obtainable|eligible|eligibility|interim|before start)\b", re.I)
 LOCATION_HINT = re.compile(r"^(?:job )?location\s*[:：]|^(?:work arrangement|work model)\s*[:：]", re.I)
 LANGUAGE = re.compile(r"\b(?:fluen(?:t in|cy in)|native speaker|bilingual|language proficiency)\b|流利|雙語|双语", re.I)
 ALTERNATIVE = re.compile(r"\b(?:or|either|one of)\b|或者|或", re.I)
@@ -59,7 +62,8 @@ def eligibility_kinds(quote: str) -> list[str]:
     nationality = [kind for kind, pattern in (("citizenship", CITIZEN), ("permanent_residency", RESIDENCE)) if pattern.search(quote)]
     # An explicit alternative can be met with either status.
     checks.extend(["status_alternative"] if len(nationality) == 2 and ALTERNATIVE.search(quote) else nationality)
-    for kind, pattern in (("authorization", AUTH), ("local_presence", OVERSEAS), ("license", LICENSE), ("onsite", ONSITE)):
+    for kind, pattern in (("authorization", AUTH), ("local_presence", OVERSEAS), ("license", LICENSE),
+                          ("security_clearance", CLEARANCE), ("onsite", ONSITE)):
         if pattern.search(quote) and not (kind == "onsite" and OVERSEAS.search(quote)):
             checks.append(kind)
     if LOCATION_HINT.search(quote) and re.search(r"\bonly\b", quote, re.I) and not checks:
@@ -230,6 +234,19 @@ def gate(kind: str, quote: str, prefs: MarketPreferences) -> tuple[Eligibility, 
         if state == "ineligible" and re.search(r"\b(?:by (?:the )?start|before (?:starting|employment)|upon hire)\b", quote, re.I):
             state = "requires_verification"
             question = "What is the deadline to obtain work authorization before starting?"
+    elif kind == "security_clearance":
+        question = "What clearance level and active status does the employer require by the start date?"
+        level = CLEARANCE_LEVEL.search(quote)
+        expected = level[0].casefold().replace(" ", "_") if level else None
+        if CLEARANCE_CONDITIONS.search(quote) or ALTERNATIVE.search(quote):
+            state = "requires_verification"
+        elif prefs.security_clearance == "none":
+            state = "ineligible"
+        elif prefs.security_clearance == expected or (expected is None and prefs.security_clearance != "unknown"
+                                                     and re.search(r"\bactive security clearance\b", quote, re.I)):
+            state = "eligible"
+        else:
+            state = "requires_verification"
     elif kind == "language":
         languages = listed_languages(quote)
         if not languages:

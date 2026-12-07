@@ -116,6 +116,12 @@ export function Markets({ markets, onSave }: { markets: Market[]; onSave: (marke
       <div className="split-fields">
         <label className="field">Authorization details <small>optional</small><input value={prefs.authorization_note ?? ""} maxLength={240}
           onChange={(event) => update({ authorization_note: event.target.value || null })} /></label>
+        <label className="field">Active security clearance<select value={prefs.security_clearance ?? "unknown"}
+          onChange={(event) => update({ security_clearance: event.target.value as MarketPreferences["security_clearance"] })}>
+          <option value="unknown">Unknown or not shared</option><option value="none">None</option>
+          <option value="confidential">Confidential</option><option value="secret">Secret</option>
+          <option value="top_secret">Top Secret</option><option value="other_active">Other active clearance</option>
+        </select></label>
         {(Object.entries(gateLabels) as [keyof typeof gateLabels, string][]).map(([key, label]) =>
           <label className="field" key={key}>{label}<select value={prefs[key] ?? "unknown"}
             onChange={(event) => update({ [key]: event.target.value })}>
