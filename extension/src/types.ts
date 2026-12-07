@@ -95,6 +95,23 @@ export const milestoneLabels = {
 };
 export type Milestone = keyof typeof milestoneLabels;
 export type TrackerEvent = { id: string; kind: string; occurred_at: string; source: string; details: Record<string, string | number | null> };
+export type ResumeArm = "generic" | "tailored";
+export type SubmittedVariant = ResumeArm | "other" | "unknown";
+export type ExperimentSubmission = { variant: SubmittedVariant; resume_id: string | null };
+export type ExperimentAssignment = {
+  assigned_at: string;
+  arm: ResumeArm;
+  generic_resume_id: string | null;
+  submission: (ExperimentSubmission & { recorded_at: string }) | null;
+  versions: { id: string; variant: ResumeArm; generated_at: string | null }[];
+};
+export type ExperimentReport = {
+  observation_days: number;
+  arms: { arm: ResumeArm; enrolled: number; pending: number; matured: number; submitted: number;
+    interviews: number; followed_assignment: number; unknown_submitted_variant: number; interview_rate: number | null }[];
+  lift: number | null;
+  confidence_interval: [number, number] | null;
+};
 export type MailInvitation = { id: string; subject: string; received_at: string };
 export type MailStatus = {
   configured: boolean;

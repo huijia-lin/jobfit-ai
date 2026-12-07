@@ -14,6 +14,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Markets | Supports custom markets with separate matching, salary, authorization, sponsorship, language, location, availability, and resume preferences. |
 | U.S. H-1B history | Checks imported USCIS employer data for the last three completed federal fiscal years and shows coverage and possible legal-employer matches. |
 | Data Health | Surfaces local data-quality and automation warnings, records feedback, and tracks the daily OpenAI call limit. |
+| Resume A/B experiment | Randomly assigns eligible postings to generic or tailored resumes, records what the user submits, and reports 30-day interview outcomes by assigned group. |
 
 ## Quick start
 
@@ -155,6 +156,17 @@ quote and requirement-type pairs with no extra pairs. All 26 assessments passed 
 evidence ID integrity check. Eligibility, sponsorship, score and recommendation matched the labels in
 all 13 cases. Each case produced the same result on repeat. These measurements describe the local
 rules on this small synthetic corpus. [Calibration roadmap](ROADMAP.md#conversion-intelligence-and-experimentation)
+
+## Resume strategy experiment
+
+1. In **Tracker**, open a saved posting you are eligible for and intend to apply to. In **Resume A/B experiment**, confirm eligibility and use **Randomly assign resume strategy** before submitting. Each eligible posting gets one independent 50/50 assignment.
+2. Download the generic Word file or use Workspace to review and export a tailored resume. Submit one application through the employer and record it in Tracker.
+3. In the posting's experiment panel, record the actual variant and select the saved Word version if known. You can report a different variant, an external version, or an unknown variant. Assignment remains fixed.
+4. Open **Resume A/B results** to see interview invitations by assigned group. The denominator includes every assignment whose 30-day follow-up ended, including opportunities that were never submitted. The panel shows pending follow-up, actual submission counts and an absolute difference with a 95% interval when both groups have completed windows. The market filter uses the market at assignment.
+
+The experiment runs locally. Deleting an application deletes its experiment records. Estimates are pilot results for the enrolled workload. Small samples, repeated employers and unrecorded interview invitations can limit interpretation.
+
+The [synthetic experiment report](evaluation/reports/resume_experiment.html) validates the same 30-day estimator against a known effect. It also demonstrates offline CUPED on a simulated pre-assignment risk variable. Regenerate it with `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_resume_experiment.py`.
 
 ## OpenAI mode and data
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added an opt-in resume strategy experiment with stable random assignment, generic DOCX download,
+  separately confirmed submitted versions, market filtering and a 30-day intention-to-treat report.
+- Added a seeded synthetic experiment case study with effect intervals and a CUPED replay.
 - Refreshed market detection and screening on older Tracker entries while preserving their history.
 - Used the same draft freshness rules in Tracker, Word download and approval after profile, review,
   screening policy or market changes. Approved Word files remain pinned while awaiting confirmation.
@@ -41,9 +44,10 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 84 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 89 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
-in all 13 synthetic cases. All tests use synthetic data.
+in all 13 synthetic cases. The resume experiment report reproduced exactly across builds. All tests
+use synthetic data.
 
 ## 0.1.0
 

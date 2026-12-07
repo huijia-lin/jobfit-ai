@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 
 from .assistance import ApplicationConflict, ready_for_preparation, validate_receipt
 from .data_health import conflicting_receipt, receipt_warning
+from .experiments import SCHEMA as EXPERIMENT_SCHEMA, ResumeArm, assigned_arm, check_posting_identity
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
@@ -206,6 +207,7 @@ class Store:
                 );
                 CREATE INDEX IF NOT EXISTS gmail_invitations_by_application ON gmail_invitations (application_id);
             """)
+            connection.executescript(EXPERIMENT_SCHEMA)
         with self.connect(write=True) as connection:
             for market in DEFAULT_MARKETS:
                 connection.execute("INSERT OR IGNORE INTO markets VALUES (?, ?)", (market.id, market.model_dump_json()))
@@ -437,6 +439,7 @@ class Store:
             if current is None:
                 return None
             record = self.new_application(self.market_job(connection, job), identifier, current.discovered_at, current.stage)
+            check_posting_identity(connection, current, record)
             changed = any(getattr(record, field) != getattr(current, field) for field in Job.model_fields)
             packet = current.application_packet
             if changed and packet and packet.state == "awaiting_confirmation":
@@ -523,6 +526,8 @@ class Store:
             merged = self.get_application(connection, duplicate_id)
             if keeper is None or merged is None:
                 return None
+            if assigned_arm(connection, keep_id) or assigned_arm(connection, duplicate_id):
+                raise ApplicationConflict("Merge duplicates before enrolling them in the resume experiment.")
             original_posting = self.posting(keeper)
             if any(record.application_packet and record.application_packet.state == "awaiting_confirmation" for record in (keeper, merged)):
                 raise ApplicationConflict("Resolve pending submissions before merging applications.")
@@ -887,10 +892,10 @@ class Store:
             return True
 
     @staticmethod
-    def remove_packet_draft(connection, record: SavedJob):
+    def remove_packet_draft(connection, record: SavedJob, *, keep_document: bool = False):
         packet = record.application_packet
         if packet and packet.state == "draft_ready":
-            if packet.resume_id != record.resume_id:
+            if not keep_document and packet.resume_id != record.resume_id:
                 connection.execute("DELETE FROM resumes WHERE id = ?", (str(packet.resume_id),))
             record.application_packet = None
 
@@ -1014,14 +1019,15 @@ class Store:
     def record_submission(self, connection, record: SavedJob, now: datetime, *, source: str = "user",
                           reference: str | None = None):
         record.applied_at = now
+        experiment_group = assigned_arm(connection, record.id)
         packet = record.application_packet
         if packet and packet.state == "awaiting_confirmation":
             packet.state = "confirmed"
             packet.confirmation_reference = reference
             record.resume_id = packet.resume_id
         else:
-            self.remove_packet_draft(connection, record)
-        self.capture_snapshot(connection, record, now)
+            self.remove_packet_draft(connection, record, keep_document=experiment_group is not None)
+        self.capture_snapshot(connection, record, now, experiment_group=experiment_group)
         details = {}
         if record.resume_id:
             details["resume_id"] = str(record.resume_id)
@@ -1046,7 +1052,7 @@ class Store:
             (str(event.id), str(identifier) if identifier else None, kind, now.isoformat(), source, dumps(event.details)),
         )
 
-    def capture_snapshot(self, connection, record: SavedJob, now: datetime):
+    def capture_snapshot(self, connection, record: SavedJob, now: datetime, *, experiment_group: ResumeArm | None):
         score_row = connection.execute("SELECT payload FROM application_scoring WHERE application_id = ?", (str(record.id),)).fetchone()
         market = next((item for item in self.market_records(connection) if item.id == record.market_id), None)
         posting = self.posting(record)
@@ -1071,6 +1077,7 @@ class Store:
             sponsorship_status=record.sponsorship_status, match_score=record.score, priority=record.priority,
             profile_revision=revision,
             scoring=ScoreContext.model_validate_json(score_row[0]) if score_row else None, resume_id=record.resume_id,
+            experiment_group=experiment_group,
             market_name=market.name if market else None,
             market_preferences=market.preferences.model_dump(mode="json") if market else None,
         )

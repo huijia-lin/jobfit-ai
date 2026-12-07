@@ -31,6 +31,10 @@ are UTC and the API serializes amounts as decimal strings.
 | `POST /jobs/{id}/confirm-receipt` | Checks visible confirmation `url` and `text` against the pending posting, then records a single submission event. |
 | `POST /jobs/{id}/cancel-application` | Requires `confirmed_not_submitted: true` to reopen a draft. |
 | `POST /jobs/{id}/applied` | Records submission. Repeats preserve the original timestamp. |
+| `GET, POST /jobs/{id}/resume-experiment` | Returns the assignment or null. POST requires `confirmed_eligible_and_intend_to_apply: true`, a pre-submission record with a stable identifier, and a confirmed profile. Retrying returns the same assignment. |
+| `GET /jobs/{id}/resume-experiment/generic-resume` | Downloads the generic DOCX generated from confirmed facts at enrollment. |
+| `POST /jobs/{id}/resume-experiment/submission` | After submission is recorded, takes `variant` (`generic`, `tailored`, `other`, or `unknown`) and optional `resume_id`. The ID must identify a stored version of that variant for the posting. Identical retries reuse the latest confirmation. |
+| `GET /experiments/resume-strategy?market_id=...` | Returns 30-day results by assigned arm, including immature counts and, when both arms are mature, interview rate difference and Newcombe 95% interval. The optional filter uses the market captured at assignment. |
 | `POST /jobs/duplicates` | Takes `{ job, track }` and returns outcome, method and any matched application. `track` defaults to false. |
 | `GET /jobs/duplicate-stats?market_id=...` | Returns detection counts, optionally scoped to a market. |
 | `POST /jobs/{id}/merge` | Takes `duplicate_id` and `confirmed: true`. The path identifies the surviving record. |

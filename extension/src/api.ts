@@ -1,4 +1,5 @@
-import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
+  ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -99,6 +100,15 @@ export const api = {
   updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
   setStage: (id: string, stage: Stage) => json<SavedJob>("/jobs/" + id, payload("PATCH", { stage })),
   markApplied: (id: string) => json<SavedJob>("/jobs/" + id + "/applied", { method: "POST" }),
+  experimentAssignment: (id: string) => json<ExperimentAssignment | null>("/jobs/" + id + "/resume-experiment"),
+  enrollExperiment: (id: string) => json<ExperimentAssignment>("/jobs/" + id + "/resume-experiment",
+    payload("POST", { confirmed_eligible_and_intend_to_apply: true })),
+  recordExperimentSubmission: (id: string, submission: ExperimentSubmission) => json<ExperimentAssignment>(
+    "/jobs/" + id + "/resume-experiment/submission", payload("POST", submission)),
+  downloadGenericResume: async (id: string) => download(
+    await request("/jobs/" + id + "/resume-experiment/generic-resume"), "jobfit-generic-resume.docx"),
+  experimentReport: (marketId: string) => json<ExperimentReport>(
+    "/experiments/resume-strategy" + (marketId ? "?market_id=" + encodeURIComponent(marketId) : "")),
   reviewIntake: (id: string) => json<SavedJob>("/jobs/" + id + "/review-intake", { method: "POST" }),
   downloadApplicationDraft: async (id: string) =>
     download(await request("/jobs/" + id + "/application-draft"), "jobfit-application-draft.docx"),

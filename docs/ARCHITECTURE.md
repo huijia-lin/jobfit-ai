@@ -42,6 +42,8 @@
 | `application_scoring` | Attached scoring context with version identifiers and required and optional skill coverage. |
 | `application_events` | Timestamped local events with provenance, indexed by application UUID and time. |
 | `application_snapshots` | Application-time feature payloads, including the original application ID. |
+| `resume_experiment_assignments` | One opt-in, pre-submission assignment per posting, with unique hashes of strong identifiers, frozen market and category, baseline match score and a generic Word reference. |
+| `resume_experiment_submissions` | Append-only user attestations of the variant actually submitted and the stored Word version when known. |
 | `screening_policy` | Singleton with the current weight vector and decision thresholds. |
 | `screening_snapshots` | Append-only evaluations for saved applications. Contains posting, SHA-256 of the exact JD, profile revision, rubric/provider/prompt versions, policy, market preferences, requirement evidence IDs, dimension ratings and eligibility result. |
 | `screening_decisions` | Append-only choices attached to the assessment the user saw. An identical immediate retry returns the existing decision. |
@@ -58,6 +60,24 @@ Tracked checks record view and duplicate events. Generated resumes and analyses 
 before a posting is saved. Outcomes come from user-entered milestones or status transitions, with
 distinct provenance. Application deletion removes linked history and generated documents. Workspace
 deletion also removes unlinked activity and observation counts.
+
+### Resume strategy experiment
+
+Enrollment checks for an existing assignment, a prior application and stable posting identifiers.
+The independent 50/50 draw and generic Word version are written in one transaction. The existing
+tailored Word workflow stays available in both arms. The first submission snapshot captures the
+assigned arm. Receipt verification and document generation cannot infer what file was attached.
+Users report their actual variant after applying, and corrections append attestations. Duplicate
+merges must be completed before enrollment. Application deletion cascades to experiment data.
+Profile deletion removes stored Word documents and clears document references on experiment records.
+The manual submission path retains an enrolled posting's prepared version for later attestation.
+
+The primary outcome is the first recorded interview invitation during the 30 days after assignment
+and on or after recorded submission. Mature assignments remain in their assigned arm after
+non-submission or crossover. The report uses the frozen assignment market and combines Wilson
+score bounds using Newcombe's interval for the difference in proportions. These intervals assume
+independent opportunities. The synthetic replay demonstrates the estimator and an offline CUPED
+adjustment with a baseline feature generated before assignment.
 
 ### Screening migration and temporal integrity
 

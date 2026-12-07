@@ -377,6 +377,36 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     expect(originalScreen.snapshot.id).toBe(earlier.snapshot_id);
     await expect(panel.getByText("Saved to Tracker", { exact: true })).toBeVisible();
 
+    const experimentPosting = {
+      title: "Fictional Experiment Analyst", company: "Example Experiment Co.", location: "Seattle, WA",
+      requisition_id: "AB-201", description: "Use Python and SQL to maintain synthetic data quality reports.",
+    };
+    const experimentRecord = await request.post("/api/jobs", { data: experimentPosting });
+    expect(experimentRecord.status()).toBe(201);
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    const trackerRecord = panel.locator("article.tracked").filter({ hasText: experimentPosting.title });
+    await expect(trackerRecord).toBeVisible();
+    await trackerRecord.getByRole("button", { name: "View application" }).click();
+    await panel.getByText("Resume A/B experiment", { exact: true }).click();
+    await panel.getByRole("checkbox", { name: /I meet the eligibility requirements/ }).check();
+    await panel.getByRole("button", { name: "Randomly assign resume strategy" }).click();
+    await expect(panel.getByText(/Assigned strategy/)).toBeVisible();
+    const genericFile = panel.waitForEvent("download");
+    await panel.getByRole("button", { name: "Download generic Word resume" }).click();
+    expect((await genericFile).suggestedFilename()).toBe("jobfit-generic-resume.docx");
+    await trackerRecord.getByRole("button", { name: "Mark as Applied", exact: true }).click();
+    await panel.getByLabel("Submitted resume variant").selectOption("generic");
+    const versionSelector = panel.getByLabel("Submitted resume version");
+    await expect(versionSelector.locator("option")).toHaveCount(2);
+    await versionSelector.selectOption({ index: 1 });
+    await panel.getByRole("button", { name: "Save submitted resume" }).click();
+    await expect(panel.getByText(/Recorded · Generic resume · /)).toBeVisible();
+    await panel.getByText("Resume A/B results", { exact: true }).click();
+    await expect(panel.getByText(/1 still observing/)).toBeVisible();
+    await panel.getByRole("combobox", { name: "Market filter" }).selectOption("hk");
+    await panel.getByText("Resume A/B results", { exact: true }).click();
+    await expect(panel.getByText(/0 still observing/)).toHaveCount(2);
+
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();
     await expect(panel.getByText("Offline", { exact: true })).toBeVisible();

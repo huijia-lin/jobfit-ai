@@ -88,10 +88,16 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   versus direct application, score range, and resume version. Measure time to response and API cost
   per application and interview. Keep pending records distinct from explicit rejections. Define
   comparable observation windows and document right censoring, missing values and denominators.
-- Randomize eligible, comparable opportunities into one experiment arm before submission. Record
-  assignment and treatment version. Compare generic versus tailored resumes, summary strategies,
-  technical versus business positioning, and versioned analysis algorithms or prompts. Never submit
-  twice to one requisition for a test.
+- The opt-in resume strategy experiment now assigns eligible postings to generic or tailored resumes
+  before submission. It logs the actual version independently and reports 30-day outcomes by assigned
+  arm. The public report uses synthetic data with a known effect and an offline CUPED demonstration.
+- Extend experiments to summary strategies, technical versus business positioning, and versioned
+  scoring algorithms or prompts. Add power planning, stratified randomization and prespecified
+  subgroup estimates before using results to guide choices. Keep one submission per requisition.
+- Evaluate CUPED with real pre-assignment covariates when their predictive relationship can be tested.
+  For observational comparisons, consider propensity score matching with overlap and balance diagnostics.
+  Use difference-in-differences for phased rollouts with a credible comparison cohort and enough pre-period data.
+  Report heterogeneous treatment effects only where sample size and the design support them.
 - Evaluate interview probability and calibration, Bayesian conversion estimates, feature importance,
   survival models, recommendations, and adaptive application strategy. Start with shared models and
   market features. Evaluate market-specific models when market-level validation data is adequate.

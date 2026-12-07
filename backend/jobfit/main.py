@@ -18,6 +18,7 @@ from .assistance import ApplicationConflict
 from .automation import automation_router
 from .config import Settings
 from .data_health import DataHealth, MeteredLLM, UsageBudgetExceeded, data_health_router
+from .experiments import experiment_router
 from .gmail import GmailClient
 from .h1b import MAX_H1B_UPLOAD, h1b_router
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
@@ -81,6 +82,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app.include_router(agent.router())
     app.include_router(h1b_router(store))
     app.include_router(data_health_router(data_health))
+    app.include_router(experiment_router(store))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
         data_health,
