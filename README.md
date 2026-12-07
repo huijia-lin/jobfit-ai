@@ -47,6 +47,8 @@ Reading a confirmed duplicate opens its Tracker record and any saved resume revi
 has changed, choose **Update snapshot & reanalyze** to replace the saved posting. Possible duplicates
 remain separate until reviewed. Quick Fit shows the market used for screening, including explicit
 remote country labels such as **Remote - US**. An unknown or ambiguous market can be set in Workspace.
+Use **Refresh Quick Fit** on an older Tracker entry to save current market detection and append a
+new assessment to the same entry. Earlier assessments remain in its history.
 
 ## Evidence-grounded screening
 
@@ -216,8 +218,9 @@ It supports Demo Mode and sends newly discovered jobs to the Tracker review queu
    Strong Apply recommendation, confirmed evidence and no unresolved hard requirement gets a Word draft. In **Tracker → Application prep**,
    open the record and choose **Download prepared resume**. To tailor it further, review the
    evidence in Workspace and export your edited selection. After review changes, the Tracker shows
-   **Draft needs update** until a new Word file is exported from the current review. Prepared drafts
-   from older screening versions need a fresh analysis before approval.
+   **Draft needs update** until a new Word file is exported from the current review. Changes to the
+   profile, screening policy or market settings require fresh analysis before an unapproved draft
+   can be downloaded or approved.
 2. After reviewing the file, check the review box and choose **Approve draft for application**.
    The posting stays unsubmitted while you open the employer’s form. On a recognized form within
    the HTTPS posting path, **Fill confirmed contact fields on this tab** can fill empty email or

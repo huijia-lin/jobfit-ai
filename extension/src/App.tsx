@@ -325,7 +325,8 @@ export default function App() {
       await analyzePosting(toJob(record), record);
       return;
     }
-    setScreening(prior ?? await api.quickScreen(toJob(record)));
+    if (prior) setScreening(prior);
+    else await quickPosting(toJob(record), record);
   }
 
   async function analyzeCurrentPosting() {
@@ -341,14 +342,34 @@ export default function App() {
     } : null;
   }
 
+  async function refreshWorkspaceRecord(id: string): Promise<SavedJob> {
+    const records = await api.jobs();
+    const record = records.find((item) => item.id === id);
+    if (!record) throw new Error("This posting was removed from Tracker.");
+    setJobs(records);
+    replace(record);
+    setLinkedId(record.id);
+    setJob(toJob(record));
+    return record;
+  }
+
+  async function quickPosting(posting: Job, record?: SavedJob) {
+    const screened = await api.quickScreen(posting, record?.id);
+    if (record) {
+      const refreshed = await refreshWorkspaceRecord(record.id);
+      if (!sameJob(record, refreshed)) setAnalysis(null);
+    }
+    setScreening(screened);
+  }
+
   async function analyzePosting(posting: Job, record?: SavedJob) {
     const analyzed = await api.analyze(posting, record?.id);
-    const review = record ? await api.resumeReview(record.id) : null;
+    const refreshed = record ? await refreshWorkspaceRecord(record.id) : undefined;
+    const review = refreshed ? await api.resumeReview(refreshed.id) : null;
     setAnalysis(analyzed, review?.draft.analysis_key === analyzed.review_key ? review.draft : undefined);
     if (analyzed.screening) {
-      setScreening(record ? await latestScreening(record) : { result: analyzed.screening, snapshot_id: null, decision: null });
+      setScreening(refreshed ? await latestScreening(refreshed) : { result: analyzed.screening, snapshot_id: null, decision: null });
     }
-    if (record) setJobs(await api.jobs());
   }
 
   async function saveWorkspace(discovered = false) {
@@ -455,7 +476,7 @@ export default function App() {
             if (resumeOnboarding || (!profile && ready)) {
               setView("job");
               setResumeOnboarding(false);
-              if (ready && !captureNeedsReview) setScreening(await api.quickScreen(job, matching?.id));
+              if (ready && !captureNeedsReview) await quickPosting(job, matching);
             }
             notify("Profile confirmed and saved.");
           })}
@@ -525,7 +546,7 @@ export default function App() {
             if (!needsReview) await screenCaptured(posting, Boolean(profile));
           })}
           onQuick={() => void run("Checking fit locally…", async () => {
-            if (linked) setScreening(await api.quickScreen(job, matching?.id));
+            if (linked) await quickPosting(job, matching);
             else await screenCaptured(job, Boolean(profile));
           })}
           onCheck={() => void run("Checking local applications…", async () => {

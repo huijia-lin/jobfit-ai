@@ -1,5 +1,6 @@
 from io import BytesIO
 
+import pytest
 from docx import Document
 
 
@@ -157,3 +158,40 @@ def test_cancel_and_manual_confirmation_preserve_correct_version(client, corpus,
     assert applied["application_packet"]["state"] == "confirmed"
     assert applied["resume_id"] == record["resume_id"]
     assert client.get(prefix + "/events").json()[0]["source"] == "user"
+
+
+@pytest.mark.parametrize("changed_input", ["market", "policy"])
+def test_draft_status_download_and_approval_agree_after_screening_settings_change(client, corpus, confirmed, changed_input):
+    job = {**eligible_posting(corpus), "location": "Seattle, WA"}
+    identifier = prepare(client, job)
+    path = f"/api/jobs/{identifier}"
+    original = find_job(client, identifier)["application_packet"]
+    assert not find_job(client, identifier)["draft_needs_update"]
+    if changed_input == "market":
+        market = next(item for item in client.get("/api/markets").json() if item["id"] == "us")
+        market["preferences"]["resume_emphasis"] = "project"
+        assert client.put("/api/markets/us", json=market).status_code == 200
+    else:
+        policy = client.get("/api/screening/policy").json()
+        policy["minimum"] = 4.0
+        assert client.put("/api/screening/policy", json=policy).status_code == 200
+
+    assert find_job(client, identifier)["draft_needs_update"]
+    download = client.get(path + "/application-draft")
+    approval = client.post(path + "/start-application", json={"confirmed": True, "resume_id": original["resume_id"]})
+    assert download.status_code == approval.status_code == 409
+    assert download.json() == approval.json() and "Screening inputs changed" in download.json()["detail"]
+
+    assert client.post("/api/analysis", params={"application_id": identifier}, json=job).status_code == 200
+    refreshed = find_job(client, identifier)
+    assert not refreshed["draft_needs_update"]
+    fresh_id = refreshed["application_packet"]["resume_id"]
+    assert fresh_id != original["resume_id"]
+    current = client.get(path + "/application-draft")
+    assert current.status_code == 200
+    assert client.post(path + "/start-application", json={"confirmed": True, "resume_id": fresh_id}).status_code == 200
+    policy = client.get("/api/screening/policy").json()
+    policy["minimum"] = 4.25
+    assert client.put("/api/screening/policy", json=policy).status_code == 200
+    assert not find_job(client, identifier)["draft_needs_update"]
+    assert client.get(path + "/application-draft").content == current.content

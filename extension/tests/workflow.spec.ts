@@ -346,6 +346,37 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByRole("heading", { name: "Possible duplicate" })).toBeVisible();
     await expect(panel.getByRole("button", { name: "Save Job", exact: true })).toBeVisible();
 
+    const oldMarketPosting = {
+      title: "Synthetic Regional Planner", company: "Fictional Market Labs", location: "Remote - SG",
+      description: "Required skills\nPython and SQL\nApplicants must already be authorized to work in Singapore.\nVisa sponsorship is available.",
+    };
+    const older = await (await request.post("/api/jobs", { data: oldMarketPosting })).json();
+    expect(older.market_id).toBeNull();
+    const historyPath = "/api/jobs/" + older.id + "/screenings";
+    const earlier = await (await request.post("/api/screening?application_id=" + older.id, { data: oldMarketPosting })).json();
+    expect(earlier.result.recommendation).toBe("verify_first");
+    await panel.getByRole("button", { name: "Markets", exact: true }).click();
+    await panel.getByRole("button", { name: "Add market", exact: true }).click();
+    await panel.getByLabel("Market ID", { exact: true }).fill("sg");
+    await panel.getByLabel("Market name", { exact: true }).fill("Singapore");
+    await panel.getByLabel("Country or region code", { exact: true }).fill("SG");
+    await panel.locator("label.field").filter({ hasText: "Work authorization" }).locator("select").selectOption("not_authorized");
+    await panel.getByRole("button", { name: "Save market preferences" }).click();
+    await expect(panel.getByText("Market preferences saved.")).toBeVisible();
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("combobox", { name: "Market filter" }).selectOption("");
+    const oldRecord = panel.locator("article.tracked").filter({ hasText: oldMarketPosting.title });
+    await expect(oldRecord).toBeVisible();
+    await oldRecord.getByRole("button", { name: "View application" }).click();
+    await panel.getByRole("button", { name: "Open in workspace" }).click();
+    await panel.getByRole("button", { name: "Refresh Quick Fit" }).click();
+    await expect(panel.getByText("Detected market · Singapore", { exact: true })).toBeVisible();
+    await expect(panel.locator(".screening").getByText("Ineligible", { exact: true })).toBeVisible();
+    const [currentScreen, originalScreen] = await (await request.get(historyPath)).json();
+    expect(currentScreen.snapshot.posting.market_id).toBe("sg");
+    expect(originalScreen.snapshot.id).toBe(earlier.snapshot_id);
+    await expect(panel.getByText("Saved to Tracker", { exact: true })).toBeVisible();
+
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();
     await expect(panel.getByText("Offline", { exact: true })).toBeVisible();

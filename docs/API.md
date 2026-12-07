@@ -26,7 +26,7 @@ are UTC and the API serializes amounts as decimal strings.
 | `DELETE /h1b/datasets/{year}` | Removes an imported fiscal year and its employer rows. |
 | `POST /h1b/lookup` | Takes a Job, resolves its market, and looks up the employer locally. Returns null outside the U.S. Returns coverage, identity confidence via the status, and any reported annual counts. |
 | `POST /jobs/{id}/review-intake` | Marks an automation-created record reviewed without marking it applied. |
-| `GET /jobs/{id}/application-draft` | Downloads the prepared or pinned Word draft. Stale unapproved review versions return 409. |
+| `GET /jobs/{id}/application-draft` | Downloads the prepared or pinned Word draft. An unapproved draft uses the same freshness checks as approval and returns 409 when stale. |
 | `POST /jobs/{id}/start-application` | Requires `confirmed: true` and the reviewed `resume_id`. Checks duplicates and records a pending submission. |
 | `POST /jobs/{id}/confirm-receipt` | Checks visible confirmation `url` and `text` against the pending posting, then records a single submission event. |
 | `POST /jobs/{id}/cancel-application` | Requires `confirmed_not_submitted: true` to reopen a draft. |
@@ -51,6 +51,9 @@ may remain unknown. A strong duplicate on creation returns 409 with a duplicate 
 or stale profiles return 409 where required. Invalid drafts return 422 without echoing inputs.
 Provider failures return 502 with a configuration-safe message. Word export requires at least one
 included confirmed entry beyond contact details.
+Both analysis endpoints return 404 for a missing linked application and 409 for edits that must be
+saved first. Omitted optional Job fields inherit saved values. Current market detection can enrich
+an older record in the same transaction that attaches the assessment.
 When the daily OpenAI budget is exhausted, new provider calls return 429 with `Retry-After` and
 `resets_at`. Repeated invalid n8n credentials can also return 429 with `Retry-After`.
 

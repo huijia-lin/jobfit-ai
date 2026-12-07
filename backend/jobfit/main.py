@@ -188,10 +188,21 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
             raise HTTPException(409, "Confirm and save a candidate profile first.")
         return profile
 
+    def screening_input(job: Job, application_id: UUID | None) -> Job:
+        if application_id is None:
+            return job
+        posting = store.screening_input(job, application_id)
+        if posting is None:
+            raise HTTPException(404, "Application not found.")
+        return posting
+
     @app.post("/api/analysis")
     def analyze_job(job: Job, application_id: UUID | None = None) -> Analysis:
-        run = analyzer.prepare(job, require_profile())
-        if not store.save_analysis(run, application_id):
+        run = analyzer.prepare(screening_input(job, application_id), require_profile())
+        saved = store.save_analysis(run, application_id)
+        if saved is None:
+            raise HTTPException(404, "Application not found.")
+        if not saved:
             raise HTTPException(409, "The profile changed during analysis. Analyze the job again.")
         return run.result
 
@@ -205,7 +216,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
 
     @app.post("/api/screening")
     def quick_screen(job: Job, application_id: UUID | None = None) -> ScreeningView:
-        posting, result, prefs = analyzer.quick(job, require_profile())
+        posting, result, prefs = analyzer.quick(screening_input(job, application_id), require_profile())
         view = store.save_quick_screening(posting, result, prefs, application_id)
         if view is None:
             raise HTTPException(404, "Application not found.")

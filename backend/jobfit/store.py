@@ -319,6 +319,7 @@ class Store:
 
     def jobs(self) -> list[SavedJob]:
         with self.connect() as connection:
+            connection.execute("BEGIN")
             invitations: dict[str, list[datetime]] = {}
             for application_id, received in connection.execute(
                 "SELECT application_id, received_at FROM gmail_invitations WHERE state = 'linked' ORDER BY received_at"
@@ -330,6 +331,7 @@ class Store:
 
     def view_application(self, record: SavedJob) -> SavedJob:
         with self.connect() as connection:
+            connection.execute("BEGIN")
             invites = connection.execute(
                 "SELECT received_at FROM gmail_invitations WHERE application_id = ? AND state = 'linked' ORDER BY received_at",
                 (str(record.id),),
@@ -337,15 +339,25 @@ class Store:
             record = self.with_interviews(record, [datetime.fromisoformat(row[0]) for row in invites])
             return self.with_draft_status(connection, record, self.profile_revision(connection))
 
-    @staticmethod
-    def with_draft_status(connection, record: SavedJob, profile_revision: UUID | None) -> SavedJob:
-        packet = record.application_packet
-        if packet and packet.state == "draft_ready":
-            row = connection.execute("SELECT json_extract(payload, '$.result.rubric_version') FROM screening_snapshots "
-                                     "WHERE id = ? AND application_id = ?", (str(packet.screening_id), str(record.id))).fetchone()
-            record.draft_needs_update = (packet.profile_revision != profile_revision or not row or row[0] != RUBRIC_VERSION
-                                         or not Store.matches_resume_review(connection, record.id, packet))
+    def with_draft_status(self, connection, record: SavedJob, profile_revision: UUID | None) -> SavedJob:
+        record.draft_needs_update = self.draft_issue(connection, record, profile_revision) is not None
         return record
+
+    def draft_issue(self, connection, record: SavedJob, profile_revision: UUID | None) -> str | None:
+        packet = record.application_packet
+        if not packet or packet.state != "draft_ready":
+            return None
+        if packet.profile_revision != profile_revision:
+            return "Your profile changed. Analyze the posting again to refresh the draft."
+        row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
+                                 (str(packet.screening_id), str(record.id))).fetchone() if packet.screening_id else None
+        snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
+        if (record.priority not in {"A", "S"} or not snapshot
+                or not self.saved_screening_is_current(connection, record, snapshot, profile_revision)):
+            return "Screening inputs changed. Analyze the posting again to refresh the prepared draft."
+        if not self.matches_resume_review(connection, record.id, packet):
+            return "The resume review changed. Export the latest reviewed Word file first."
+        return None
 
     @staticmethod
     def with_interviews(record: SavedJob, received: list[datetime]) -> SavedJob:
@@ -390,6 +402,19 @@ class Store:
         markets = self.markets()
         job = locate_market(enrich(job), markets)
         return job, next((market for market in markets if market.id == job.market_id), None)
+
+    def screening_input(self, job: Job, identifier: UUID) -> Job | None:
+        with self.connect() as connection:
+            connection.execute("BEGIN")
+            record = self.get_application(connection, identifier)
+            if record is None:
+                return None
+            stored = self.posting(record)
+            # Older clients may omit tracking metadata from the analysis request.
+            candidate = stored.model_copy(update=job.model_dump(include=job.model_fields_set))
+            if self.market_job(connection, stored) != self.market_job(connection, candidate):
+                raise ApplicationConflict("Save the updated posting before attaching a screening result.")
+            return candidate
 
     def application_market(self, identifier: UUID) -> Market | None:
         with self.connect() as connection:
@@ -639,11 +664,34 @@ class Store:
         return ScreeningView(result=result, snapshot_id=snapshot.id)
 
     def current_screening_inputs(self, connection, result: ScreeningResult, job: Job, preferences: dict | None) -> bool:
+        return (self.profile_revision(connection) == result.profile_revision
+                and self.screening_rules_match(connection, result, job, preferences))
+
+    def screening_rules_match(self, connection, result: ScreeningResult, job: Job, preferences: dict | None) -> bool:
         market = next((item for item in self.market_records(connection) if item.id == job.market_id), None)
         current_preferences = market.preferences.model_dump(mode="json") if market else None
-        return (result.rubric_version == RUBRIC_VERSION and self.profile_revision(connection) == result.profile_revision
-                and self.read_screening_policy(connection) == result.policy
+        return (result.rubric_version == RUBRIC_VERSION and self.read_screening_policy(connection) == result.policy
                 and current_preferences == preferences)
+
+    def saved_screening_is_current(self, connection, record: SavedJob, snapshot: ScreeningSnapshot,
+                                   profile_revision: UUID | None) -> bool:
+        posting = self.posting(record)
+        return (snapshot.result.profile_revision == profile_revision and snapshot.posting == posting
+                and self.market_job(connection, posting) == posting
+                and self.screening_rules_match(connection, snapshot.result, posting, snapshot.market_preferences))
+
+    def align_saved_posting(self, connection, record: SavedJob, job: Job, now: datetime) -> SavedJob:
+        stored = self.posting(record)
+        if stored == job:
+            return record
+        if self.market_job(connection, stored) != job:
+            raise ApplicationConflict("Save the updated posting before attaching a screening result.")
+        if record.application_packet and record.application_packet.state == "awaiting_confirmation":
+            raise ApplicationConflict("Resolve the pending submission before refreshing the saved posting.")
+        record = record.model_copy(update={**job.model_dump(), "score": None, "priority": None, "updated_at": now})
+        connection.execute("DELETE FROM application_scoring WHERE application_id = ?", (str(record.id),))
+        self.write_application(connection, record)
+        return record
 
     def save_quick_screening(self, job: Job, result: ScreeningResult, preferences: dict | None, identifier: UUID | None):
         with self.connect(write=identifier is not None) as connection:
@@ -654,23 +702,24 @@ class Store:
             record = self.get_application(connection, identifier)
             if record is None:
                 return None
-            if self.posting(record) != job:
-                raise ApplicationConflict("Save the updated posting before attaching a screening result.")
-            return self.persist_screening(connection, record, job, result, preferences, datetime.now(UTC))
+            now = datetime.now(UTC)
+            record = self.align_saved_posting(connection, record, job, now)
+            return self.persist_screening(connection, record, job, result, preferences, now)
 
     def screening_history(self, identifier: UUID, *, latest: bool = False):
         with self.connect() as connection:
+            connection.execute("BEGIN")
             record = self.get_application(connection, identifier)
             if record is None:
                 return None
             now = datetime.now(UTC)
             rows = self.screening_rows(connection, identifier)
             snapshots = [ScreeningSnapshot.model_validate_json(row[0]) for row in (rows.fetchmany(1) if latest else rows)]
+            profile_revision = self.profile_revision(connection) if latest else None
             return [ScreeningHistoryEntry(snapshot=item, decisions=[ScreeningDecision.model_validate_json(row[0])
                      for row in self.decision_rows(connection, item.id, now)],
-                     is_current=(self.posting(record) == item.posting and self.current_screening_inputs(
-                         connection, item.result, item.posting, item.market_preferences,
-                     )) if latest else None) for item in snapshots]
+                     is_current=self.saved_screening_is_current(connection, record, item, profile_revision)
+                     if latest else None) for item in snapshots]
 
     def record_screening_decision(self, identifier: UUID, request: ScreeningDecisionInput):
         with self.connect(write=True) as connection:
@@ -679,9 +728,8 @@ class Store:
             if record is None:
                 return None
             snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
-            if not snapshot or snapshot.id != request.screening_id or self.posting(record) != snapshot.posting or not (
-                self.current_screening_inputs(connection, snapshot.result, snapshot.posting, snapshot.market_preferences)
-            ):
+            if (not snapshot or snapshot.id != request.screening_id
+                    or not self.saved_screening_is_current(connection, record, snapshot, self.profile_revision(connection))):
                 raise ApplicationConflict("Run a fresh screening on this saved posting before recording a decision.")
             now = datetime.now(UTC)
             prior = self.decision_rows(connection, snapshot.id, now).fetchone()
@@ -709,15 +757,17 @@ class Store:
         profile = Store.read_profile(connection)
         return profile.revision if profile else None
 
-    def save_analysis(self, run: AnalysisRun, identifier: UUID | None) -> bool:
+    def save_analysis(self, run: AnalysisRun, identifier: UUID | None) -> bool | None:
         with self.connect(write=True) as connection:
             if self.profile_revision(connection) != run.result.profile_revision:
                 return False
             if run.result.screening and not self.current_screening_inputs(connection, run.result.screening, run.job, run.market_preferences):
                 raise ApplicationConflict("Screening preferences changed during analysis. Analyze again.")
             record = self.get_application(connection, identifier) if identifier else None
-            if record and (record.description != run.job.description or record.market_id != run.job.market_id):
-                record = None
+            if identifier and record is None:
+                return None
+            if record:
+                record = self.align_saved_posting(connection, record, run.job, datetime.now(UTC))
             self.persist_analysis(connection, run, record)
             return True
 
@@ -883,14 +933,14 @@ class Store:
 
     def packet_document(self, identifier: UUID) -> bytes | None:
         with self.connect() as connection:
+            connection.execute("BEGIN")
             record = self.get_application(connection, identifier)
             if record is None or record.application_packet is None:
                 return None
             packet = record.application_packet
-            if packet.state == "draft_ready" and self.profile_revision(connection) != packet.profile_revision:
-                raise ApplicationConflict("Your profile changed. Analyze the posting again to refresh the draft.")
-            if packet.state == "draft_ready" and self.with_draft_status(connection, record, packet.profile_revision).draft_needs_update:
-                raise ApplicationConflict("The prepared draft is out of date. Reopen the resume review and export the reviewed Word file.")
+            issue = self.draft_issue(connection, record, self.profile_revision(connection))
+            if issue:
+                raise ApplicationConflict(issue)
             row = connection.execute("SELECT document FROM resumes WHERE id = ?", (str(packet.resume_id),)).fetchone()
             return row[0] if row else None
 
@@ -902,19 +952,11 @@ class Store:
             packet = record.application_packet
             if record.applied_at or record.stage not in {Stage.DISCOVERED, Stage.SAVED, Stage.RESUME_GENERATED}:
                 raise ApplicationConflict("The application is already submitted or closed.")
-            if not packet or packet.state != "draft_ready" or packet.resume_id != request.resume_id or (
-                record.priority not in {"A", "S"} or self.profile_revision(connection) != packet.profile_revision
-            ):
+            if not packet or packet.state != "draft_ready" or packet.resume_id != request.resume_id:
                 raise ApplicationConflict("Review the latest eligible draft before preparing the submission.")
-            if not self.matches_resume_review(connection, identifier, packet):
-                raise ApplicationConflict("The resume review changed. Export the latest reviewed Word file before approving it.")
-            row = connection.execute("SELECT payload FROM screening_snapshots WHERE id = ? AND application_id = ?",
-                                     (str(packet.screening_id), str(identifier))).fetchone() if packet.screening_id else None
-            snapshot = ScreeningSnapshot.model_validate_json(row[0]) if row else None
-            if not snapshot or snapshot.posting != self.posting(record) or not self.current_screening_inputs(
-                connection, snapshot.result, snapshot.posting, snapshot.market_preferences,
-            ):
-                raise ApplicationConflict("Screening inputs changed. Analyze the posting again before approving the draft.")
+            issue = self.draft_issue(connection, record, self.profile_revision(connection))
+            if issue:
+                raise ApplicationConflict(issue)
             if not record.url or record.url.scheme != "https":
                 raise ApplicationConflict("Add the verified HTTPS posting URL and analyze the job again.")
             others = [

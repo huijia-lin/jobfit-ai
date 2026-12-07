@@ -76,12 +76,16 @@ Startup adds the three screening tables and their indexes with `CREATE IF NOT EX
 profile, application and resume records remain readable. Legacy application snapshots and draft
 packets default to having no screening reference. Historical evaluations are created on the first
 new screening of a saved application. A local preview can run before saving the posting.
+Quick Fit and deep analysis can update derived metadata on the same Tracker entry when its saved
+content normalizes to the same posting. The update and new screening snapshot share a transaction.
+Previous screening and application-time snapshots retain the original data.
 
 Non-identical scoring runs append snapshots. Exact retries of the latest run reuse its snapshot.
 Recorded skips and overrides append decisions to the applicable evaluation. Applying pins a
 screening visible at that time and the latest prior decision for the same posting and profile.
 Assisted submission prefers the version attached to the approved document. Changes to profile,
-policy or market preferences require reanalysis before approving a newly prepared draft. Later
+policy or market preferences make an unapproved draft stale in Tracker, download and approval.
+Those paths share the same freshness checks. Later
 recruiter responses, interview progression, rejections and offers append UTC outcome events
 independently. Analytics should use observation windows anchored to the application timestamp.
 

@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Blocked stale prepared Word downloads and approvals after resume review edits. Kept approved files
-  pinned for receipt verification while new reviews remain editable.
+- Refreshed market detection and screening on older Tracker entries while preserving their history.
+- Used the same draft freshness rules in Tracker, Word download and approval after profile, review,
+  screening policy or market changes. Approved Word files remain pinned while awaiting confirmation.
 - Resolved definite duplicates to their saved record and resume review on capture. Added visible market
   labels and detection of explicit country codes in remote postings.
 
@@ -40,7 +41,7 @@
 - Added reviewed A/S application drafts, optional email and phone prefill, and receipt-based Tracker
   updates that preserve the approved resume version and submission provenance.
 
-Verification passed 80 Pytest cases, 3 Playwright cases, the production extension build, and an
+Verification passed 84 Pytest cases, 3 Playwright cases, the production extension build, and an
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
 in all 13 synthetic cases. All tests use synthetic data.
 

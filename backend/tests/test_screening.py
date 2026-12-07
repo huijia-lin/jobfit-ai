@@ -1,3 +1,4 @@
+import re
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -224,3 +225,36 @@ def test_remote_market_aliases_respect_ambiguity_and_explicit_corrections(client
         ("Remote - US", {"market_confirmed": True}, None), ("Remote", {}, None),
     ]:
         assert quick(client, {**job, "location": location, **extras})["result"]["market_id"] == expected
+
+
+@pytest.mark.parametrize("endpoint", ["/api/screening", "/api/analysis"])
+def test_refresh_links_new_market_inference_to_the_same_record(client, confirmed, monkeypatch, endpoint):
+    market = next(item for item in client.get("/api/markets").json() if item["id"] == "us")
+    market["preferences"]["authorization"] = "not_authorized"
+    assert client.put("/api/markets/us", json=market).status_code == 200
+    job = posting("Required skills\nPython and SQL\nVisa sponsorship is available.\n"
+                  "Applicants must already be authorized to work in the United States.",
+                  location="Remote - US")
+    with monkeypatch.context() as previous:
+        previous.setattr("jobfit.markets.REMOTE_COUNTRY", re.compile(r"(?!)"))
+        record = client.post("/api/jobs", json={**job, "notes": "Keep this note."}).json()
+        assert record["market_id"] is None
+        old = quick(client, job, record["id"])
+        assert old["result"]["recommendation"] == "verify_first"
+
+    path = f"/api/jobs/{record['id']}/screenings"
+    assert not client.get(path, params={"latest": True}).json()[0]["is_current"]
+    request = {"application_id": record["id"]}
+    refreshed = client.post(endpoint, params=request, json=job)
+    assert refreshed.status_code == 200, refreshed.text
+    fresh, historic = client.get(path).json()
+    assert fresh["snapshot"]["result"]["recommendation"] == "skip"
+    assert historic["snapshot"]["id"] == old["snapshot_id"] and historic["snapshot"]["result"] == old["result"]
+    assert client.get(path, params={"latest": True}).json()[0]["is_current"]
+    current, = client.get("/api/jobs").json()
+    assert (current["id"], current["market_id"], current["notes"], current["discovered_at"]) == (
+        record["id"], "us", record["notes"], record["discovered_at"],
+    )
+    edited = {**job, "description": job["description"] + "\nThis is an unsaved edit to the posting."}
+    assert client.post(endpoint, params=request, json=edited).status_code == 409
+    assert len(client.get(path).json()) == 2
