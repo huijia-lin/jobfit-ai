@@ -76,6 +76,13 @@ taxonomy version. Older snapshots remain readable with a null family. Duplicate 
 and resume preparation use their original fields. Family filters use the current result, while
 longitudinal analysis can choose the frozen snapshot.
 
+Offline alias discovery compares the current taxonomy with complete-linkage clustering over
+title TF-IDF, title embeddings, and title-plus-duty embeddings. Development examples select
+cosine cuts by pairwise F0.5. Test examples and a boilerplate perturbation use those fixed cuts.
+An unlisted title key enters the review queue only when its cluster contains known title anchors
+for one family. Ambiguous, split, unanchored, and conflicting cases are withheld. The evaluator
+writes synthetic reports and Tracker retains its versioned taxonomy.
+
 ### Job level classification
 
 Policy `job-level-v1` uses independent signals from title wording, declared level and technical

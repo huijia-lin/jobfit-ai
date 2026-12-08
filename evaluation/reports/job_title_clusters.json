@@ -1,0 +1,696 @@
+{
+  "version": 1,
+  "taxonomy_version": "job-family-v1",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "e9a7bebe3474e74e8193da1a05abb5b5291dcb6a",
+  "development_examples": 23,
+  "test_examples": 42,
+  "test_families": 12,
+  "metrics": {
+    "taxonomy": {
+      "distance_limit": null,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f05": 0.5555555555555556,
+      "correct_pairs": 12,
+      "false_pairs": 0,
+      "missed_pairs": 48,
+      "groups": 32
+    },
+    "title_tfidf": {
+      "distance_limit": 0.7,
+      "precision": 0.26506024096385544,
+      "recall": 0.36666666666666664,
+      "f05": 0.2806122448979592,
+      "correct_pairs": 22,
+      "false_pairs": 61,
+      "missed_pairs": 38,
+      "groups": 13
+    },
+    "minilm_title": {
+      "distance_limit": 0.5,
+      "precision": 0.358974358974359,
+      "recall": 0.4666666666666667,
+      "f05": 0.3763440860215054,
+      "correct_pairs": 28,
+      "false_pairs": 50,
+      "missed_pairs": 32,
+      "groups": 14
+    },
+    "minilm_context": {
+      "distance_limit": 0.5,
+      "precision": 1.0,
+      "recall": 0.8666666666666667,
+      "f05": 0.9701492537313434,
+      "correct_pairs": 52,
+      "false_pairs": 0,
+      "missed_pairs": 8,
+      "groups": 14
+    }
+  },
+  "proposals": [
+    {
+      "key": "analytics engineering specialist",
+      "titles": [
+        "Analytics Engineering Specialist"
+      ],
+      "family": "analytics_engineering",
+      "evidence": [
+        {
+          "title": "Analytics Engineering Specialist",
+          "context": "Develop dbt transformations, test dimensional marts and document data model contracts."
+        }
+      ],
+      "anchors": [
+        "Analytics Engineer",
+        "dbt Developer"
+      ],
+      "minimum_anchor_cosine": 0.72549,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "bi reporting analyst",
+      "titles": [
+        "BI Reporting Analyst"
+      ],
+      "family": "business_intelligence",
+      "evidence": [
+        {
+          "title": "BI Reporting Analyst",
+          "context": "Build management dashboards in Power BI and refresh governed reports and measures."
+        }
+      ],
+      "anchors": [
+        "BI Analyst"
+      ],
+      "minimum_anchor_cosine": 0.74616,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "business intelligence specialist",
+      "titles": [
+        "Business Intelligence Specialist"
+      ],
+      "family": "business_intelligence",
+      "evidence": [
+        {
+          "title": "Business Intelligence Specialist",
+          "context": "Develop Power BI dashboards, maintain semantic models and define business intelligence metrics."
+        }
+      ],
+      "anchors": [
+        "BI Analyst"
+      ],
+      "minimum_anchor_cosine": 0.72768,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "business process requirements analyst",
+      "titles": [
+        "Business Process Requirements Analyst"
+      ],
+      "family": "business_analysis",
+      "evidence": [
+        {
+          "title": "Business Process Requirements Analyst",
+          "context": "Elicit business requirements, map business processes and write acceptance criteria."
+        }
+      ],
+      "anchors": [
+        "Business Process Analyst",
+        "Requirements Analyst"
+      ],
+      "minimum_anchor_cosine": 0.75036,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "data analytics specialist",
+      "titles": [
+        "Data Analytics Specialist"
+      ],
+      "family": "data_analytics",
+      "evidence": [
+        {
+          "title": "Data Analytics Specialist",
+          "context": "Conduct data analyses in SQL and investigate sales trends for operations teams."
+        }
+      ],
+      "anchors": [
+        "Data Analyst",
+        "Senior Data Reporting Analyst"
+      ],
+      "minimum_anchor_cosine": 0.66997,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "data engineering specialist",
+      "titles": [
+        "Data Engineering Specialist"
+      ],
+      "family": "data_engineering",
+      "evidence": [
+        {
+          "title": "Data Engineering Specialist",
+          "context": "Design data pipelines and operate data lake workflows with Spark and Airflow."
+        }
+      ],
+      "anchors": [
+        "Data Engineer",
+        "Data Platform Engineer"
+      ],
+      "minimum_anchor_cosine": 0.7251,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "data ingestion engineer",
+      "titles": [
+        "Data Ingestion Engineer"
+      ],
+      "family": "data_engineering",
+      "evidence": [
+        {
+          "title": "Data Ingestion Engineer",
+          "context": "Build streaming ingestion pipelines, maintain Kafka topics and orchestrate ETL workloads."
+        }
+      ],
+      "anchors": [
+        "Data Engineer",
+        "Data Platform Engineer"
+      ],
+      "minimum_anchor_cosine": 0.63306,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "machine learning deployment engineer",
+      "titles": [
+        "Machine Learning Deployment Engineer"
+      ],
+      "family": "machine_learning",
+      "evidence": [
+        {
+          "title": "Machine Learning Deployment Engineer",
+          "context": "Deploy ML models and operate scalable inference services with model monitoring."
+        }
+      ],
+      "anchors": [
+        "ML Engineer",
+        "MLOps Engineer"
+      ],
+      "minimum_anchor_cosine": 0.7131,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "ml model engineer",
+      "titles": [
+        "ML Model Engineer"
+      ],
+      "family": "machine_learning",
+      "evidence": [
+        {
+          "title": "ML Model Engineer",
+          "context": "Build model serving infrastructure and deploy reliable machine learning models."
+        }
+      ],
+      "anchors": [
+        "ML Engineer",
+        "MLOps Engineer"
+      ],
+      "minimum_anchor_cosine": 0.67524,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "operations measurement analyst",
+      "titles": [
+        "Operations Measurement Analyst"
+      ],
+      "family": "data_analytics",
+      "evidence": [
+        {
+          "title": "Operations Measurement Analyst",
+          "context": "Use SQL to explain year-over-year performance and analyze deviations in daily demand."
+        }
+      ],
+      "anchors": [
+        "Data Analyst",
+        "Senior Data Reporting Analyst"
+      ],
+      "minimum_anchor_cosine": 0.55,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "product analytics specialist",
+      "titles": [
+        "Product Analytics Specialist"
+      ],
+      "family": "product_analytics",
+      "evidence": [
+        {
+          "title": "Product Analytics Specialist",
+          "context": "Analyze product conversion funnels, user retention and onboarding experiments."
+        }
+      ],
+      "anchors": [
+        "Product Analytics Analyst",
+        "Product Data Analyst"
+      ],
+      "minimum_anchor_cosine": 0.67732,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "user activation analyst",
+      "titles": [
+        "User Activation Analyst"
+      ],
+      "family": "product_analytics",
+      "evidence": [
+        {
+          "title": "User Activation Analyst",
+          "context": "Analyze product adoption funnels and evaluate experiments focused on onboarding."
+        }
+      ],
+      "anchors": [
+        "Product Analytics Analyst",
+        "Product Data Analyst"
+      ],
+      "minimum_anchor_cosine": 0.62059,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    },
+    {
+      "key": "warehouse analytics modeler",
+      "titles": [
+        "Warehouse Analytics Modeler"
+      ],
+      "family": "analytics_engineering",
+      "evidence": [
+        {
+          "title": "Warehouse Analytics Modeler",
+          "context": "Design warehouse models for analytics and use dbt to test and publish dimensional marts."
+        }
+      ],
+      "anchors": [
+        "Analytics Engineer",
+        "dbt Developer"
+      ],
+      "minimum_anchor_cosine": 0.69623,
+      "review_status": "needs_review",
+      "matches_synthetic_label": true
+    }
+  ],
+  "withheld": [
+    {
+      "titles": [
+        "Accountant"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Business Analyst"
+      ],
+      "reason": "ambiguous_title"
+    },
+    {
+      "titles": [
+        "Cash Management Analyst"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Data Science Specialist"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Financial Reporting Accountant"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Growth Product Manager"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Liquidity Analyst"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Product Roadmap Owner"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Program Delivery Manager"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Statistical Researcher"
+      ],
+      "reason": "no_anchor"
+    },
+    {
+      "titles": [
+        "Technical Program Manager"
+      ],
+      "reason": "no_anchor"
+    }
+  ],
+  "context_clusters": [
+    [
+      {
+        "title": "Data Analyst",
+        "context": "Analyze sales trends, write SQL queries for ad hoc reports, and explain operating metrics.",
+        "family": "data_analytics"
+      },
+      {
+        "title": "Data Analytics Specialist",
+        "context": "Conduct data analyses in SQL and investigate sales trends for operations teams.",
+        "family": "data_analytics"
+      },
+      {
+        "title": "Senior Data Reporting Analyst",
+        "context": "Investigate core business performance and produce ad hoc SQL reporting.",
+        "family": "data_analytics"
+      },
+      {
+        "title": "Operations Measurement Analyst",
+        "context": "Use SQL to explain year-over-year performance and analyze deviations in daily demand.",
+        "family": "data_analytics"
+      },
+      {
+        "title": "Business Analyst",
+        "context": "Investigate weekly sales trends and produce one-off operational analyses from business data.",
+        "family": "data_analytics"
+      }
+    ],
+    [
+      {
+        "title": "BI Analyst",
+        "context": "Develop Power BI dashboards and implement DAX measures and shared semantic models.",
+        "family": "business_intelligence"
+      },
+      {
+        "title": "Business Intelligence Specialist",
+        "context": "Develop Power BI dashboards, maintain semantic models and define business intelligence metrics.",
+        "family": "business_intelligence"
+      },
+      {
+        "title": "BI Reporting Analyst",
+        "context": "Build management dashboards in Power BI and refresh governed reports and measures.",
+        "family": "business_intelligence"
+      },
+      {
+        "title": "Business Analyst",
+        "context": "Build Power BI dashboards for sales. Define DAX measures and publish governed reporting models.",
+        "family": "business_intelligence"
+      }
+    ],
+    [
+      {
+        "title": "Tableau Developer",
+        "context": "Design Tableau dashboards and maintain the business intelligence reporting layer.",
+        "family": "business_intelligence"
+      }
+    ],
+    [
+      {
+        "title": "Data Engineer",
+        "context": "Build data ingestion pipelines and operate scheduled data workflows for a lakehouse.",
+        "family": "data_engineering"
+      },
+      {
+        "title": "Data Engineering Specialist",
+        "context": "Design data pipelines and operate data lake workflows with Spark and Airflow.",
+        "family": "data_engineering"
+      },
+      {
+        "title": "Data Ingestion Engineer",
+        "context": "Build streaming ingestion pipelines, maintain Kafka topics and orchestrate ETL workloads.",
+        "family": "data_engineering"
+      },
+      {
+        "title": "Data Platform Engineer",
+        "context": "Orchestrate data workflows, maintain a lakehouse and monitor ETL pipeline reliability.",
+        "family": "data_engineering"
+      }
+    ],
+    [
+      {
+        "title": "Analytics Engineer",
+        "context": "Develop dbt models and test dimensional marts in the warehouse.",
+        "family": "analytics_engineering"
+      },
+      {
+        "title": "Analytics Engineering Specialist",
+        "context": "Develop dbt transformations, test dimensional marts and document data model contracts.",
+        "family": "analytics_engineering"
+      },
+      {
+        "title": "dbt Developer",
+        "context": "Build dbt models for business metrics and own analytics data models.",
+        "family": "analytics_engineering"
+      },
+      {
+        "title": "Warehouse Analytics Modeler",
+        "context": "Design warehouse models for analytics and use dbt to test and publish dimensional marts.",
+        "family": "analytics_engineering"
+      }
+    ],
+    [
+      {
+        "title": "Data Scientist",
+        "context": "Train statistical models, evaluate model performance on unseen data and explain uncertainty.",
+        "family": "data_science"
+      },
+      {
+        "title": "Decision Scientist",
+        "context": "Analyze experiments and develop forecasting models with explicit uncertainty estimates.",
+        "family": "data_science"
+      }
+    ],
+    [
+      {
+        "title": "Data Science Specialist",
+        "context": "Fit statistical models and validate predictive performance on an independent data sample.",
+        "family": "data_science"
+      },
+      {
+        "title": "Statistical Researcher",
+        "context": "Fit statistical models and investigate the robustness of forecasts in held-out datasets.",
+        "family": "data_science"
+      }
+    ],
+    [
+      {
+        "title": "Product Analytics Analyst",
+        "context": "Analyze product conversion funnels and evaluate the impact of onboarding A/B tests.",
+        "family": "product_analytics"
+      },
+      {
+        "title": "Product Analytics Specialist",
+        "context": "Analyze product conversion funnels, user retention and onboarding experiments.",
+        "family": "product_analytics"
+      },
+      {
+        "title": "Product Data Analyst",
+        "context": "Measure user activation, segment retention cohorts and design product experiments.",
+        "family": "product_analytics"
+      },
+      {
+        "title": "User Activation Analyst",
+        "context": "Analyze product adoption funnels and evaluate experiments focused on onboarding.",
+        "family": "product_analytics"
+      }
+    ],
+    [
+      {
+        "title": "ML Engineer",
+        "context": "Deploy machine learning models and design scalable inference pipelines.",
+        "family": "machine_learning"
+      },
+      {
+        "title": "ML Model Engineer",
+        "context": "Build model serving infrastructure and deploy reliable machine learning models.",
+        "family": "machine_learning"
+      },
+      {
+        "title": "MLOps Engineer",
+        "context": "Operate ML training pipelines and maintain model serving and monitoring.",
+        "family": "machine_learning"
+      },
+      {
+        "title": "Machine Learning Deployment Engineer",
+        "context": "Deploy ML models and operate scalable inference services with model monitoring.",
+        "family": "machine_learning"
+      }
+    ],
+    [
+      {
+        "title": "Business Process Analyst",
+        "context": "Document functional requirements and map business processes for a procurement system.",
+        "family": "business_analysis"
+      },
+      {
+        "title": "Business Process Requirements Analyst",
+        "context": "Elicit business requirements, map business processes and write acceptance criteria.",
+        "family": "business_analysis"
+      },
+      {
+        "title": "Requirements Analyst",
+        "context": "Gather functional requirements and create acceptance criteria with stakeholders.",
+        "family": "business_analysis"
+      },
+      {
+        "title": "Business Analyst",
+        "context": "Elicit business requirements for procurement systems. Map business processes and write approval criteria.",
+        "family": "business_analysis"
+      }
+    ],
+    [
+      {
+        "title": "Accountant",
+        "context": "Reconcile general ledger accounts and prepare financial statements at month end.",
+        "family": "accounting"
+      },
+      {
+        "title": "Financial Reporting Accountant",
+        "context": "Reconcile balances, prepare financial statements and handle accounting close.",
+        "family": "accounting"
+      }
+    ],
+    [
+      {
+        "title": "Cash Management Analyst",
+        "context": "Forecast cash positions, optimize daily liquidity and monitor bank account balances.",
+        "family": "treasury"
+      },
+      {
+        "title": "Liquidity Analyst",
+        "context": "Analyze cash flows, forecast daily liquidity needs and manage short-term funding.",
+        "family": "treasury"
+      }
+    ],
+    [
+      {
+        "title": "Growth Product Manager",
+        "context": "Set the roadmap for product onboarding and prioritize features with design teams.",
+        "family": "product_management"
+      },
+      {
+        "title": "Product Roadmap Owner",
+        "context": "Manage the product roadmap, prioritize roadmap features and lead discovery with design.",
+        "family": "product_management"
+      }
+    ],
+    [
+      {
+        "title": "Technical Program Manager",
+        "context": "Track program dependencies, coordinate schedules and align milestones across teams.",
+        "family": "program_management"
+      },
+      {
+        "title": "Program Delivery Manager",
+        "context": "Manage programs, delivery risk and milestones across interdependent technical projects.",
+        "family": "program_management"
+      }
+    ]
+  ],
+  "false_grouping_examples": {
+    "title_tfidf": [
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_analysis",
+        "right_title": "Business Analyst",
+        "right_family": "business_intelligence"
+      },
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_analysis",
+        "right_title": "Business Analyst",
+        "right_family": "data_analytics"
+      },
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_intelligence",
+        "right_title": "Business Analyst",
+        "right_family": "data_analytics"
+      },
+      {
+        "left_title": "Data Analyst",
+        "left_family": "data_analytics",
+        "right_title": "BI Analyst",
+        "right_family": "business_intelligence"
+      },
+      {
+        "left_title": "Data Analyst",
+        "left_family": "data_analytics",
+        "right_title": "User Activation Analyst",
+        "right_family": "product_analytics"
+      }
+    ],
+    "minilm_title": [
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_analysis",
+        "right_title": "Business Analyst",
+        "right_family": "business_intelligence"
+      },
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_analysis",
+        "right_title": "Business Analyst",
+        "right_family": "data_analytics"
+      },
+      {
+        "left_title": "Business Analyst",
+        "left_family": "business_intelligence",
+        "right_title": "Business Analyst",
+        "right_family": "data_analytics"
+      },
+      {
+        "left_title": "Data Analyst",
+        "left_family": "data_analytics",
+        "right_title": "Business Intelligence Specialist",
+        "right_family": "business_intelligence"
+      },
+      {
+        "left_title": "Data Analyst",
+        "left_family": "data_analytics",
+        "right_title": "Analytics Engineer",
+        "right_family": "analytics_engineering"
+      }
+    ],
+    "minilm_context": []
+  },
+  "boilerplate_stress": {
+    "distance_limit": 0.5,
+    "precision": 0.7368421052631579,
+    "recall": 0.9333333333333333,
+    "f05": 0.7692307692307693,
+    "correct_pairs": 56,
+    "false_pairs": 20,
+    "missed_pairs": 4,
+    "groups": 12
+  }
+}

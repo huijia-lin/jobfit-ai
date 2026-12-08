@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "description": "Authored English role examples. Family labels are synthetic reference judgments, not independent reviewer ratings.",
+  "development": [
+    {
+      "id": "d01",
+      "title": "Senior Data Insights Analyst",
+      "family": "data_analytics",
+      "context": "Investigate trends in sales volumes using SQL and publish recurring operational analysis."
+    },
+    {
+      "id": "d02",
+      "title": "Data Analysis Specialist",
+      "family": "data_analytics",
+      "context": "Use SQL to investigate business performance and explain patterns in weekly data to teams."
+    },
+    {
+      "id": "d03",
+      "title": "Operations Data Reporting Analyst",
+      "family": "data_analytics",
+      "context": "Produce ad hoc analyses and reconcile operational data before publishing weekly insights."
+    },
+    {
+      "id": "d04",
+      "title": "Business Intelligence Analyst",
+      "family": "business_intelligence",
+      "context": "Build Power BI dashboards and maintain DAX definitions for management reporting."
+    },
+    {
+      "id": "d05",
+      "title": "Dashboard Development Analyst",
+      "family": "business_intelligence",
+      "context": "Create BI dashboards and maintain reports, semantic models and governed measures."
+    },
+    {
+      "id": "d06",
+      "title": "BI Visualization Specialist",
+      "family": "business_intelligence",
+      "context": "Develop business intelligence dashboards and publish reusable Power BI reports."
+    },
+    {
+      "id": "d07",
+      "title": "Senior Data Pipeline Engineer",
+      "family": "data_engineering",
+      "context": "Build and operate streaming ingestion pipelines with Kafka and Spark."
+    },
+    {
+      "id": "d08",
+      "title": "Warehouse Ingestion Developer",
+      "family": "data_engineering",
+      "context": "Own batch data integration and orchestrate warehouse ingestion pipelines."
+    },
+    {
+      "id": "d09",
+      "title": "ETL Developer",
+      "family": "data_engineering",
+      "context": "Develop ETL pipelines and maintain scheduled data ingestion workflows."
+    },
+    {
+      "id": "d10",
+      "title": "Data Science Analyst",
+      "family": "data_science",
+      "context": "Train statistical models and backtest the accuracy of forecasts against baselines."
+    },
+    {
+      "id": "d11",
+      "title": "Statistical Modeling Scientist",
+      "family": "data_science",
+      "context": "Develop predictive models, evaluate accuracy on held-out observations and communicate uncertainty."
+    },
+    {
+      "id": "d12",
+      "title": "Applied Data Scientist",
+      "family": "data_science",
+      "context": "Fit predictive models and run statistical experiments to understand performance."
+    },
+    {
+      "id": "d13",
+      "title": "Product Insights Analyst",
+      "family": "product_analytics",
+      "context": "Track acquisition funnels and retention cohorts. Evaluate onboarding experiments."
+    },
+    {
+      "id": "d14",
+      "title": "Growth Experimentation Analyst",
+      "family": "product_analytics",
+      "context": "Analyze user activation, run A/B tests and measure conversion across product cohorts."
+    },
+    {
+      "id": "d15",
+      "title": "Product Metrics Specialist",
+      "family": "product_analytics",
+      "context": "Measure funnel conversion, segment product adoption and analyze online experiments."
+    },
+    {
+      "id": "d16",
+      "title": "Machine Learning Engineer",
+      "family": "machine_learning",
+      "context": "Deploy machine learning models to production and maintain online model inference."
+    },
+    {
+      "id": "d17",
+      "title": "Applied Machine Learning Scientist",
+      "family": "machine_learning",
+      "context": "Operate ML training pipelines and optimize machine learning inference services."
+    },
+    {
+      "id": "d18",
+      "title": "ML Platform Specialist",
+      "family": "machine_learning",
+      "context": "Build production machine learning services and reliable model deployment tooling."
+    },
+    {
+      "id": "d19",
+      "title": "Accounts Receivable Associate",
+      "family": "accounting",
+      "context": "Reconcile customer invoices and payment balances against the ledger."
+    },
+    {
+      "id": "d20",
+      "title": "Ledger Reconciliation Associate",
+      "family": "accounting",
+      "context": "Reconcile ledger balances, prepare financial statements and support monthly close."
+    },
+    {
+      "id": "d21",
+      "title": "Treasury Analyst",
+      "family": "treasury",
+      "context": "Forecast daily cash positions and monitor short-term liquidity and bank accounts."
+    },
+    {
+      "id": "d22",
+      "title": "Product Manager",
+      "family": "product_management",
+      "context": "Set the product roadmap and prioritize customer-facing features with design and engineering."
+    },
+    {
+      "id": "d23",
+      "title": "Program Manager",
+      "family": "program_management",
+      "context": "Coordinate program milestones, dependency reviews and cross-functional timelines."
+    }
+  ],
+  "test": [
+    {
+      "id": "t01",
+      "title": "Data Analyst",
+      "family": "data_analytics",
+      "context": "Analyze sales trends, write SQL queries for ad hoc reports, and explain operating metrics."
+    },
+    {
+      "id": "t02",
+      "title": "Data Analytics Specialist",
+      "family": "data_analytics",
+      "context": "Conduct data analyses in SQL and investigate sales trends for operations teams."
+    },
+    {
+      "id": "t03",
+      "title": "Senior Data Reporting Analyst",
+      "family": "data_analytics",
+      "context": "Investigate core business performance and produce ad hoc SQL reporting."
+    },
+    {
+      "id": "t04",
+      "title": "Operations Measurement Analyst",
+      "family": "data_analytics",
+      "context": "Use SQL to explain year-over-year performance and analyze deviations in daily demand."
+    },
+    {
+      "id": "t05",
+      "title": "BI Analyst",
+      "family": "business_intelligence",
+      "context": "Develop Power BI dashboards and implement DAX measures and shared semantic models."
+    },
+    {
+      "id": "t06",
+      "title": "Business Intelligence Specialist",
+      "family": "business_intelligence",
+      "context": "Develop Power BI dashboards, maintain semantic models and define business intelligence metrics."
+    },
+    {
+      "id": "t07",
+      "title": "BI Reporting Analyst",
+      "family": "business_intelligence",
+      "context": "Build management dashboards in Power BI and refresh governed reports and measures."
+    },
+    {
+      "id": "t08",
+      "title": "Tableau Developer",
+      "family": "business_intelligence",
+      "context": "Design Tableau dashboards and maintain the business intelligence reporting layer."
+    },
+    {
+      "id": "t09",
+      "title": "Data Engineer",
+      "family": "data_engineering",
+      "context": "Build data ingestion pipelines and operate scheduled data workflows for a lakehouse."
+    },
+    {
+      "id": "t10",
+      "title": "Data Engineering Specialist",
+      "family": "data_engineering",
+      "context": "Design data pipelines and operate data lake workflows with Spark and Airflow."
+    },
+    {
+      "id": "t11",
+      "title": "Data Ingestion Engineer",
+      "family": "data_engineering",
+      "context": "Build streaming ingestion pipelines, maintain Kafka topics and orchestrate ETL workloads."
+    },
+    {
+      "id": "t12",
+      "title": "Data Platform Engineer",
+      "family": "data_engineering",
+      "context": "Orchestrate data workflows, maintain a lakehouse and monitor ETL pipeline reliability."
+    },
+    {
+      "id": "t13",
+      "title": "Analytics Engineer",
+      "family": "analytics_engineering",
+      "context": "Develop dbt models and test dimensional marts in the warehouse."
+    },
+    {
+      "id": "t14",
+      "title": "Analytics Engineering Specialist",
+      "family": "analytics_engineering",
+      "context": "Develop dbt transformations, test dimensional marts and document data model contracts."
+    },
+    {
+      "id": "t15",
+      "title": "dbt Developer",
+      "family": "analytics_engineering",
+      "context": "Build dbt models for business metrics and own analytics data models."
+    },
+    {
+      "id": "t16",
+      "title": "Warehouse Analytics Modeler",
+      "family": "analytics_engineering",
+      "context": "Design warehouse models for analytics and use dbt to test and publish dimensional marts."
+    },
+    {
+      "id": "t17",
+      "title": "Data Scientist",
+      "family": "data_science",
+      "context": "Train statistical models, evaluate model performance on unseen data and explain uncertainty."
+    },
+    {
+      "id": "t18",
+      "title": "Data Science Specialist",
+      "family": "data_science",
+      "context": "Fit statistical models and validate predictive performance on an independent data sample."
+    },
+    {
+      "id": "t19",
+      "title": "Decision Scientist",
+      "family": "data_science",
+      "context": "Analyze experiments and develop forecasting models with explicit uncertainty estimates."
+    },
+    {
+      "id": "t20",
+      "title": "Statistical Researcher",
+      "family": "data_science",
+      "context": "Fit statistical models and investigate the robustness of forecasts in held-out datasets."
+    },
+    {
+      "id": "t21",
+      "title": "Product Analytics Analyst",
+      "family": "product_analytics",
+      "context": "Analyze product conversion funnels and evaluate the impact of onboarding A/B tests."
+    },
+    {
+      "id": "t22",
+      "title": "Product Analytics Specialist",
+      "family": "product_analytics",
+      "context": "Analyze product conversion funnels, user retention and onboarding experiments."
+    },
+    {
+      "id": "t23",
+      "title": "Product Data Analyst",
+      "family": "product_analytics",
+      "context": "Measure user activation, segment retention cohorts and design product experiments."
+    },
+    {
+      "id": "t24",
+      "title": "User Activation Analyst",
+      "family": "product_analytics",
+      "context": "Analyze product adoption funnels and evaluate experiments focused on onboarding."
+    },
+    {
+      "id": "t25",
+      "title": "ML Engineer",
+      "family": "machine_learning",
+      "context": "Deploy machine learning models and design scalable inference pipelines."
+    },
+    {
+      "id": "t26",
+      "title": "ML Model Engineer",
+      "family": "machine_learning",
+      "context": "Build model serving infrastructure and deploy reliable machine learning models."
+    },
+    {
+      "id": "t27",
+      "title": "MLOps Engineer",
+      "family": "machine_learning",
+      "context": "Operate ML training pipelines and maintain model serving and monitoring."
+    },
+    {
+      "id": "t28",
+      "title": "Machine Learning Deployment Engineer",
+      "family": "machine_learning",
+      "context": "Deploy ML models and operate scalable inference services with model monitoring."
+    },
+    {
+      "id": "t29",
+      "title": "Business Process Analyst",
+      "family": "business_analysis",
+      "context": "Document functional requirements and map business processes for a procurement system."
+    },
+    {
+      "id": "t30",
+      "title": "Business Process Requirements Analyst",
+      "family": "business_analysis",
+      "context": "Elicit business requirements, map business processes and write acceptance criteria."
+    },
+    {
+      "id": "t31",
+      "title": "Requirements Analyst",
+      "family": "business_analysis",
+      "context": "Gather functional requirements and create acceptance criteria with stakeholders."
+    },
+    {
+      "id": "t32",
+      "title": "Business Analyst",
+      "family": "business_analysis",
+      "context": "Elicit business requirements for procurement systems. Map business processes and write approval criteria."
+    },
+    {
+      "id": "t33",
+      "title": "Business Analyst",
+      "family": "business_intelligence",
+      "context": "Build Power BI dashboards for sales. Define DAX measures and publish governed reporting models."
+    },
+    {
+      "id": "t34",
+      "title": "Business Analyst",
+      "family": "data_analytics",
+      "context": "Investigate weekly sales trends and produce one-off operational analyses from business data."
+    },
+    {
+      "id": "t35",
+      "title": "Accountant",
+      "family": "accounting",
+      "context": "Reconcile general ledger accounts and prepare financial statements at month end."
+    },
+    {
+      "id": "t36",
+      "title": "Financial Reporting Accountant",
+      "family": "accounting",
+      "context": "Reconcile balances, prepare financial statements and handle accounting close."
+    },
+    {
+      "id": "t37",
+      "title": "Cash Management Analyst",
+      "family": "treasury",
+      "context": "Forecast cash positions, optimize daily liquidity and monitor bank account balances."
+    },
+    {
+      "id": "t38",
+      "title": "Liquidity Analyst",
+      "family": "treasury",
+      "context": "Analyze cash flows, forecast daily liquidity needs and manage short-term funding."
+    },
+    {
+      "id": "t39",
+      "title": "Growth Product Manager",
+      "family": "product_management",
+      "context": "Set the roadmap for product onboarding and prioritize features with design teams."
+    },
+    {
+      "id": "t40",
+      "title": "Product Roadmap Owner",
+      "family": "product_management",
+      "context": "Manage the product roadmap, prioritize roadmap features and lead discovery with design."
+    },
+    {
+      "id": "t41",
+      "title": "Technical Program Manager",
+      "family": "program_management",
+      "context": "Track program dependencies, coordinate schedules and align milestones across teams."
+    },
+    {
+      "id": "t42",
+      "title": "Program Delivery Manager",
+      "family": "program_management",
+      "context": "Manage programs, delivery risk and milestones across interdependent technical projects."
+    }
+  ]
+}

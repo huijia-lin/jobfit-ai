@@ -190,6 +190,27 @@ current classification when opened. Earlier application snapshots retain their o
 Run the 36-case synthetic taxonomy replay with
 `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_job_family_benchmark.py`.
 
+## Offline job title alias discovery
+
+The [clustering report](evaluation/reports/job_title_clusters.html) compares the current taxonomy,
+character TF-IDF, title-only MiniLM, and MiniLM with the posting's duties. Complete-linkage clustering
+uses cosine distance. Each method's cut is selected on 23 development titles by pairwise F0.5 and
+then evaluated on 42 distinct held-out titles.
+
+The MiniLM title-plus-duties method grouped 52 of 60 same-family pairs with no false groupings in the
+clean synthetic test. Adding shared recruiting boilerplate at the same cut produced 20 incorrectly
+grouped pairs and 73.7% precision. The report also shows 13 proposed alias keys with known title anchors
+and exact synthetic duties. Broad titles such as `Business Analyst` are withheld from global alias
+suggestions. Reviewers must approve any future taxonomy edit.
+
+To replay, use the pinned MiniLM files and environment from **Job retrieval benchmark**. Add the
+optional clustering dependencies from the evaluation setup and run
+
+```sh
+.venv/job-retrieval/bin/python -m pip install -r evaluation/requirements-calibration.txt
+PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_job_title_clustering --model-dir .venv/job-retrieval/model
+```
+
 ## Job levels in Tracker
 
 Job level is a separate local classification with Junior, Mid-level, Senior, Staff, Principal and

@@ -12,6 +12,7 @@
 - Keep duplicate detection deterministic and local by default. Require explicit confirmation before merging application records.
 - Keep job retrieval evaluation offline and model weights out of Git. Never treat embedding similarity as proof of a duplicate. Report synthetic retrieval metrics separately from real-world performance.
 - Keep job families separate from original titles, entered categories, screening, and duplicate identity. Preserve exact evidence and version the taxonomy. Run the family benchmark when changing rules.
+- Treat semantic alias candidates as review suggestions. Keep ambiguous title keys and conflicting clusters out of automatic taxonomy edits.
 - Keep job level separate from job family, employer seniority text and eligibility. Treat unclear or conflicting evidence as Unknown. Preserve scope and track evidence and run the level benchmark after changes.
 - Keep independent ratings private until both slots finalize. Exclude incomplete or uncertain shortlists from ranking metrics. Keep posting snapshots and real review data local.
 - Keep duplicate probability experiments offline until representative labels support calibration and grouped validation. Treat synthetic calibration results as method validation.

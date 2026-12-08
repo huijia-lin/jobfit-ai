@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobFit AI | Job title clustering</title>
+<style>
+  body { max-width: 58rem; margin: 2rem auto; padding: 0 1rem; color: #152844; background: #fff;
+          font: 16px/1.55 system-ui, sans-serif; }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { margin: .3rem 0 .65rem; }
+  h2 { margin-top: 1.65rem; font-size: 1.25rem; }
+  h3 { margin: 0 0 .7rem; font-size: 1rem; }
+  .tag { color: #086862; font-weight: 700; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: .8rem; }
+  .chart { background: #edf4fd; border-radius: .55rem; padding: .8rem; }
+  .bar { display: grid; grid-template-columns: minmax(7.5rem, 9rem) 1fr 3.5rem; align-items: center; gap: .5rem; font-size: .85rem; }
+  .bar meter { width: 100%; }
+  .bar strong { text-align: right; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; margin-top: .8rem; }
+  th, td { padding: .4rem; text-align: right; border-bottom: 1px solid #dbe4f0; }
+  th:first-child { text-align: left; }
+  details { margin: .4rem 0; padding: .45rem 0; border-bottom: 1px solid #dbe4f0; }
+  summary { font-weight: 630; cursor: pointer; }
+  blockquote { border-left: .2rem solid #9db7d8; padding-left: .75rem; margin-left: .25rem; }
+  a { color: #164a90; }
+</style>
+<main>
+<p class="tag">JobFit AI · Synthetic alias discovery</p>
+<h1>Which job titles belong to the same family?</h1>
+<p>23 development and 42 held-out English titles
+cover 12 reference families in the test set. The synthetic examples include
+similar-looking titles with different duties and titles outside the current taxonomy.</p>
+
+<h2>Held-out grouping quality</h2>
+<div class="charts"><section class="chart"><h3>Pair precision</h3><div class="bar"><span>Current taxonomy</span><meter min="0" max="1" value="1.0" aria-label="Current taxonomy Pair precision"></meter><strong>100.0%</strong></div><div class="bar"><span>Title TF-IDF</span><meter min="0" max="1" value="0.26506024096385544" aria-label="Title TF-IDF Pair precision"></meter><strong>26.5%</strong></div><div class="bar"><span>MiniLM title only</span><meter min="0" max="1" value="0.358974358974359" aria-label="MiniLM title only Pair precision"></meter><strong>35.9%</strong></div><div class="bar"><span>MiniLM title + duties</span><meter min="0" max="1" value="1.0" aria-label="MiniLM title + duties Pair precision"></meter><strong>100.0%</strong></div></section><section class="chart"><h3>Pair recall</h3><div class="bar"><span>Current taxonomy</span><meter min="0" max="1" value="0.2" aria-label="Current taxonomy Pair recall"></meter><strong>20.0%</strong></div><div class="bar"><span>Title TF-IDF</span><meter min="0" max="1" value="0.36666666666666664" aria-label="Title TF-IDF Pair recall"></meter><strong>36.7%</strong></div><div class="bar"><span>MiniLM title only</span><meter min="0" max="1" value="0.4666666666666667" aria-label="MiniLM title only Pair recall"></meter><strong>46.7%</strong></div><div class="bar"><span>MiniLM title + duties</span><meter min="0" max="1" value="0.8666666666666667" aria-label="MiniLM title + duties Pair recall"></meter><strong>86.7%</strong></div></section></div>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Method</th><th scope="col">Precision</th><th scope="col">Recall</th>
+<th scope="col">F0.5</th><th scope="col">False groupings</th><th scope="col">Missed pairs</th>
+<th scope="col">Cosine distance cut</th></tr></thead>
+<tbody><tr><th scope='row'>Current taxonomy</th><td>100.0%</td><td>20.0%</td><td>55.6%</td><td>0</td><td>48</td><td>—</td></tr><tr><th scope='row'>Title TF-IDF</th><td>26.5%</td><td>36.7%</td><td>28.1%</td><td>61</td><td>38</td><td>0.70</td></tr><tr><th scope='row'>MiniLM title only</th><td>35.9%</td><td>46.7%</td><td>37.6%</td><td>50</td><td>32</td><td>0.50</td></tr><tr><th scope='row'>MiniLM title + duties</th><td>100.0%</td><td>86.7%</td><td>97.0%</td><td>0</td><td>8</td><td>0.50</td></tr></tbody></table></div>
+<p>Each counted pair contains two titles. F0.5 gives more weight to grouping the correct titles together.
+Distance cuts were selected on development examples before evaluating the held-out titles.</p>
+<p>Adding the same recruiting boilerplate to every test description at the fixed MiniLM context cut
+gave 73.7% precision and 93.3% recall,
+with 20 false groupings. This stress check uses the same held-out labels.</p>
+<h3>Examples of incorrect groupings</h3>
+<details><summary>Title TF-IDF</summary><ul><li>Business Analyst (Business Analysis) and Business Analyst (Business Intelligence)</li><li>Business Analyst (Business Analysis) and Business Analyst (Data Analytics)</li><li>Business Analyst (Business Intelligence) and Business Analyst (Data Analytics)</li><li>Data Analyst (Data Analytics) and BI Analyst (Business Intelligence)</li><li>Data Analyst (Data Analytics) and User Activation Analyst (Product Analytics)</li></ul></details><details><summary>MiniLM title only</summary><ul><li>Business Analyst (Business Analysis) and Business Analyst (Business Intelligence)</li><li>Business Analyst (Business Analysis) and Business Analyst (Data Analytics)</li><li>Business Analyst (Business Intelligence) and Business Analyst (Data Analytics)</li><li>Data Analyst (Data Analytics) and Business Intelligence Specialist (Business Intelligence)</li><li>Data Analyst (Data Analytics) and Analytics Engineer (Analytics Engineering)</li></ul></details>
+
+<h2>Alias proposals for human review</h2>
+<p>The title-and-duties model proposed 13 unlisted title keys. 13 agree with the
+synthetic reference labels. Each proposal needs review before a taxonomy edit.</p>
+<details><summary>Analytics Engineering Specialist → Analytics Engineering</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Analytics Engineer, dbt Developer. Minimum cosine to a known title:
+0.725.</p><blockquote>Develop dbt transformations, test dimensional marts and document data model contracts.</blockquote></details><details><summary>BI Reporting Analyst → Business Intelligence</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: BI Analyst. Minimum cosine to a known title:
+0.746.</p><blockquote>Build management dashboards in Power BI and refresh governed reports and measures.</blockquote></details><details><summary>Business Intelligence Specialist → Business Intelligence</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: BI Analyst. Minimum cosine to a known title:
+0.728.</p><blockquote>Develop Power BI dashboards, maintain semantic models and define business intelligence metrics.</blockquote></details><details><summary>Business Process Requirements Analyst → Business Analysis</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Business Process Analyst, Requirements Analyst. Minimum cosine to a known title:
+0.750.</p><blockquote>Elicit business requirements, map business processes and write acceptance criteria.</blockquote></details><details><summary>Data Analytics Specialist → Data Analytics</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Data Analyst, Senior Data Reporting Analyst. Minimum cosine to a known title:
+0.670.</p><blockquote>Conduct data analyses in SQL and investigate sales trends for operations teams.</blockquote></details><details><summary>Data Engineering Specialist → Data Engineering</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Data Engineer, Data Platform Engineer. Minimum cosine to a known title:
+0.725.</p><blockquote>Design data pipelines and operate data lake workflows with Spark and Airflow.</blockquote></details><details><summary>Data Ingestion Engineer → Data Engineering</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Data Engineer, Data Platform Engineer. Minimum cosine to a known title:
+0.633.</p><blockquote>Build streaming ingestion pipelines, maintain Kafka topics and orchestrate ETL workloads.</blockquote></details><details><summary>Machine Learning Deployment Engineer → Machine Learning</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: ML Engineer, MLOps Engineer. Minimum cosine to a known title:
+0.713.</p><blockquote>Deploy ML models and operate scalable inference services with model monitoring.</blockquote></details><details><summary>ML Model Engineer → Machine Learning</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: ML Engineer, MLOps Engineer. Minimum cosine to a known title:
+0.675.</p><blockquote>Build model serving infrastructure and deploy reliable machine learning models.</blockquote></details><details><summary>Operations Measurement Analyst → Data Analytics</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Data Analyst, Senior Data Reporting Analyst. Minimum cosine to a known title:
+0.550.</p><blockquote>Use SQL to explain year-over-year performance and analyze deviations in daily demand.</blockquote></details><details><summary>Product Analytics Specialist → Product Analytics</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Product Analytics Analyst, Product Data Analyst. Minimum cosine to a known title:
+0.677.</p><blockquote>Analyze product conversion funnels, user retention and onboarding experiments.</blockquote></details><details><summary>User Activation Analyst → Product Analytics</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Product Analytics Analyst, Product Data Analyst. Minimum cosine to a known title:
+0.621.</p><blockquote>Analyze product adoption funnels and evaluate experiments focused on onboarding.</blockquote></details><details><summary>Warehouse Analytics Modeler → Analytics Engineering</summary>
+<p>Needs review · Agrees with the synthetic label</p>
+<p>Known titles in the cluster: Analytics Engineer, dbt Developer. Minimum cosine to a known title:
+0.696.</p><blockquote>Design warehouse models for analytics and use dbt to test and publish dimensional marts.</blockquote></details>
+
+<h2>Withheld title keys</h2>
+<p>Broad titles, repeated titles split across clusters, and clusters with missing or conflicting
+known anchors stay out of the proposal queue.</p>
+<details><summary>Known ambiguous title · 1</summary><ul><li>Business Analyst</li></ul></details><details><summary>No known title anchor · 10</summary><ul><li>Accountant</li><li>Cash Management Analyst</li><li>Data Science Specialist</li><li>Financial Reporting Accountant</li><li>Growth Product Manager</li><li>Liquidity Analyst</li><li>Product Roadmap Owner</li><li>Program Delivery Manager</li><li>Statistical Researcher</li><li>Technical Program Manager</li></ul></details>
+
+<h2>Inspect the title-and-duties clusters</h2>
+<p>Expand a cluster to compare the titles, original synthetic duties, and reference labels.</p>
+<details><summary>Cluster 1 · 5 titles</summary><ul><li><strong>Data Analyst</strong> · Data Analytics<br>Analyze sales trends, write SQL queries for ad hoc reports, and explain operating metrics.</li><li><strong>Data Analytics Specialist</strong> · Data Analytics<br>Conduct data analyses in SQL and investigate sales trends for operations teams.</li><li><strong>Senior Data Reporting Analyst</strong> · Data Analytics<br>Investigate core business performance and produce ad hoc SQL reporting.</li><li><strong>Operations Measurement Analyst</strong> · Data Analytics<br>Use SQL to explain year-over-year performance and analyze deviations in daily demand.</li><li><strong>Business Analyst</strong> · Data Analytics<br>Investigate weekly sales trends and produce one-off operational analyses from business data.</li></ul></details><details><summary>Cluster 2 · 4 titles</summary><ul><li><strong>BI Analyst</strong> · Business Intelligence<br>Develop Power BI dashboards and implement DAX measures and shared semantic models.</li><li><strong>Business Intelligence Specialist</strong> · Business Intelligence<br>Develop Power BI dashboards, maintain semantic models and define business intelligence metrics.</li><li><strong>BI Reporting Analyst</strong> · Business Intelligence<br>Build management dashboards in Power BI and refresh governed reports and measures.</li><li><strong>Business Analyst</strong> · Business Intelligence<br>Build Power BI dashboards for sales. Define DAX measures and publish governed reporting models.</li></ul></details><details><summary>Cluster 4 · 4 titles</summary><ul><li><strong>Data Engineer</strong> · Data Engineering<br>Build data ingestion pipelines and operate scheduled data workflows for a lakehouse.</li><li><strong>Data Engineering Specialist</strong> · Data Engineering<br>Design data pipelines and operate data lake workflows with Spark and Airflow.</li><li><strong>Data Ingestion Engineer</strong> · Data Engineering<br>Build streaming ingestion pipelines, maintain Kafka topics and orchestrate ETL workloads.</li><li><strong>Data Platform Engineer</strong> · Data Engineering<br>Orchestrate data workflows, maintain a lakehouse and monitor ETL pipeline reliability.</li></ul></details><details><summary>Cluster 5 · 4 titles</summary><ul><li><strong>Analytics Engineer</strong> · Analytics Engineering<br>Develop dbt models and test dimensional marts in the warehouse.</li><li><strong>Analytics Engineering Specialist</strong> · Analytics Engineering<br>Develop dbt transformations, test dimensional marts and document data model contracts.</li><li><strong>dbt Developer</strong> · Analytics Engineering<br>Build dbt models for business metrics and own analytics data models.</li><li><strong>Warehouse Analytics Modeler</strong> · Analytics Engineering<br>Design warehouse models for analytics and use dbt to test and publish dimensional marts.</li></ul></details><details><summary>Cluster 6 · 2 titles</summary><ul><li><strong>Data Scientist</strong> · Data Science<br>Train statistical models, evaluate model performance on unseen data and explain uncertainty.</li><li><strong>Decision Scientist</strong> · Data Science<br>Analyze experiments and develop forecasting models with explicit uncertainty estimates.</li></ul></details><details><summary>Cluster 7 · 2 titles</summary><ul><li><strong>Data Science Specialist</strong> · Data Science<br>Fit statistical models and validate predictive performance on an independent data sample.</li><li><strong>Statistical Researcher</strong> · Data Science<br>Fit statistical models and investigate the robustness of forecasts in held-out datasets.</li></ul></details><details><summary>Cluster 8 · 4 titles</summary><ul><li><strong>Product Analytics Analyst</strong> · Product Analytics<br>Analyze product conversion funnels and evaluate the impact of onboarding A/B tests.</li><li><strong>Product Analytics Specialist</strong> · Product Analytics<br>Analyze product conversion funnels, user retention and onboarding experiments.</li><li><strong>Product Data Analyst</strong> · Product Analytics<br>Measure user activation, segment retention cohorts and design product experiments.</li><li><strong>User Activation Analyst</strong> · Product Analytics<br>Analyze product adoption funnels and evaluate experiments focused on onboarding.</li></ul></details><details><summary>Cluster 9 · 4 titles</summary><ul><li><strong>ML Engineer</strong> · Machine Learning<br>Deploy machine learning models and design scalable inference pipelines.</li><li><strong>ML Model Engineer</strong> · Machine Learning<br>Build model serving infrastructure and deploy reliable machine learning models.</li><li><strong>MLOps Engineer</strong> · Machine Learning<br>Operate ML training pipelines and maintain model serving and monitoring.</li><li><strong>Machine Learning Deployment Engineer</strong> · Machine Learning<br>Deploy ML models and operate scalable inference services with model monitoring.</li></ul></details><details><summary>Cluster 10 · 4 titles</summary><ul><li><strong>Business Process Analyst</strong> · Business Analysis<br>Document functional requirements and map business processes for a procurement system.</li><li><strong>Business Process Requirements Analyst</strong> · Business Analysis<br>Elicit business requirements, map business processes and write acceptance criteria.</li><li><strong>Requirements Analyst</strong> · Business Analysis<br>Gather functional requirements and create acceptance criteria with stakeholders.</li><li><strong>Business Analyst</strong> · Business Analysis<br>Elicit business requirements for procurement systems. Map business processes and write approval criteria.</li></ul></details><details><summary>Cluster 11 · 2 titles</summary><ul><li><strong>Accountant</strong> · Accounting<br>Reconcile general ledger accounts and prepare financial statements at month end.</li><li><strong>Financial Reporting Accountant</strong> · Accounting<br>Reconcile balances, prepare financial statements and handle accounting close.</li></ul></details><details><summary>Cluster 12 · 2 titles</summary><ul><li><strong>Cash Management Analyst</strong> · Treasury<br>Forecast cash positions, optimize daily liquidity and monitor bank account balances.</li><li><strong>Liquidity Analyst</strong> · Treasury<br>Analyze cash flows, forecast daily liquidity needs and manage short-term funding.</li></ul></details><details><summary>Cluster 13 · 2 titles</summary><ul><li><strong>Growth Product Manager</strong> · Product Management<br>Set the roadmap for product onboarding and prioritize features with design teams.</li><li><strong>Product Roadmap Owner</strong> · Product Management<br>Manage the product roadmap, prioritize roadmap features and lead discovery with design.</li></ul></details><details><summary>Cluster 14 · 2 titles</summary><ul><li><strong>Technical Program Manager</strong> · Program Management<br>Track program dependencies, coordinate schedules and align milestones across teams.</li><li><strong>Program Delivery Manager</strong> · Program Management<br>Manage programs, delivery risk and milestones across interdependent technical projects.</li></ul></details>
+
+<h2>Method and limits</h2>
+<p>The current taxonomy groups recognized job families and leaves Unknown titles in their own
+groups. Character TF-IDF fits on development titles. MiniLM embeddings use either the title alone
+or the title followed by the provided duties. All three similarity variants use
+<a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html">complete-linkage clustering</a>
+with cosine distance. MiniLM runs with the <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/e9a7bebe3474e74e8193da1a05abb5b5291dcb6a">pinned model</a>.</p>
+<p>Reference labels are authored for this exercise. Proposal quality on real titles and reviewer
+agreement still need evaluation. Tracker continues to apply its versioned local taxonomy.</p>
+</main>

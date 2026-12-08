@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline title-clustering benchmark with lexical and MiniLM comparisons, a boilerplate
+  stress test, and reviewable alias suggestions tied to known taxonomy anchors.
 - Added a reproducible duplicate-confidence calibration study with grouped data splits, sigmoid
   and isotonic mappings, reliability curves and Brier loss on original and shifted workloads.
 - Added an independent, versioned job level classification with exact evidence, an optional
@@ -73,6 +75,8 @@ Job-level verification passed 98 backend and 6 offline tests, 3 Playwright cases
 build, the 36-case level replay, and the previous-version SQLite upgrade check.
 Calibration verification passed 108 Python tests and 3 Playwright cases. Both generated reports
 reproduced byte for byte in the pinned local environment.
+Alias-clustering verification passed 114 Python tests and 3 Playwright cases. Both generated
+clustering reports reproduced byte for byte in the pinned local environment.
 
 ## 0.1.0
 
