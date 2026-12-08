@@ -83,6 +83,13 @@ An unlisted title key enters the review queue only when its cluster contains kno
 for one family. Ambiguous, split, unanchored, and conflicting cases are withheld. The evaluator
 writes synthetic reports and Tracker retains its versioned taxonomy.
 
+The offline cleanup ablation removes recognized, standalone promotional or application sentences
+while protecting job requirements, authorization, pay, clearance and tool signals. Every deletion
+records its original quote, offsets and reason. Clean, shared, varied and unseen boilerplate cases
+use the same embedding model, held-out roles and development-selected distance cut. A separate
+synthetic span audit measures false removal, missed noise and exact quote retention. This stage is
+applied to the offline comparison. Original postings and production screening retain source text.
+
 ### Job level classification
 
 Policy `job-level-v1` uses independent signals from title wording, declared level and technical

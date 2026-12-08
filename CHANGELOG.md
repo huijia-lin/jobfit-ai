@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline boilerplate cleanup ablation with fixed clustering thresholds, exact removal
+  spans, protected qualification text and an unseen-noise control.
 - Added an offline title-clustering benchmark with lexical and MiniLM comparisons, a boilerplate
   stress test, and reviewable alias suggestions tied to known taxonomy anchors.
 - Added a reproducible duplicate-confidence calibration study with grouped data splits, sigmoid
@@ -77,6 +79,8 @@ Calibration verification passed 108 Python tests and 3 Playwright cases. Both ge
 reproduced byte for byte in the pinned local environment.
 Alias-clustering verification passed 114 Python tests and 3 Playwright cases. Both generated
 clustering reports reproduced byte for byte in the pinned local environment.
+Cleanup verification passed 119 Python tests and 3 Playwright cases, with identical regenerated
+reports and an exact-span retention audit.
 
 ## 0.1.0
 

@@ -9,6 +9,8 @@ METHODS = {"taxonomy": "Current taxonomy", "title_tfidf": "Title TF-IDF",
            "minilm_title": "MiniLM title only", "minilm_context": "MiniLM title + duties"}
 REASONS = {"ambiguous_title": "Known ambiguous title", "split_contexts": "Title spans multiple clusters",
            "conflicting_anchors": "Conflicting known families", "no_anchor": "No known title anchor"}
+NOISE_LABELS = {"clean": "Clean control", "shared": "Shared boilerplate", "varied": "Varied boilerplate",
+                "unseen": "Unrecognized boilerplate"}
 
 
 def family_label(value: str) -> str:
@@ -70,7 +72,19 @@ def render_report(result: dict) -> str:
         clusters.append(f"<details><summary>Cluster {index} · {len(items)} titles{label}</summary><ul>{members}</ul></details>")
 
     model_link = f'https://huggingface.co/{result["model"]}/tree/{result["revision"]}'
-    stress = result["boilerplate_stress"]
+    cleanup = result["boilerplate_cleanup"]
+    cleanup_rows = []
+    for name, cohort in cleanup["cohorts"].items():
+        raw, cleaned = cohort["raw"], cohort["cleaned"]
+        cleanup_rows.append(f"<tr><th scope='row'>{NOISE_LABELS[name]}</th>"
+                            f"<td>{percentage(raw['precision'])} → {percentage(cleaned['precision'])}</td>"
+                            f"<td>{percentage(raw['recall'])} → {percentage(cleaned['recall'])}</td>"
+                            f"<td>{raw['false_pairs']} → {cleaned['false_pairs']}</td>"
+                            f"<td>{cohort['bodies_preserved']} / {result['test_examples']}</td></tr>")
+    audit = cleanup["audit"]
+    removed = "".join(f"<li>{escape(item['quote'])} · {escape(item['reason'].replace('_', ' '))}</li>"
+                      for item in cleanup["cohorts"]["shared"]["removed_examples"])
+    missed = "".join(f"<li>{escape(quote)}</li>" for item in audit["examples"] for quote in item["missed_noise"])
     false_groups = []
     for method, rows in result["false_grouping_examples"].items():
         if not rows:
@@ -121,11 +135,21 @@ similar-looking titles with different duties and titles outside the current taxo
 <tbody>{''.join(comparison)}</tbody></table></div>
 <p>Each counted pair contains two titles. F0.5 gives more weight to grouping the correct titles together.
 Distance cuts were selected on development examples before evaluating the held-out titles.</p>
-<p>Adding the same recruiting boilerplate to every test description at the fixed MiniLM context cut
-gave {percentage(stress["precision"])} precision and {percentage(stress["recall"])} recall,
-with {stress["false_pairs"]} false groupings. This stress check uses the same held-out labels.</p>
 <h3>Examples of incorrect groupings</h3>
 {''.join(false_groups)}
+
+<h2>Does boilerplate removal help?</h2>
+<p>Every row uses the same held-out labels, MiniLM encoder and {cleanup["distance_limit"]:.2f} cosine distance
+cut. The cleaner matches complete, known promotional or application sentences and preserves source spans.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Posting text</th><th scope="col">Precision before and after</th>
+<th scope="col">Recall before and after</th><th scope="col">False pairs before and after</th>
+<th scope="col">Original duties preserved</th></tr></thead><tbody>{''.join(cleanup_rows)}</tbody></table></div>
+<p>In a separate synthetic span audit, the cleaner removed {audit["removed_noise"]} labeled boilerplate
+sentences and left {audit["missed_noise"]}. It preserved {audit["kept_quotes"]} labeled role-content
+quotes. Incorrectly removed spans: {audit["false_removals"]}.</p>
+<details><summary>Inspect exact removed examples</summary><ul>{removed}</ul></details>
+<details><summary>Inspect unknown wording that remained</summary><ul>{missed}</ul></details>
 
 <h2>Alias proposals for human review</h2>
 <p>The title-and-duties model proposed {proposed} unlisted title keys. {matched} agree with the

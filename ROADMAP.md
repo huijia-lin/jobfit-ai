@@ -115,8 +115,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   review flags and identifier conflicts. Validate any live integration on a larger representative cohort.
 - Tracker now shows eight versioned job families, preserves original titles, and supports correction
   and evidence review. The offline semantic clustering study compares lexical and contextual
-  representations and produces an alias review queue. Test boilerplate removal and review larger
-  real-title samples before expanding the taxonomy.
+  representations and produces an alias review queue. Its fixed-cut stress test compares raw and
+  cleaned text with shared, varied and unrecognized boilerplate. Review larger real-title samples
+  before expanding the taxonomy or using cleanup in the application.
 - Tracker now distinguishes Junior, Mid-level, Senior, Staff, Principal and Unknown, and can cite
   individual-contributor scope or people management. Evaluate coverage and employer-specific title
   variations on a broader reviewed set before expanding role and language support.

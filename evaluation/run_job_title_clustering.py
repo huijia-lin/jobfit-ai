@@ -2,14 +2,16 @@
 
 import argparse
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from itertools import combinations
 from json import dumps, loads
 from pathlib import Path
 
 from jobfit.job_families import AMBIGUOUS_TITLES, TAXONOMY_VERSION, classify_family, title_key
 
+from .job_text_cleanup_audit import audit_cleaner
 from .job_title_cluster_report import render_report
+from .posting_cleanup import remove_boilerplate
 from .run_job_retrieval import MINILM, REVISION, load_embeddings
 
 ROOT = Path(__file__).resolve().parent
@@ -19,6 +21,22 @@ BOILERPLATE = (
     "You will partner with stakeholders, contribute to cross-functional initiatives, and share progress on key priorities. "
     "We offer professional development opportunities, regular feedback, and a supportive working environment. "
     "The successful candidate will organize competing priorities and build strong working relationships."
+)
+VARIED_BOILERPLATE = (
+    ("Join a dynamic team that values learning and collaboration.",
+     "Please apply online via the careers portal."),
+    ("We are an equal opportunity employer.",
+     "Our interview panel will coordinate next steps with selected candidates."),
+    ("We foster a culture of teamwork, respect, and collaboration.",
+     "Only shortlisted candidates will be contacted."),
+    ("Our teams are proud of creating spaces where people bring their ideas to work.",
+     "We offer training opportunities, regular feedback, and flexible benefits."),
+)
+UNSEEN_BOILERPLATE = (
+    "Our teams are proud of creating spaces where people bring their ideas to work. "
+    "The culture here rewards people who build bridges between different teams. "
+    "We look for naturally curious colleagues who enjoy learning how others do their work. "
+    "In this environment, flexibility and collaboration are part of everyday discussions."
 )
 
 
@@ -144,12 +162,38 @@ def distance_matrices(development: list[Example], test: list[Example], model_dir
                ("minilm_context", load_embeddings(model_dir, contexts)))
     for method, values in vectors:
         matrices[method] = tuple(cosine_distances(block).round(7) for block in (values[:cutoff], values[cutoff:]))
-    stress_texts = [f"{item.title}\n{item.context}\n{BOILERPLATE}" for item in test]
-    stress = cosine_distances(load_embeddings(model_dir, stress_texts)).round(7)
-    return matrices, stress
+    original_contexts = [item.context for item in test]
+    varied = []
+    for index, item in enumerate(test):
+        before, after = VARIED_BOILERPLATE[index % len(VARIED_BOILERPLATE)]
+        varied.append(f"{before}\n{item.context}\n{after}")
+    stress_contexts = {"clean": original_contexts, "shared": [f"{item.context}\n{BOILERPLATE}" for item in test],
+                       "varied": varied, "unseen": [f"{UNSEEN_BOILERPLATE}\n{item.context}" for item in test]}
+    clean_matrix = matrices["minilm_context"][1]
+
+    def embed(posting_contexts):
+        if posting_contexts == original_contexts:
+            return clean_matrix
+        texts = [f"{item.title}\n{context}" for item, context in zip(test, posting_contexts, strict=True)]
+        return cosine_distances(load_embeddings(model_dir, texts)).round(7)
+
+    ablation = {}
+    for name, raw in stress_contexts.items():
+        cleaned = [remove_boilerplate(item) for item in raw]
+        spans = [list(item.removed) for item in cleaned]
+        cleaned_contexts = [item.text for item in cleaned]
+        raw_distances = embed(raw)
+        ablation[name] = {
+            "raw_distances": raw_distances,
+            "clean_distances": raw_distances if raw == cleaned_contexts else embed(cleaned_contexts),
+            "removed_spans": sum(map(len, spans)),
+            "bodies_preserved": sum(original in filtered for original, filtered in zip(original_contexts, cleaned_contexts, strict=True)),
+            "removed_examples": [asdict(span) for span in next((item for item in spans if item), [])],
+        }
+    return matrices, ablation
 
 
-def evaluate(development: list[Example], test: list[Example], matrices: dict, stress) -> dict:
+def evaluate(development: list[Example], test: list[Example], matrices: dict, ablation: dict) -> dict:
     expected = [item.family for item in test]
     baseline = []
     for sample in test:
@@ -175,14 +219,21 @@ def evaluate(development: list[Example], test: list[Example], matrices: dict, st
     groups = [[{"title": item.title, "context": item.context, "family": item.family} for item in items]
               for items in grouped.values()]
     fixed_limit = metrics["minilm_context"]["distance_limit"]
-    stressed = pairwise(expected, cluster(stress, fixed_limit))
+    noise_results = {}
+    for cohort, data in ablation.items():
+        noise_results[cohort] = {
+            "raw": pairwise(expected, cluster(data["raw_distances"], fixed_limit)),
+            "cleaned": pairwise(expected, cluster(data["clean_distances"], fixed_limit)),
+            "removed_spans": data["removed_spans"], "bodies_preserved": data["bodies_preserved"],
+            "removed_examples": data["removed_examples"],
+        }
     return {
-        "version": 1, "taxonomy_version": TAXONOMY_VERSION, "model": MINILM, "revision": REVISION,
+        "version": 2, "taxonomy_version": TAXONOMY_VERSION, "model": MINILM, "revision": REVISION,
         "development_examples": len(development), "test_examples": len(test),
         "test_families": len(set(expected)), "metrics": metrics, "proposals": proposals, "withheld": withheld,
         "context_clusters": groups,
         "false_grouping_examples": {method: false_examples(test, labels) for method, labels in assignments.items()},
-        "boilerplate_stress": {"distance_limit": fixed_limit, **stressed},
+        "boilerplate_cleanup": {"distance_limit": fixed_limit, "cohorts": noise_results, "audit": audit_cleaner()},
     }
 
 
@@ -192,13 +243,15 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports")
     args = parser.parse_args()
     development, test = load_examples()
-    matrices, stress = distance_matrices(development, test, args.model_dir)
-    report = evaluate(development, test, matrices, stress)
+    matrices, ablation = distance_matrices(development, test, args.model_dir)
+    report = evaluate(development, test, matrices, ablation)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "job_title_clusters.json").write_text(dumps(report, indent=2) + "\n", encoding="utf-8")
     (args.output_dir / "job_title_clusters.html").write_text(render_report(report), encoding="utf-8")
+    cleanup_pairs = {name: [row["raw"]["false_pairs"], row["cleaned"]["false_pairs"]]
+                     for name, row in report["boilerplate_cleanup"]["cohorts"].items()}
     print(dumps({"metrics": report["metrics"], "proposals": len(report["proposals"]),
-                 "withheld": len(report["withheld"])}, indent=2))
+                 "withheld": len(report["withheld"]), "cleanup_false_pairs_before_after": cleanup_pairs}, indent=2))
 
 
 if __name__ == "__main__":

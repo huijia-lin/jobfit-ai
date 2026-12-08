@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "description": "Authored English excerpts with exact noise and role-content labels. Some noise is deliberately outside the cleaner's pattern inventory.",
+  "cases": [
+    {
+      "id":"welcome-and-duty",
+      "text":"Join a collaborative team that values clear communication and continuous improvement. Build reporting dashboards for hospital operations.",
+      "noise":["Join a collaborative team that values clear communication and continuous improvement."],
+      "keep":["Build reporting dashboards for hospital operations."]
+    },
+    {
+      "id":"apply-cta",
+      "text":"• Please submit your application through our careers portal.\n• Only shortlisted candidates will be contacted.",
+      "noise":["• Please submit your application through our careers portal.","• Only shortlisted candidates will be contacted."],
+      "keep":[]
+    },
+    {
+      "id":"equal-opportunity",
+      "text":"We are an equal opportunity employer. We welcome applications from candidates of all backgrounds.\nWrite incident reports and explain data errors.",
+      "noise":["We are an equal opportunity employer.","We welcome applications from candidates of all backgrounds."],
+      "keep":["Write incident reports and explain data errors."]
+    },
+    {
+      "id":"benefits-qualified",
+      "text":"We offer professional development opportunities, regular feedback, and a supportive working environment. The position is hybrid and requires on-site attendance twice each week.",
+      "noise":["We offer professional development opportunities, regular feedback, and a supportive working environment."],
+      "keep":["The position is hybrid and requires on-site attendance twice each week."]
+    },
+    {
+      "id":"generic-appears-in-duty",
+      "text":"Join our collaborative team to maintain a claims processing pipeline. Partner with stakeholders to define DAX measures for monthly dashboards.",
+      "noise":[],
+      "keep":["Join our collaborative team to maintain a claims processing pipeline.","Partner with stakeholders to define DAX measures for monthly dashboards."]
+    },
+    {
+      "id":"visa-in-generic-sentence",
+      "text":"Join a collaborative team that values learning and collaboration, and note that visa sponsorship is unavailable. Please apply online using the link below.",
+      "noise":["Please apply online using the link below."],
+      "keep":["Join a collaborative team that values learning and collaboration, and note that visa sponsorship is unavailable."]
+    },
+    {
+      "id":"authorization-and-license",
+      "text":"Interested candidates may apply through our careers portal. Applicants must be authorized to work in the U.S. and hold a commercial driver's license.",
+      "noise":["Interested candidates may apply through our careers portal."],
+      "keep":["Applicants must be authorized to work in the U.S. and hold a commercial driver's license."]
+    },
+    {
+      "id":"authorization-abbreviation",
+      "text":"Applicants must work in the U.S. Work authorization is required. Thank you for your interest in this role.",
+      "noise":["Thank you for your interest in this role."],
+      "keep":["Applicants must work in the U.S. Work authorization is required."]
+    },
+    {
+      "id":"clearance-and-compensation",
+      "text":"Only shortlisted applicants will be notified. The pay range is USD 90,000 to 110,000. An active security clearance is required.",
+      "noise":["Only shortlisted applicants will be notified."],
+      "keep":["The pay range is USD 90,000 to 110,000.","An active security clearance is required."]
+    },
+    {
+      "id":"mixed-sentence-requirement",
+      "text":"Please submit your application through our careers portal; a professional credential is required for this role.",
+      "noise":[],
+      "keep":["Please submit your application through our careers portal; a professional credential is required for this role."]
+    },
+    {
+      "id":"unseen-generic",
+      "text":"Our teams are proud of creating spaces where people bring their ideas to work. Build financial reconciliation workflows and triage missing records.",
+      "noise":["Our teams are proud of creating spaces where people bring their ideas to work."],
+      "keep":["Build financial reconciliation workflows and triage missing records."]
+    },
+    {
+      "id":"mixed-newlines",
+      "text":"We foster a culture of teamwork, respect, and collaboration.\r\n• Validate sample manifests against cold-chain logs.\r\nThank you for your interest in this opportunity.",
+      "noise":["We foster a culture of teamwork, respect, and collaboration.","Thank you for your interest in this opportunity."],
+      "keep":["• Validate sample manifests against cold-chain logs."]
+    },
+    {
+      "id":"closing-message-contains-duties",
+      "text":"Only shortlisted applicants will be contacted for an assessment that requires building a SQL dashboard. Bring five years of relevant experience.",
+      "noise":[],
+      "keep":["Only shortlisted applicants will be contacted for an assessment that requires building a SQL dashboard.","Bring five years of relevant experience."]
+    },
+    {
+      "id":"benefits-material",
+      "text":"Enjoy a supportive working environment. The salary range is disclosed at the end of the listing. The role is remote within the United States.",
+      "noise":["Enjoy a supportive working environment."],
+      "keep":["The salary range is disclosed at the end of the listing.","The role is remote within the United States."]
+    },
+    {
+      "id":"unknown-heading",
+      "text":"Benefits investigation and claims handling\nReconcile eligibility findings against payroll records.",
+      "noise":[],
+      "keep":["Benefits investigation and claims handling","Reconcile eligibility findings against payroll records."]
+    }
+  ]
+}

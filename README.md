@@ -199,8 +199,14 @@ then evaluated on 42 distinct held-out titles.
 
 The MiniLM title-plus-duties method grouped 52 of 60 same-family pairs with no false groupings in the
 clean synthetic test. Adding shared recruiting boilerplate at the same cut produced 20 incorrectly
-grouped pairs and 73.7% precision. The report also shows 13 proposed alias keys with known title anchors
-and exact synthetic duties. Broad titles such as `Business Analyst` are withheld from global alias
+grouped pairs and 73.7% precision. Cleaning the known boilerplate returned that condition to zero
+incorrect groupings. Varied boilerplate produced eight incorrect groupings before cleanup and zero
+afterward. Unrecognized wording stays in the text, and the unseen boilerplate control retained all
+89 incorrect groupings. The separate 15-case span audit retained all
+19 labeled role-content quotes and removed 13 of 14 labeled boilerplate sentences.
+
+The report also shows 13 proposed alias keys with known title anchors and exact synthetic duties.
+Broad titles such as `Business Analyst` are withheld from global alias
 suggestions. Reviewers must approve any future taxonomy edit.
 
 To replay, use the pinned MiniLM files and environment from **Job retrieval benchmark**. Add the

@@ -41,11 +41,21 @@ similar-looking titles with different duties and titles outside the current taxo
 <tbody><tr><th scope='row'>Current taxonomy</th><td>100.0%</td><td>20.0%</td><td>55.6%</td><td>0</td><td>48</td><td>—</td></tr><tr><th scope='row'>Title TF-IDF</th><td>26.5%</td><td>36.7%</td><td>28.1%</td><td>61</td><td>38</td><td>0.70</td></tr><tr><th scope='row'>MiniLM title only</th><td>35.9%</td><td>46.7%</td><td>37.6%</td><td>50</td><td>32</td><td>0.50</td></tr><tr><th scope='row'>MiniLM title + duties</th><td>100.0%</td><td>86.7%</td><td>97.0%</td><td>0</td><td>8</td><td>0.50</td></tr></tbody></table></div>
 <p>Each counted pair contains two titles. F0.5 gives more weight to grouping the correct titles together.
 Distance cuts were selected on development examples before evaluating the held-out titles.</p>
-<p>Adding the same recruiting boilerplate to every test description at the fixed MiniLM context cut
-gave 73.7% precision and 93.3% recall,
-with 20 false groupings. This stress check uses the same held-out labels.</p>
 <h3>Examples of incorrect groupings</h3>
 <details><summary>Title TF-IDF</summary><ul><li>Business Analyst (Business Analysis) and Business Analyst (Business Intelligence)</li><li>Business Analyst (Business Analysis) and Business Analyst (Data Analytics)</li><li>Business Analyst (Business Intelligence) and Business Analyst (Data Analytics)</li><li>Data Analyst (Data Analytics) and BI Analyst (Business Intelligence)</li><li>Data Analyst (Data Analytics) and User Activation Analyst (Product Analytics)</li></ul></details><details><summary>MiniLM title only</summary><ul><li>Business Analyst (Business Analysis) and Business Analyst (Business Intelligence)</li><li>Business Analyst (Business Analysis) and Business Analyst (Data Analytics)</li><li>Business Analyst (Business Intelligence) and Business Analyst (Data Analytics)</li><li>Data Analyst (Data Analytics) and Business Intelligence Specialist (Business Intelligence)</li><li>Data Analyst (Data Analytics) and Analytics Engineer (Analytics Engineering)</li></ul></details>
+
+<h2>Does boilerplate removal help?</h2>
+<p>Every row uses the same held-out labels, MiniLM encoder and 0.50 cosine distance
+cut. The cleaner matches complete, known promotional or application sentences and preserves source spans.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Posting text</th><th scope="col">Precision before and after</th>
+<th scope="col">Recall before and after</th><th scope="col">False pairs before and after</th>
+<th scope="col">Original duties preserved</th></tr></thead><tbody><tr><th scope='row'>Clean control</th><td>100.0% → 100.0%</td><td>86.7% → 86.7%</td><td>0 → 0</td><td>42 / 42</td></tr><tr><th scope='row'>Shared boilerplate</th><td>73.7% → 100.0%</td><td>93.3% → 86.7%</td><td>20 → 0</td><td>42 / 42</td></tr><tr><th scope='row'>Varied boilerplate</th><td>82.6% → 100.0%</td><td>63.3% → 86.7%</td><td>8 → 0</td><td>42 / 42</td></tr><tr><th scope='row'>Unrecognized boilerplate</th><td>37.3% → 37.3%</td><td>88.3% → 88.3%</td><td>89 → 89</td><td>42 / 42</td></tr></tbody></table></div>
+<p>In a separate synthetic span audit, the cleaner removed 13 labeled boilerplate
+sentences and left 1. It preserved 19 labeled role-content
+quotes. Incorrectly removed spans: 0.</p>
+<details><summary>Inspect exact removed examples</summary><ul><li>Join a collaborative team that values clear communication and continuous improvement. · culture</li><li>You will partner with stakeholders, contribute to cross-functional initiatives, and share progress on key priorities. · culture</li><li>We offer professional development opportunities, regular feedback, and a supportive working environment. · benefits</li><li>The successful candidate will organize competing priorities and build strong working relationships. · culture</li></ul></details>
+<details><summary>Inspect unknown wording that remained</summary><ul><li>Our teams are proud of creating spaces where people bring their ideas to work.</li></ul></details>
 
 <h2>Alias proposals for human review</h2>
 <p>The title-and-duties model proposed 13 unlisted title keys. 13 agree with the

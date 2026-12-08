@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "taxonomy_version": "job-family-v1",
   "model": "sentence-transformers/all-MiniLM-L6-v2",
   "revision": "e9a7bebe3474e74e8193da1a05abb5b5291dcb6a",
@@ -683,14 +683,157 @@
     ],
     "minilm_context": []
   },
-  "boilerplate_stress": {
+  "boilerplate_cleanup": {
     "distance_limit": 0.5,
-    "precision": 0.7368421052631579,
-    "recall": 0.9333333333333333,
-    "f05": 0.7692307692307693,
-    "correct_pairs": 56,
-    "false_pairs": 20,
-    "missed_pairs": 4,
-    "groups": 12
+    "cohorts": {
+      "clean": {
+        "raw": {
+          "precision": 1.0,
+          "recall": 0.8666666666666667,
+          "f05": 0.9701492537313434,
+          "correct_pairs": 52,
+          "false_pairs": 0,
+          "missed_pairs": 8,
+          "groups": 14
+        },
+        "cleaned": {
+          "precision": 1.0,
+          "recall": 0.8666666666666667,
+          "f05": 0.9701492537313434,
+          "correct_pairs": 52,
+          "false_pairs": 0,
+          "missed_pairs": 8,
+          "groups": 14
+        },
+        "removed_spans": 0,
+        "bodies_preserved": 42,
+        "removed_examples": []
+      },
+      "shared": {
+        "raw": {
+          "precision": 0.7368421052631579,
+          "recall": 0.9333333333333333,
+          "f05": 0.7692307692307693,
+          "correct_pairs": 56,
+          "false_pairs": 20,
+          "missed_pairs": 4,
+          "groups": 12
+        },
+        "cleaned": {
+          "precision": 1.0,
+          "recall": 0.8666666666666667,
+          "f05": 0.9701492537313434,
+          "correct_pairs": 52,
+          "false_pairs": 0,
+          "missed_pairs": 8,
+          "groups": 14
+        },
+        "removed_spans": 168,
+        "bodies_preserved": 42,
+        "removed_examples": [
+          {
+            "start": 91,
+            "end": 176,
+            "quote": "Join a collaborative team that values clear communication and continuous improvement.",
+            "reason": "culture"
+          },
+          {
+            "start": 177,
+            "end": 294,
+            "quote": "You will partner with stakeholders, contribute to cross-functional initiatives, and share progress on key priorities.",
+            "reason": "culture"
+          },
+          {
+            "start": 295,
+            "end": 399,
+            "quote": "We offer professional development opportunities, regular feedback, and a supportive working environment.",
+            "reason": "benefits"
+          },
+          {
+            "start": 400,
+            "end": 499,
+            "quote": "The successful candidate will organize competing priorities and build strong working relationships.",
+            "reason": "culture"
+          }
+        ]
+      },
+      "varied": {
+        "raw": {
+          "precision": 0.8260869565217391,
+          "recall": 0.6333333333333333,
+          "f05": 0.7786885245901638,
+          "correct_pairs": 38,
+          "false_pairs": 8,
+          "missed_pairs": 22,
+          "groups": 16
+        },
+        "cleaned": {
+          "precision": 1.0,
+          "recall": 0.8666666666666667,
+          "f05": 0.9701492537313434,
+          "correct_pairs": 52,
+          "false_pairs": 0,
+          "missed_pairs": 8,
+          "groups": 14
+        },
+        "removed_spans": 63,
+        "bodies_preserved": 42,
+        "removed_examples": [
+          {
+            "start": 0,
+            "end": 59,
+            "quote": "Join a dynamic team that values learning and collaboration.",
+            "reason": "culture"
+          },
+          {
+            "start": 151,
+            "end": 194,
+            "quote": "Please apply online via the careers portal.",
+            "reason": "application_instructions"
+          }
+        ]
+      },
+      "unseen": {
+        "raw": {
+          "precision": 0.3732394366197183,
+          "recall": 0.8833333333333333,
+          "f05": 0.4219745222929936,
+          "correct_pairs": 53,
+          "false_pairs": 89,
+          "missed_pairs": 7,
+          "groups": 7
+        },
+        "cleaned": {
+          "precision": 0.3732394366197183,
+          "recall": 0.8833333333333333,
+          "f05": 0.4219745222929936,
+          "correct_pairs": 53,
+          "false_pairs": 89,
+          "missed_pairs": 7,
+          "groups": 7
+        },
+        "removed_spans": 0,
+        "bodies_preserved": 42,
+        "removed_examples": []
+      }
+    },
+    "audit": {
+      "cases": 15,
+      "removed_noise": 13,
+      "missed_noise": 1,
+      "false_removals": 0,
+      "kept_quotes": 19,
+      "lost_quotes": 0,
+      "examples": [
+        {
+          "id": "unseen-generic",
+          "missed_noise": [
+            "Our teams are proud of creating spaces where people bring their ideas to work."
+          ],
+          "lost_quotes": [],
+          "false_removals": []
+        }
+      ]
+    }
   }
 }
