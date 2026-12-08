@@ -1,0 +1,4 @@
+# Offline evaluation only. The Chrome extension and API do not load this model.
+numpy==2.4.4
+onnxruntime==1.25.0
+tokenizers==0.22.2

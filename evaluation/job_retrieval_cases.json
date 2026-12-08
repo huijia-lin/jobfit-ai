@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "description": "English-language fictional postings. Labels describe the constructed requisition and graded role relevance for the query. Grade 2 is the same requisition, grade 1 is a related but different role, and omitted archive records have grade 0.",
+  "archive": [
+    {
+      "id": "bi-01",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Lantern Analytics",
+        "requisition_id": "BI-014",
+        "location": "Seattle, WA",
+        "url": "https://boards.example.test/lantern/bi-014",
+        "description": "Develop Power BI dashboards and DAX measures for retail executives. Maintain the SQL semantic layer, reconcile KPI definitions, and track weekly business performance."
+      }
+    },
+    {
+      "id": "bi-02",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Lantern Analytics",
+        "requisition_id": "BI-018",
+        "location": "Seattle, WA",
+        "url": "https://boards.example.test/lantern/bi-018",
+        "description": "Develop Power BI dashboards and DAX measures for retail executives. Maintain the SQL semantic layer, reconcile KPI definitions, and track weekly business performance."
+      }
+    },
+    {
+      "id": "bi-03",
+      "job": {
+        "title": "Reporting and Insights Analyst",
+        "company": "Synthetic Meridian Retail",
+        "requisition_id": "MR-130",
+        "location": "Seattle, WA",
+        "description": "Build dashboard scorecards, define retail KPIs and investigate weekly trends. Write SQL over sales data and explain results to operations leaders."
+      }
+    },
+    {
+      "id": "bi-04",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Archive Services",
+        "requisition_id": "A-015",
+        "location": "Seattle, WA",
+        "description": "Review acquisitions records and document application retention requirements for museum exhibits. Lead manuscript intake and catalogue the physical materials."
+      }
+    },
+    {
+      "id": "bi-05",
+      "job": {
+        "title": "Senior Business Intelligence Analyst",
+        "company": "Synthetic Beacon Commerce",
+        "requisition_id": "B-152",
+        "location": "Seattle, WA",
+        "description": "Own analytical dashboards and reusable SQL datasets. Standardize financial performance metrics and publish monthly reports in Power BI."
+      }
+    },
+    {
+      "id": "de-01",
+      "job": {
+        "title": "Staff Data Engineer",
+        "company": "Fictional Juniper Cloud",
+        "requisition_id": "DE-140",
+        "location": "Portland, OR",
+        "url": "https://boards.example.test/juniper/de-140",
+        "description": "Build batch and streaming ingestion in Spark and Kafka. Own the lakehouse architecture, orchestration, incident response, and data contracts across multiple engineering teams."
+      }
+    },
+    {
+      "id": "de-02",
+      "job": {
+        "title": "Data Platform Engineer",
+        "company": "Synthetic Pelican Cloud",
+        "requisition_id": "SP-176",
+        "location": "Portland, OR",
+        "description": "Maintain Kafka pipelines and Spark transformations on a cloud data lake. Use Airflow for orchestration and monitor pipeline freshness."
+      }
+    },
+    {
+      "id": "de-03",
+      "job": {
+        "title": "Staff Data Engineer",
+        "company": "Fictional Juniper Cloud",
+        "requisition_id": "DE-151",
+        "location": "Portland, OR",
+        "description": "Enable self-service streaming ingestion for product teams. Lead Kafka governance and build Spark jobs for an event-driven lakehouse."
+      }
+    },
+    {
+      "id": "de-04",
+      "job": {
+        "title": "Staff Data Engineer",
+        "company": "Fictional Library Archive",
+        "requisition_id": "LA-155",
+        "location": "Portland, OR",
+        "description": "Catalog donated artifacts, restore damaged books and coordinate special collections. Document conservation standards for historic maps and prepare exhibitions."
+      }
+    },
+    {
+      "id": "pm-01",
+      "job": {
+        "title": "Senior Product Manager",
+        "company": "Fictional Cobalt Studio",
+        "requisition_id": "PM-008",
+        "location": "Austin, TX",
+        "url": "https://boards.example.test/cobalt/pm-008",
+        "description": "Own onboarding and activation strategy for a subscription app. Run randomized experiments, define retention metrics, and prioritize improvements with design and engineering."
+      }
+    },
+    {
+      "id": "pm-02",
+      "job": {
+        "title": "Growth Product Lead",
+        "company": "Synthetic Prairie Labs",
+        "requisition_id": "PL-210",
+        "location": "Austin, TX",
+        "description": "Grow activation and retention in a self-serve software product. Run controlled onboarding experiments, partner with design, and measure conversion to paid plans."
+      }
+    },
+    {
+      "id": "pm-03",
+      "job": {
+        "title": "Senior Product Manager",
+        "company": "Fictional Cobalt Studio",
+        "requisition_id": "PM-099",
+        "location": "Austin, TX",
+        "description": "Manage the wholesale sourcing, packaging approvals and delivery calendar for a seasonal apparel line. Negotiate purchase orders with suppliers and manage minimum inventory."
+      }
+    },
+    {
+      "id": "se-01",
+      "job": {
+        "title": "Principal Application Security Engineer",
+        "company": "Fictional Breakwater Security",
+        "requisition_id": "AS-072",
+        "location": "Boston, MA",
+        "url": "https://boards.example.test/breakwater/as-072",
+        "description": "Lead threat modeling and secure development for internet-facing services. Triage vulnerability reports, review authentication flows, and mentor engineers on remediation."
+      }
+    },
+    {
+      "id": "se-02",
+      "job": {
+        "title": "Product Security Engineer",
+        "company": "Synthetic Soundwave Systems",
+        "requisition_id": "SS-015",
+        "location": "Boston, MA",
+        "description": "Review software security design and identity access controls. Run threat modeling sessions and work with developers to remediate reported vulnerabilities."
+      }
+    },
+    {
+      "id": "se-03",
+      "job": {
+        "title": "Principal Application Security Engineer",
+        "company": "Fictional Breakwater Security",
+        "requisition_id": "AS-086",
+        "location": "Boston, MA",
+        "description": "Design authentication, threat model online products, and partner with software engineers on security reviews and vulnerability response for mobile applications."
+      }
+    },
+    {
+      "id": "qa-01",
+      "job": {
+        "title": "Software Quality Engineer",
+        "company": "Fictional Compass Works",
+        "requisition_id": "QA-440",
+        "location": "Denver, CO",
+        "url": "https://boards.example.test/compass/qa-440",
+        "description": "Design API regression suites, write browser automation in Playwright, and add release quality checks to continuous integration."
+      }
+    },
+    {
+      "id": "qa-02",
+      "job": {
+        "title": "QA Automation Engineer",
+        "company": "Synthetic Horizon Software",
+        "requisition_id": "HS-064",
+        "location": "Denver, CO",
+        "description": "Create repeatable browser tests and HTTP contract checks. Integrate regression runs into a build pipeline and investigate flaky test results."
+      }
+    },
+    {
+      "id": "qa-03",
+      "job": {
+        "title": "Quality Engineer",
+        "company": "Fictional Compass Works",
+        "requisition_id": "QA-682",
+        "location": "Denver, CO",
+        "description": "Inspect production parts, perform dimensional measurements with calipers, and drive supplier quality programs in a sheet metal fabrication shop."
+      }
+    },
+    {
+      "id": "ar-01",
+      "job": {
+        "title": "Accounts Receivable Analyst",
+        "company": "Fictional Marble Finance",
+        "requisition_id": "AR-115",
+        "location": "Chicago, IL",
+        "url": "https://boards.example.test/marble/ar-115",
+        "description": "Reconcile customer payments and aging reports against the general ledger. Resolve disputed invoices and coordinate overdue collections."
+      }
+    },
+    {
+      "id": "ar-02",
+      "job": {
+        "title": "Credit and Collections Specialist",
+        "company": "Synthetic Tern Distribution",
+        "requisition_id": "TD-982",
+        "location": "Chicago, IL",
+        "description": "Resolve billing discrepancies, follow up on overdue accounts and reconcile remittance statements against open receivables."
+      }
+    },
+    {
+      "id": "ar-03",
+      "job": {
+        "title": "Accounts Payable Analyst",
+        "company": "Fictional Marble Finance",
+        "requisition_id": "AP-742",
+        "location": "Chicago, IL",
+        "description": "Match vendor invoices to purchase orders, process outbound disbursements, and reconcile suppliers' statements at monthly close."
+      }
+    },
+    {
+      "id": "ux-01",
+      "job": {
+        "title": "User Experience Researcher",
+        "company": "Fictional Rain Garden",
+        "requisition_id": "UX-320",
+        "location": "New York, NY",
+        "url": "https://boards.example.test/rain/ux-320",
+        "description": "Plan usability sessions, interview participants and synthesize research findings. Translate customer workflows into evidence for product design."
+      }
+    },
+    {
+      "id": "ux-02",
+      "job": {
+        "title": "Qualitative UX Researcher",
+        "company": "Synthetic Turnstone Digital",
+        "requisition_id": "TD-320",
+        "location": "New York, NY",
+        "description": "Moderate discovery interviews and task-based usability studies. Synthesize observed behavior and present findings to interaction designers."
+      }
+    },
+    {
+      "id": "ux-03",
+      "job": {
+        "title": "UX Designer",
+        "company": "Fictional Rain Garden",
+        "requisition_id": "UX-349",
+        "location": "New York, NY",
+        "description": "Create interface wireframes in Figma, maintain components and produce accessible interaction designs. Review research findings with the team."
+      }
+    },
+    {
+      "id": "hc-01",
+      "job": {
+        "title": "Inventory Planner",
+        "company": "Fictional Paper Kite Logistics",
+        "requisition_id": "SC-150",
+        "location": "Hong Kong",
+        "url": "https://boards.example.test/kite/sc-150",
+        "description": "Plan replenishment with demand forecasts and safety stock. Analyze stockouts and review supplier lead times for regional distribution."
+      }
+    },
+    {
+      "id": "hc-02",
+      "job": {
+        "title": "Supply Chain Planning Analyst",
+        "company": "Synthetic Harbor Foods",
+        "requisition_id": "SC-180",
+        "location": "Hong Kong",
+        "description": "Set inventory reorder points, forecast demand and work with vendors to reduce stockouts across distribution centers."
+      }
+    },
+    {
+      "id": "hc-03",
+      "job": {
+        "title": "Inventory Planner",
+        "company": "Fictional Paper Kite Logistics",
+        "requisition_id": "SC-301",
+        "location": "Hong Kong",
+        "description": "Track cloud hardware assets, coordinate physical audits and update equipment serial numbers after device maintenance."
+      }
+    },
+    {
+      "id": "md-01",
+      "job": {
+        "title": "Radiologic Technologist",
+        "company": "Fictional Maple Health",
+        "requisition_id": "RT-271",
+        "location": "Boston, MA",
+        "description": "Position patients and operate diagnostic X-ray equipment. Follow radiation safety procedures, document images and verify physician orders."
+      }
+    },
+    {
+      "id": "md-02",
+      "job": {
+        "title": "Physical Therapist",
+        "company": "Synthetic River Clinic",
+        "requisition_id": "RT-441",
+        "location": "Boston, MA",
+        "description": "Assess mobility and develop rehabilitation plans for postoperative patients. Guide therapeutic exercise and document functional outcomes."
+      }
+    },
+    {
+      "id": "ed-01",
+      "job": {
+        "title": "Music Instructor",
+        "company": "Fictional Apple Tree School",
+        "requisition_id": "ED-200",
+        "location": "Chicago, IL",
+        "description": "Teach piano fundamentals and music theory, organize student recitals and write lesson plans for beginning music students."
+      }
+    }
+  ],
+  "queries": [
+    {
+      "id": "dev-qa",
+      "split": "development",
+      "scenario": "paraphrased repost",
+      "job": {
+        "title": "Test Automation Engineer",
+        "company": "Fictional Compass Works LLC",
+        "location": "Denver, CO",
+        "description": "Automate browser journeys in Playwright, cover HTTP service regressions and wire up build pipeline release gates."
+      },
+      "same": [
+        "qa-01"
+      ],
+      "related": [
+        "qa-02"
+      ]
+    },
+    {
+      "id": "dev-ar",
+      "split": "development",
+      "scenario": "canonical URL",
+      "job": {
+        "title": "AR Analyst",
+        "company": "Fictional Marble Finance",
+        "location": "Chicago, IL",
+        "url": "https://boards.example.test/marble/ar-115/?utm_source=jobs",
+        "description": "Track overdue receivables, fix invoice discrepancies and reconcile incoming payments."
+      },
+      "same": [
+        "ar-01"
+      ],
+      "related": [
+        "ar-02"
+      ]
+    },
+    {
+      "id": "dev-ux",
+      "split": "development",
+      "scenario": "different requisition",
+      "job": {
+        "title": "User Experience Researcher",
+        "company": "Fictional Rain Garden",
+        "location": "New York, NY",
+        "requisition_id": "UX-415",
+        "description": "Moderate qualitative discovery interviews and usability studies. Turn behavioral observations into design research insights."
+      },
+      "same": [],
+      "related": [
+        "ux-01",
+        "ux-02"
+      ]
+    },
+    {
+      "id": "test-bi-repost",
+      "split": "test",
+      "scenario": "cross-board requisition",
+      "job": {
+        "title": "BI Reporting Analyst",
+        "company": "Fictional Lantern Analytics Inc.",
+        "location": "Seattle, WA",
+        "requisition_id": "BI_014",
+        "url": "https://partner.example.test/jobs/lantern-987",
+        "description": "Build DAX metrics and management dashboards in Power BI. Reconcile our retail KPIs and maintain business-facing SQL reporting models."
+      },
+      "same": [
+        "bi-01"
+      ],
+      "related": [
+        "bi-02",
+        "bi-03",
+        "bi-05"
+      ]
+    },
+    {
+      "id": "test-bi-missing",
+      "split": "test",
+      "scenario": "same text, ambiguous identity",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Lantern Analytics",
+        "location": "Seattle, WA",
+        "description": "Develop Power BI dashboards and DAX measures for retail executives. Maintain the SQL semantic layer, reconcile KPI definitions, and track weekly business performance."
+      },
+      "same": [
+        "bi-01"
+      ],
+      "related": [
+        "bi-02",
+        "bi-03",
+        "bi-05"
+      ]
+    },
+    {
+      "id": "test-bi-url-conflict",
+      "split": "test",
+      "scenario": "shared URL with conflicting requisitions",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Lantern Analytics",
+        "location": "Seattle, WA",
+        "requisition_id": "BI-018",
+        "url": "https://boards.example.test/lantern/bi-014?ref=copy",
+        "description": "Develop Power BI dashboards and DAX measures for retail executives. Maintain the SQL semantic layer, reconcile KPI definitions, and track weekly business performance."
+      },
+      "same": [
+        "bi-02"
+      ],
+      "related": [
+        "bi-01",
+        "bi-03",
+        "bi-05"
+      ]
+    },
+    {
+      "id": "test-bi-new",
+      "split": "test",
+      "scenario": "same title, different requisition",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Lantern Analytics",
+        "location": "Seattle, WA",
+        "requisition_id": "BI-042",
+        "description": "Write SQL marts for retail sales KPIs, publish DAX measures in Power BI and report trends to the commercial team."
+      },
+      "same": [],
+      "related": [
+        "bi-01",
+        "bi-02",
+        "bi-03",
+        "bi-05"
+      ]
+    },
+    {
+      "id": "test-bi-role",
+      "split": "test",
+      "scenario": "same title, different duties",
+      "job": {
+        "title": "Business Intelligence Analyst",
+        "company": "Fictional Archive Services",
+        "location": "Seattle, WA",
+        "requisition_id": "A-015",
+        "description": "Manage the retention and intake of museum acquisitions and describe physical exhibits in the collection catalogue."
+      },
+      "same": [
+        "bi-04"
+      ],
+      "related": []
+    },
+    {
+      "id": "test-de-repost",
+      "split": "test",
+      "scenario": "paraphrased repost",
+      "job": {
+        "title": "Staff Engineer, Data Infrastructure",
+        "company": "Fictional Juniper Cloud",
+        "location": "Portland, OR",
+        "description": "Lead real-time and scheduled data ingest with Kafka and Spark. Set lakehouse standards and own platform contracts and on-call work across teams."
+      },
+      "same": [
+        "de-01"
+      ],
+      "related": [
+        "de-02",
+        "de-03"
+      ]
+    },
+    {
+      "id": "test-de-new",
+      "split": "test",
+      "scenario": "same title, different requisition",
+      "job": {
+        "title": "Staff Data Engineer",
+        "company": "Fictional Juniper Cloud",
+        "location": "Portland, OR",
+        "requisition_id": "DE-201",
+        "description": "Lead platform teams building reliable Kafka and Spark pipelines. Standardize event interfaces, data orchestration and operations for the lakehouse."
+      },
+      "same": [],
+      "related": [
+        "de-01",
+        "de-02",
+        "de-03"
+      ]
+    },
+    {
+      "id": "test-pm-url",
+      "split": "test",
+      "scenario": "canonical URL",
+      "job": {
+        "title": "Product Lead, Activation",
+        "company": "Fictional Cobalt Studio",
+        "location": "Austin, TX",
+        "url": "https://boards.example.test/cobalt/pm-008?utm_campaign=synth#overview",
+        "description": "Design experiments to improve user activation and retention. Define metrics and own onboarding priorities for a subscription app."
+      },
+      "same": [
+        "pm-01"
+      ],
+      "related": [
+        "pm-02"
+      ]
+    },
+    {
+      "id": "test-pm-new",
+      "split": "test",
+      "scenario": "same title, different duties",
+      "job": {
+        "title": "Senior Product Manager",
+        "company": "Fictional Cobalt Studio",
+        "location": "Austin, TX",
+        "requisition_id": "PM-314",
+        "description": "Manage global apparel suppliers, product packaging, seasonal purchase orders and warehouse delivery calendars."
+      },
+      "same": [],
+      "related": [
+        "pm-03"
+      ]
+    },
+    {
+      "id": "test-pm-near",
+      "split": "test",
+      "scenario": "lookalike at another employer",
+      "job": {
+        "title": "Growth Product Lead",
+        "company": "Fictional Cobalt Studio",
+        "location": "Austin, TX",
+        "description": "Grow activation and retention in a self-serve software product. Run controlled onboarding experiments with design and measure account conversion."
+      },
+      "same": [
+        "pm-01"
+      ],
+      "related": [
+        "pm-02"
+      ]
+    },
+    {
+      "id": "test-se-repost",
+      "split": "test",
+      "scenario": "cross-board requisition",
+      "job": {
+        "title": "Principal AppSec Engineer",
+        "company": "Fictional Breakwater Security LLC",
+        "location": "Boston, MA",
+        "requisition_id": "AS_072",
+        "url": "https://partner.example.test/breakwater/31",
+        "description": "Own application threat models, review sign-in and authorization designs, and help developers resolve vulnerability reports."
+      },
+      "same": [
+        "se-01"
+      ],
+      "related": [
+        "se-02",
+        "se-03"
+      ]
+    },
+    {
+      "id": "test-se-alias",
+      "split": "test",
+      "scenario": "related role with title aliases",
+      "job": {
+        "title": "Product Defense Engineer",
+        "company": "Synthetic Eagle Software",
+        "location": "Boston, MA",
+        "requisition_id": "ES-630",
+        "description": "Lead secure software development reviews, model threats, test identity design and coordinate fixes for reported software vulnerabilities."
+      },
+      "same": [],
+      "related": [
+        "se-01",
+        "se-02",
+        "se-03"
+      ]
+    },
+    {
+      "id": "test-hk-repost",
+      "split": "test",
+      "scenario": "paraphrased repost",
+      "job": {
+        "title": "Merchandise Replenishment Analyst",
+        "company": "Fictional Paper Kite Logistics",
+        "location": "Hong Kong",
+        "description": "Analyze warehouse stock shortages, maintain buffer inventory and forecast regional demand. Review vendors' lead times and place replenishment orders."
+      },
+      "same": [
+        "hc-01"
+      ],
+      "related": [
+        "hc-02"
+      ]
+    },
+    {
+      "id": "test-hk-new",
+      "split": "test",
+      "scenario": "same title, different duties",
+      "job": {
+        "title": "Inventory Planner",
+        "company": "Fictional Paper Kite Logistics",
+        "location": "Hong Kong",
+        "requisition_id": "SC-938",
+        "description": "Audit enterprise hardware assets, track device serial numbers in the equipment catalogue and coordinate routine maintenance handoffs."
+      },
+      "same": [],
+      "related": [
+        "hc-03"
+      ]
+    },
+    {
+      "id": "test-none",
+      "split": "test",
+      "scenario": "no relevant archive posting",
+      "job": {
+        "title": "Elementary School Bus Driver",
+        "company": "Synthetic Maple Circle Transit",
+        "location": "Denver, CO",
+        "requisition_id": "BUS-061",
+        "description": "Drive a daily school bus route, perform vehicle safety checks and communicate schedule changes to guardians and dispatch."
+      },
+      "same": [],
+      "related": []
+    },
+    {
+      "id": "test-generic-none",
+      "split": "test",
+      "scenario": "familiar title with insufficient evidence",
+      "job": {
+        "title": "Data Analyst",
+        "company": "Synthetic Clear Sky Services",
+        "location": "Seattle, WA",
+        "description": "Help teams with reporting and analytics. Collaborate with stakeholders and provide insights for decision making. Other details will be shared at a later stage."
+      },
+      "same": [],
+      "related": []
+    }
+  ]
+}

@@ -79,6 +79,19 @@ score bounds using Newcombe's interval for the difference in proportions. These 
 independent opportunities. The synthetic replay demonstrates the estimator and an offline CUPED
 adjustment with a baseline feature generated before assignment.
 
+### Offline job retrieval
+
+The benchmark calls the existing Tracker matcher pairwise, then uses its rule precedence with
+fixture IDs to break ties. The lexical and dense hybrids preserve definite matches at the top. BM25
+and MiniLM score the same title-and-description text. MiniLM runs with pinned CPU ONNX weights,
+means over non-padding tokens, and compares unit-normalized vectors. The optional prototype review
+threshold is selected on development queries. Conflicting known IDs remain related suggestions, and
+a semantic-only review requires the same normalized employer. Scores do not mutate Tracker.
+
+Precision@K counts missing ranks as misses. Recall@K and NDCG@K omit queries without labeled
+relevant jobs. Graded relevance and actual duplicate-review routing have separate metrics. The
+synthetic corpus validates behavior on designed scenarios. It has no market-level or real-world estimate.
+
 ### Screening migration and temporal integrity
 
 Startup adds the review table with foreign keys to the job and analysis. Review writes check the

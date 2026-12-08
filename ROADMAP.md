@@ -108,6 +108,19 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   keep pending applications censored, and evaluate calibration per market and rubric version before
   exposing probability estimates. Separate synthetic rule evaluation from representative outcome validation.
 
+## Job understanding and retrieval evaluation
+
+- The offline retrieval benchmark compares Tracker rules, BM25, and MiniLM cosine ranking on
+  English synthetic postings. It reports Precision@K, Recall@K, NDCG@K, exact requisition retrieval,
+  review flags and identifier conflicts. Validate any live integration on a larger representative cohort.
+- Build a versioned job title taxonomy that retains original titles. Use semantic clustering to find
+  potential aliases for reviewer approval. Classify level using scope and responsibilities, with Junior,
+  Mid, Senior, Staff, Principal, and Unknown, plus separate management labels where appropriate.
+- Create independent reviewer labels and an adjudication workflow. Report sample size, raw agreement
+  and Cohen's kappa for duplicate identity. Keep training and holdout examples disjoint by requisition.
+- Calibrate the probability that two postings represent one requisition with a reliability curve and
+  Brier score after collecting labeled examples. Keep eligibility decisions and interview outcomes separate.
+
 ## Public distribution
 
 Prepare Chrome Web Store assets, privacy disclosures and an authenticated deployment design if hosting

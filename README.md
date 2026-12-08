@@ -168,6 +168,36 @@ The experiment runs locally. Deleting an application deletes its experiment reco
 
 The [synthetic experiment report](evaluation/reports/resume_experiment.html) validates the same 30-day estimator against a known effect. It also demonstrates offline CUPED on a simulated pre-assignment risk variable. Regenerate it with `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_resume_experiment.py`.
 
+## Job retrieval benchmark
+
+The [HTML report](evaluation/reports/job_retrieval.html) and [machine-readable results](evaluation/reports/job_retrieval.json)
+compare Tracker rules, rules plus BM25, MiniLM cosine, and rules plus MiniLM. The fictional benchmark
+uses 30 archived postings, 3 development queries, and 16 test queries. Labels distinguish the same
+requisition, a related role, and an unrelated posting. On the test queries, NDCG@3 was 0.5592 for
+Tracker rules and 0.9855 for both hybrid rankers. Both hybrid rankers retrieved all 9 exact jobs
+within the first three results. The MiniLM hybrid sent 8 of those 9 to an exact match or manual review,
+compared with 6 for BM25. Its additional semantic review rule also flagged two related but distinct
+postings. The extra flags reflect the review policy.
+
+This prototype evaluates ranking and duplicate review offline. Tracker continues to use its existing
+local rules. The corpus uses English fictional postings and curated scenario labels. Real-world
+performance, probability calibration, and independent reviewer agreement are future evaluations.
+
+To reproduce, create a separate Python 3.12 environment and download the pinned model files once.
+The benchmark verifies both file hashes and performs inference locally.
+
+```sh
+python3.12 -m venv .venv/job-retrieval
+.venv/job-retrieval/bin/python -m pip install -r backend/requirements.txt -r evaluation/requirements-retrieval.txt
+mkdir -p .venv/job-retrieval/model
+model_dir=.venv/job-retrieval/model
+model_url=https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/e9a7bebe3474e74e8193da1a05abb5b5291dcb6a
+curl -fL "$model_url/tokenizer.json" -o "$model_dir/tokenizer.json"
+curl -fL "$model_url/onnx/model.onnx" -o "$model_dir/model.onnx"
+PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_job_retrieval --model-dir "$model_dir"
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_job_retrieval.py
+```
+
 ## OpenAI mode and data
 
 Demo Mode uses local keyword rules and works without credentials. For OpenAI mode:

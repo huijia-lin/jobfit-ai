@@ -17,4 +17,5 @@ data/
 *.doc
 *.docx
 *.pdf
+*.onnx
 .DS_Store

@@ -10,6 +10,7 @@
 - Keep sponsorship denial, support, and unknown distinct. Preserve ambiguity and ask the user to verify requirements when evidence is incomplete.
 - Use minimal Manifest V3 permissions. Keep public deployment and local single-user operation distinct.
 - Keep duplicate detection deterministic and local by default. Require explicit confirmation before merging application records.
+- Keep job retrieval evaluation offline and model weights out of Git. Never treat embedding similarity as proof of a duplicate. Report synthetic retrieval metrics separately from real-world performance.
 - Keep workflow intake restricted to explicit job payloads and local credentials. Reuse JobFit analysis, check duplicates before processing, and keep automated review separate from submission.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.
 - Keep assisted applications reviewable and never activate an employer's submit control. Bind verified receipts to the approved posting and resume version.

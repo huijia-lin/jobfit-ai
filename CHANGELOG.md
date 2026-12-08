@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline job retrieval benchmark comparing Tracker rules, BM25 and MiniLM. Reports include
+  graded relevance at K=1, 3 and 5, requisition-conflict checks, and per-query examples.
 - Added an opt-in resume strategy experiment with stable random assignment, generic DOCX download,
   separately confirmed submitted versions, market filtering and a 30-day intention-to-treat report.
 - Added a seeded synthetic experiment case study with effect intervals and a CUPED replay.
@@ -48,6 +50,9 @@ Verification passed 89 Pytest cases, 3 Playwright cases, the production extensio
 isolated n8n webhook smoke test. The local benchmark reproduced the expected decision and score
 in all 13 synthetic cases. The resume experiment report reproduced exactly across builds. All tests
 use synthetic data.
+
+Retrieval verification passed 6 offline tests in addition to the 89 backend tests, 3 Playwright
+tests and production build. The pinned model reproduced both evaluation reports byte for byte.
 
 ## 0.1.0
 

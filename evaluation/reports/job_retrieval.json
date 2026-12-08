@@ -1,0 +1,1603 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "model_revision": "e9a7bebe3474e74e8193da1a05abb5b5291dcb6a",
+  "corpus_sha256": "9b03410ba1d6d2a29ccd13154a5e59a82f2cd5efcf42963655d31ab0836c7779",
+  "archive_size": 30,
+  "development_queries": 3,
+  "test_queries": 16,
+  "queries_with_relevant_jobs": 14,
+  "same_requisition_labels": 9,
+  "semantic_review_threshold": 0.6,
+  "metrics": {
+    "rules": {
+      "1": {
+        "precision": 0.5,
+        "recall": 0.2262,
+        "ndcg": 0.5714
+      },
+      "3": {
+        "precision": 0.2917,
+        "recall": 0.4464,
+        "ndcg": 0.5592
+      },
+      "5": {
+        "precision": 0.175,
+        "recall": 0.4464,
+        "ndcg": 0.5333
+      }
+    },
+    "lexical": {
+      "1": {
+        "precision": 0.875,
+        "recall": 0.4881,
+        "ndcg": 0.9524
+      },
+      "3": {
+        "precision": 0.6875,
+        "recall": 0.9286,
+        "ndcg": 0.9855
+      },
+      "5": {
+        "precision": 0.4625,
+        "recall": 1.0,
+        "ndcg": 0.9841
+      }
+    },
+    "embeddings": {
+      "1": {
+        "precision": 0.875,
+        "recall": 0.4881,
+        "ndcg": 0.8571
+      },
+      "3": {
+        "precision": 0.6875,
+        "recall": 0.9286,
+        "ndcg": 0.96
+      },
+      "5": {
+        "precision": 0.4625,
+        "recall": 1.0,
+        "ndcg": 0.9612
+      }
+    },
+    "hybrid": {
+      "1": {
+        "precision": 0.875,
+        "recall": 0.4881,
+        "ndcg": 0.9524
+      },
+      "3": {
+        "precision": 0.6875,
+        "recall": 0.9286,
+        "ndcg": 0.9855
+      },
+      "5": {
+        "precision": 0.4625,
+        "recall": 1.0,
+        "ndcg": 0.9855
+      }
+    }
+  },
+  "safety_at_3": {
+    "rules": {
+      "same_requisition_retrieved": 6,
+      "same_requisition_flagged": 6,
+      "false_definite_matches": 0,
+      "duplicate_review_flags": 11,
+      "review_flags_not_same": 10,
+      "review_flags_on_known_conflicts": 9,
+      "known_conflicts_retrieved": 9
+    },
+    "lexical": {
+      "same_requisition_retrieved": 9,
+      "same_requisition_flagged": 6,
+      "false_definite_matches": 0,
+      "duplicate_review_flags": 2,
+      "review_flags_not_same": 1,
+      "review_flags_on_known_conflicts": 0,
+      "known_conflicts_retrieved": 26
+    },
+    "embeddings": {
+      "same_requisition_retrieved": 9,
+      "same_requisition_flagged": 0,
+      "false_definite_matches": 0,
+      "duplicate_review_flags": 0,
+      "review_flags_not_same": 0,
+      "review_flags_on_known_conflicts": 0,
+      "known_conflicts_retrieved": 26
+    },
+    "hybrid": {
+      "same_requisition_retrieved": 9,
+      "same_requisition_flagged": 8,
+      "false_definite_matches": 0,
+      "duplicate_review_flags": 5,
+      "review_flags_not_same": 2,
+      "review_flags_on_known_conflicts": 0,
+      "known_conflicts_retrieved": 26
+    }
+  },
+  "examples": [
+    {
+      "query": "test-bi-repost",
+      "scenario": "cross-board requisition",
+      "title": "BI Reporting Analyst",
+      "rules": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "deterministic_match"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.7495,
+          "bm25": 15.7208,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.7495,
+          "bm25": 15.7208,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8376,
+          "bm25": 19.314,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.7495,
+          "bm25": 15.7208,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-bi-missing",
+      "scenario": "same text, ambiguous identity",
+      "title": "Business Intelligence Analyst",
+      "rules": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-bi-url-conflict",
+      "scenario": "shared URL with conflicting requisitions",
+      "title": "Business Intelligence Analyst",
+      "rules": [
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 1.0,
+          "bm25": 45.1769,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8276,
+          "bm25": 15.7519,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-bi-new",
+      "scenario": "same title, different requisition",
+      "title": "Business Intelligence Analyst",
+      "rules": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "review"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-03",
+          "title": "Reporting and Insights Analyst",
+          "grade": 1,
+          "cosine": 0.7275,
+          "bm25": 17.0677,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.7661,
+          "bm25": 15.979,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.8307,
+          "bm25": 20.0418,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 1,
+          "cosine": 0.7661,
+          "bm25": 15.979,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-bi-role",
+      "scenario": "same title, different duties",
+      "title": "Business Intelligence Analyst",
+      "rules": [
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8591,
+          "bm25": 25.9699,
+          "action": "deterministic_match"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8591,
+          "bm25": 25.9699,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5194,
+          "bm25": 6.8337,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-02",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5194,
+          "bm25": 6.8337,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8591,
+          "bm25": 25.9699,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5642,
+          "bm25": 6.7047,
+          "action": "related_only"
+        },
+        {
+          "id": "de-04",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.5275,
+          "bm25": 0.0223,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 2,
+          "cosine": 0.8591,
+          "bm25": 25.9699,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5642,
+          "bm25": 6.7047,
+          "action": "related_only"
+        },
+        {
+          "id": "de-04",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.5275,
+          "bm25": 0.0223,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-de-repost",
+      "scenario": "paraphrased repost",
+      "title": "Staff Engineer, Data Infrastructure",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 2,
+          "cosine": 0.8734,
+          "bm25": 21.1512,
+          "action": "related_only"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.853,
+          "bm25": 15.7606,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.7497,
+          "bm25": 12.9722,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 2,
+          "cosine": 0.8734,
+          "bm25": 21.1512,
+          "action": "related_only"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.853,
+          "bm25": 15.7606,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.7497,
+          "bm25": 12.9722,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 2,
+          "cosine": 0.8734,
+          "bm25": 21.1512,
+          "action": "review"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.853,
+          "bm25": 15.7606,
+          "action": "review"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.7497,
+          "bm25": 12.9722,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-de-new",
+      "scenario": "same title, different requisition",
+      "title": "Staff Data Engineer",
+      "rules": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8642,
+          "bm25": 17.6423,
+          "action": "review"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8344,
+          "bm25": 19.7466,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8344,
+          "bm25": 19.7466,
+          "action": "related_only"
+        },
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8642,
+          "bm25": 17.6423,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.8049,
+          "bm25": 17.4096,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8642,
+          "bm25": 17.6423,
+          "action": "related_only"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8344,
+          "bm25": 19.7466,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.8049,
+          "bm25": 17.4096,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8642,
+          "bm25": 17.6423,
+          "action": "related_only"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 1,
+          "cosine": 0.8344,
+          "bm25": 19.7466,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 1,
+          "cosine": 0.8049,
+          "bm25": 17.4096,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-pm-url",
+      "scenario": "canonical URL",
+      "title": "Product Lead, Activation",
+      "rules": [
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.8299,
+          "bm25": 25.8167,
+          "action": "deterministic_match"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.8299,
+          "bm25": 25.8167,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.6656,
+          "bm25": 15.6904,
+          "action": "related_only"
+        },
+        {
+          "id": "ux-01",
+          "title": "User Experience Researcher",
+          "grade": 0,
+          "cosine": 0.4053,
+          "bm25": 7.1627,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.8299,
+          "bm25": 25.8167,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.6656,
+          "bm25": 15.6904,
+          "action": "related_only"
+        },
+        {
+          "id": "ux-01",
+          "title": "User Experience Researcher",
+          "grade": 0,
+          "cosine": 0.4053,
+          "bm25": 7.1627,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.8299,
+          "bm25": 25.8167,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.6656,
+          "bm25": 15.6904,
+          "action": "related_only"
+        },
+        {
+          "id": "ux-01",
+          "title": "User Experience Researcher",
+          "grade": 0,
+          "cosine": 0.4053,
+          "bm25": 7.1627,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-pm-new",
+      "scenario": "same title, different duties",
+      "title": "Senior Product Manager",
+      "rules": [
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 0,
+          "cosine": 0.4805,
+          "bm25": 6.0299,
+          "action": "review"
+        },
+        {
+          "id": "pm-03",
+          "title": "Senior Product Manager",
+          "grade": 1,
+          "cosine": 0.9033,
+          "bm25": 28.1261,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "pm-03",
+          "title": "Senior Product Manager",
+          "grade": 1,
+          "cosine": 0.9033,
+          "bm25": 28.1261,
+          "action": "related_only"
+        },
+        {
+          "id": "ar-03",
+          "title": "Accounts Payable Analyst",
+          "grade": 0,
+          "cosine": 0.359,
+          "bm25": 7.6252,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 0,
+          "cosine": 0.4805,
+          "bm25": 6.0299,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "pm-03",
+          "title": "Senior Product Manager",
+          "grade": 1,
+          "cosine": 0.9033,
+          "bm25": 28.1261,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 0,
+          "cosine": 0.4805,
+          "bm25": 6.0299,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.4324,
+          "bm25": 0.0179,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "pm-03",
+          "title": "Senior Product Manager",
+          "grade": 1,
+          "cosine": 0.9033,
+          "bm25": 28.1261,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 0,
+          "cosine": 0.4805,
+          "bm25": 6.0299,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.4324,
+          "bm25": 0.0179,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-pm-near",
+      "scenario": "lookalike at another employer",
+      "title": "Growth Product Lead",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.956,
+          "bm25": 40.3028,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.5976,
+          "bm25": 15.5838,
+          "action": "related_only"
+        },
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 0,
+          "cosine": 0.2868,
+          "bm25": 8.2442,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.956,
+          "bm25": 40.3028,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.5976,
+          "bm25": 15.5838,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.4049,
+          "bm25": 0.0179,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "pm-02",
+          "title": "Growth Product Lead",
+          "grade": 1,
+          "cosine": 0.956,
+          "bm25": 40.3028,
+          "action": "related_only"
+        },
+        {
+          "id": "pm-01",
+          "title": "Senior Product Manager",
+          "grade": 2,
+          "cosine": 0.5976,
+          "bm25": 15.5838,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.4049,
+          "bm25": 0.0179,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-se-repost",
+      "scenario": "cross-board requisition",
+      "title": "Principal AppSec Engineer",
+      "rules": [
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 2,
+          "cosine": 0.6686,
+          "bm25": 13.5787,
+          "action": "deterministic_match"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 2,
+          "cosine": 0.6686,
+          "bm25": 13.5787,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.7725,
+          "bm25": 10.0733,
+          "action": "related_only"
+        },
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.6532,
+          "bm25": 7.8568,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.7725,
+          "bm25": 10.0733,
+          "action": "related_only"
+        },
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 2,
+          "cosine": 0.6686,
+          "bm25": 13.5787,
+          "action": "related_only"
+        },
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.6532,
+          "bm25": 7.8568,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 2,
+          "cosine": 0.6686,
+          "bm25": 13.5787,
+          "action": "deterministic_match"
+        },
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.7725,
+          "bm25": 10.0733,
+          "action": "related_only"
+        },
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.6532,
+          "bm25": 7.8568,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-se-alias",
+      "scenario": "related role with title aliases",
+      "title": "Product Defense Engineer",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.845,
+          "bm25": 14.89,
+          "action": "related_only"
+        },
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.688,
+          "bm25": 10.9472,
+          "action": "related_only"
+        },
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.72,
+          "bm25": 9.0924,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.845,
+          "bm25": 14.89,
+          "action": "related_only"
+        },
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.72,
+          "bm25": 9.0924,
+          "action": "related_only"
+        },
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.688,
+          "bm25": 10.9472,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "se-02",
+          "title": "Product Security Engineer",
+          "grade": 1,
+          "cosine": 0.845,
+          "bm25": 14.89,
+          "action": "related_only"
+        },
+        {
+          "id": "se-01",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.72,
+          "bm25": 9.0924,
+          "action": "related_only"
+        },
+        {
+          "id": "se-03",
+          "title": "Principal Application Security Engineer",
+          "grade": 1,
+          "cosine": 0.688,
+          "bm25": 10.9472,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-hk-repost",
+      "scenario": "paraphrased repost",
+      "title": "Merchandise Replenishment Analyst",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 2,
+          "cosine": 0.7154,
+          "bm25": 23.8489,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-02",
+          "title": "Supply Chain Planning Analyst",
+          "grade": 1,
+          "cosine": 0.7005,
+          "bm25": 12.2133,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.4602,
+          "bm25": 4.7509,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 2,
+          "cosine": 0.7154,
+          "bm25": 23.8489,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-02",
+          "title": "Supply Chain Planning Analyst",
+          "grade": 1,
+          "cosine": 0.7005,
+          "bm25": 12.2133,
+          "action": "related_only"
+        },
+        {
+          "id": "ar-03",
+          "title": "Accounts Payable Analyst",
+          "grade": 0,
+          "cosine": 0.5469,
+          "bm25": 3.6808,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 2,
+          "cosine": 0.7154,
+          "bm25": 23.8489,
+          "action": "review"
+        },
+        {
+          "id": "hc-02",
+          "title": "Supply Chain Planning Analyst",
+          "grade": 1,
+          "cosine": 0.7005,
+          "bm25": 12.2133,
+          "action": "related_only"
+        },
+        {
+          "id": "ar-03",
+          "title": "Accounts Payable Analyst",
+          "grade": 0,
+          "cosine": 0.5469,
+          "bm25": 3.6808,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-hk-new",
+      "scenario": "same title, different duties",
+      "title": "Inventory Planner",
+      "rules": [
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.5538,
+          "bm25": 4.6205,
+          "action": "review"
+        },
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 1,
+          "cosine": 0.8537,
+          "bm25": 32.4021,
+          "action": "review"
+        }
+      ],
+      "lexical": [
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 1,
+          "cosine": 0.8537,
+          "bm25": 32.4021,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.5538,
+          "bm25": 4.6205,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-04",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.4772,
+          "bm25": 4.4477,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 1,
+          "cosine": 0.8537,
+          "bm25": 32.4021,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.5538,
+          "bm25": 4.6205,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-02",
+          "title": "Supply Chain Planning Analyst",
+          "grade": 0,
+          "cosine": 0.5191,
+          "bm25": 2.0118,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "hc-03",
+          "title": "Inventory Planner",
+          "grade": 1,
+          "cosine": 0.8537,
+          "bm25": 32.4021,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-01",
+          "title": "Inventory Planner",
+          "grade": 0,
+          "cosine": 0.5538,
+          "bm25": 4.6205,
+          "action": "related_only"
+        },
+        {
+          "id": "hc-02",
+          "title": "Supply Chain Planning Analyst",
+          "grade": 0,
+          "cosine": 0.5191,
+          "bm25": 2.0118,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-none",
+      "scenario": "no relevant archive posting",
+      "title": "Elementary School Bus Driver",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "qa-03",
+          "title": "Quality Engineer",
+          "grade": 0,
+          "cosine": 0.1197,
+          "bm25": 6.2781,
+          "action": "related_only"
+        },
+        {
+          "id": "qa-01",
+          "title": "Software Quality Engineer",
+          "grade": 0,
+          "cosine": 0.0305,
+          "bm25": 4.0864,
+          "action": "related_only"
+        },
+        {
+          "id": "md-01",
+          "title": "Radiologic Technologist",
+          "grade": 0,
+          "cosine": 0.1874,
+          "bm25": 2.6774,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.2494,
+          "bm25": 0.0159,
+          "action": "related_only"
+        },
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.2465,
+          "bm25": 0.0245,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 0,
+          "cosine": 0.1973,
+          "bm25": 0.0226,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.2494,
+          "bm25": 0.0159,
+          "action": "related_only"
+        },
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.2465,
+          "bm25": 0.0245,
+          "action": "related_only"
+        },
+        {
+          "id": "de-02",
+          "title": "Data Platform Engineer",
+          "grade": 0,
+          "cosine": 0.1973,
+          "bm25": 0.0226,
+          "action": "related_only"
+        }
+      ]
+    },
+    {
+      "query": "test-generic-none",
+      "scenario": "familiar title with insufficient evidence",
+      "title": "Data Analyst",
+      "rules": [],
+      "lexical": [
+        {
+          "id": "bi-03",
+          "title": "Reporting and Insights Analyst",
+          "grade": 0,
+          "cosine": 0.6129,
+          "bm25": 8.579,
+          "action": "related_only"
+        },
+        {
+          "id": "de-03",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.3893,
+          "bm25": 5.1918,
+          "action": "related_only"
+        },
+        {
+          "id": "de-01",
+          "title": "Staff Data Engineer",
+          "grade": 0,
+          "cosine": 0.4138,
+          "bm25": 4.6083,
+          "action": "related_only"
+        }
+      ],
+      "embeddings": [
+        {
+          "id": "bi-03",
+          "title": "Reporting and Insights Analyst",
+          "grade": 0,
+          "cosine": 0.6129,
+          "bm25": 8.579,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5701,
+          "bm25": 1.3097,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5277,
+          "bm25": 1.9223,
+          "action": "related_only"
+        }
+      ],
+      "hybrid": [
+        {
+          "id": "bi-03",
+          "title": "Reporting and Insights Analyst",
+          "grade": 0,
+          "cosine": 0.6129,
+          "bm25": 8.579,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-05",
+          "title": "Senior Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5701,
+          "bm25": 1.3097,
+          "action": "related_only"
+        },
+        {
+          "id": "bi-01",
+          "title": "Business Intelligence Analyst",
+          "grade": 0,
+          "cosine": 0.5277,
+          "bm25": 1.9223,
+          "action": "related_only"
+        }
+      ]
+    }
+  ]
+}
