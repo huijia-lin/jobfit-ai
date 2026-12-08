@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a reproducible duplicate-confidence calibration study with grouped data splits, sigmoid
+  and isotonic mappings, reliability curves and Brier loss on original and shifted workloads.
 - Added an independent, versioned job level classification with exact evidence, an optional
   user correction, and a people-management track when supported. Tracker and CSV can combine
   level and job-family filters. New submission snapshots retain the level at submission.
@@ -69,6 +71,8 @@ Job-family verification passed 95 backend and 6 offline tests, 3 Playwright case
 build, the 36-case taxonomy replay, and the previous-version SQLite upgrade check.
 Job-level verification passed 98 backend and 6 offline tests, 3 Playwright cases, the production
 build, the 36-case level replay, and the previous-version SQLite upgrade check.
+Calibration verification passed 108 Python tests and 3 Playwright cases. Both generated reports
+reproduced byte for byte in the pinned local environment.
 
 ## 0.1.0
 

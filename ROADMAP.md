@@ -122,8 +122,10 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - The review lab records independent labels and adjudication, and reports sample size, raw agreement,
   Cohen's kappa and ranking errors. Collect a private pilot with real postings and two reviewers.
   Keep subsequent training and holdout examples disjoint by requisition.
-- Calibrate the probability that two postings represent one requisition with a reliability curve and
-  Brier score after collecting labeled examples. Keep eligibility decisions and interview outcomes separate.
+- The offline synthetic study compares sigmoid and isotonic calibration with reliability curves and
+  Brier loss, including a workload shift. Before exposing duplicate probabilities, collect representative
+  reviewed pairs, split by query/requisition group, and check calibration stability across workloads.
+  Keep eligibility decisions and interview outcomes separate.
 
 ## Public distribution
 

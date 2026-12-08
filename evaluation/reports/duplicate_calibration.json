@@ -1,0 +1,688 @@
+{
+  "study_version": 1,
+  "seed": 60211,
+  "split": {
+    "model_fit": {
+      "pairs": 2160,
+      "query_groups": 360,
+      "positives": 309,
+      "prevalence": 0.143056
+    },
+    "calibration_fit": {
+      "pairs": 1080,
+      "query_groups": 180,
+      "positives": 143,
+      "prevalence": 0.132407
+    }
+  },
+  "bootstrap_replays": 600,
+  "pairs_per_query": 6,
+  "evaluation": {
+    "held_out": {
+      "pairs": 1080,
+      "query_groups": 180,
+      "positives": 152,
+      "prevalence": 0.140741,
+      "methods": {
+        "prevalence": {
+          "brier": 0.120938,
+          "auc": 0.5,
+          "mean_score": 0.143056,
+          "brier_delta": -0.019989,
+          "delta_ci": [
+            -0.033317,
+            -0.007661
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1080,
+              "mean_score": 0.143056,
+              "observed_rate": 0.140741
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            }
+          ]
+        },
+        "balanced": {
+          "brier": 0.140927,
+          "auc": 0.887137,
+          "mean_score": 0.331018,
+          "brier_delta": 0.0,
+          "delta_ci": null,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 391,
+              "mean_score": 0.054064,
+              "observed_rate": 0
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 160,
+              "mean_score": 0.135246,
+              "observed_rate": 0.025
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 76,
+              "mean_score": 0.248361,
+              "observed_rate": 0.026316
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 49,
+              "mean_score": 0.35049,
+              "observed_rate": 0.22449
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 54,
+              "mean_score": 0.455191,
+              "observed_rate": 0.277778
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 75,
+              "mean_score": 0.553319,
+              "observed_rate": 0.173333
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 80,
+              "mean_score": 0.649801,
+              "observed_rate": 0.1625
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 83,
+              "mean_score": 0.74813,
+              "observed_rate": 0.313253
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 69,
+              "mean_score": 0.847978,
+              "observed_rate": 0.42029
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 43,
+              "mean_score": 0.930304,
+              "observed_rate": 0.906977
+            }
+          ]
+        },
+        "sigmoid": {
+          "brier": 0.082715,
+          "auc": 0.887137,
+          "mean_score": 0.14553,
+          "brier_delta": -0.058212,
+          "delta_ci": [
+            -0.067835,
+            -0.049262
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 680,
+              "mean_score": 0.019678,
+              "observed_rate": 0.026471
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 114,
+              "mean_score": 0.153334,
+              "observed_rate": 0.219298
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 85,
+              "mean_score": 0.249868,
+              "observed_rate": 0.176471
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 62,
+              "mean_score": 0.348672,
+              "observed_rate": 0.193548
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 41,
+              "mean_score": 0.445894,
+              "observed_rate": 0.487805
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 35,
+              "mean_score": 0.543943,
+              "observed_rate": 0.314286
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 27,
+              "mean_score": 0.654197,
+              "observed_rate": 0.703704
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 20,
+              "mean_score": 0.750706,
+              "observed_rate": 0.85
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 16,
+              "mean_score": 0.84112,
+              "observed_rate": 0.9375
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            }
+          ]
+        },
+        "isotonic": {
+          "brier": 0.085169,
+          "auc": 0.875397,
+          "mean_score": 0.147241,
+          "brier_delta": -0.055759,
+          "delta_ci": [
+            -0.06538,
+            -0.046306
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 590,
+              "mean_score": 0.005352,
+              "observed_rate": 0.010169
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 130,
+              "mean_score": 0.128023,
+              "observed_rate": 0.184615
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 251,
+              "mean_score": 0.252329,
+              "observed_rate": 0.219124
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 18,
+              "mean_score": 0.368056,
+              "observed_rate": 0.444444
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 3,
+              "mean_score": 0.428168,
+              "observed_rate": 0
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 65,
+              "mean_score": 0.708333,
+              "observed_rate": 0.569231
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 1,
+              "mean_score": 0.882606,
+              "observed_rate": 1
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 22,
+              "mean_score": 0.956873,
+              "observed_rate": 0.954545
+            }
+          ]
+        }
+      }
+    },
+    "shifted": {
+      "pairs": 1080,
+      "query_groups": 180,
+      "positives": 62,
+      "prevalence": 0.057407,
+      "methods": {
+        "prevalence": {
+          "brier": 0.061447,
+          "auc": 0.5,
+          "mean_score": 0.143056,
+          "brier_delta": -0.17011,
+          "delta_ci": [
+            -0.186144,
+            -0.152462
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1080,
+              "mean_score": 0.143056,
+              "observed_rate": 0.057407
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            }
+          ]
+        },
+        "balanced": {
+          "brier": 0.231557,
+          "auc": 0.718075,
+          "mean_score": 0.411778,
+          "brier_delta": 0.0,
+          "delta_ci": null,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 240,
+              "mean_score": 0.049896,
+              "observed_rate": 0
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 93,
+              "mean_score": 0.145568,
+              "observed_rate": 0.021505
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 81,
+              "mean_score": 0.250173,
+              "observed_rate": 0.049383
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 91,
+              "mean_score": 0.355402,
+              "observed_rate": 0.054945
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 111,
+              "mean_score": 0.448419,
+              "observed_rate": 0.063063
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 140,
+              "mean_score": 0.5487,
+              "observed_rate": 0.078571
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 122,
+              "mean_score": 0.654537,
+              "observed_rate": 0.07377
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 121,
+              "mean_score": 0.749792,
+              "observed_rate": 0.049587
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 68,
+              "mean_score": 0.844003,
+              "observed_rate": 0.176471
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 13,
+              "mean_score": 0.926057,
+              "observed_rate": 0.461538
+            }
+          ]
+        },
+        "sigmoid": {
+          "brier": 0.078643,
+          "auc": 0.718075,
+          "mean_score": 0.164926,
+          "brier_delta": -0.152914,
+          "delta_ci": [
+            -0.164074,
+            -0.140693
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 515,
+              "mean_score": 0.029939,
+              "observed_rate": 0.021359
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 215,
+              "mean_score": 0.147446,
+              "observed_rate": 0.083721
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 130,
+              "mean_score": 0.247795,
+              "observed_rate": 0.061538
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 96,
+              "mean_score": 0.346466,
+              "observed_rate": 0.0625
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 64,
+              "mean_score": 0.44094,
+              "observed_rate": 0.046875
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 31,
+              "mean_score": 0.551428,
+              "observed_rate": 0.16129
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 19,
+              "mean_score": 0.651751,
+              "observed_rate": 0.263158
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 6,
+              "mean_score": 0.74669,
+              "observed_rate": 0.5
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 4,
+              "mean_score": 0.837294,
+              "observed_rate": 0.75
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            }
+          ]
+        },
+        "isotonic": {
+          "brier": 0.076222,
+          "auc": 0.710731,
+          "mean_score": 0.166771,
+          "brier_delta": -0.155335,
+          "delta_ci": [
+            -0.167317,
+            -0.142747
+          ],
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 375,
+              "mean_score": 0.009384,
+              "observed_rate": 0.010667
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 223,
+              "mean_score": 0.128328,
+              "observed_rate": 0.06278
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 406,
+              "mean_score": 0.24936,
+              "observed_rate": 0.066502
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 21,
+              "mean_score": 0.362163,
+              "observed_rate": 0.142857
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 4,
+              "mean_score": 0.428571,
+              "observed_rate": 0.25
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 46,
+              "mean_score": 0.708333,
+              "observed_rate": 0.195652
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 0,
+              "mean_score": null,
+              "observed_rate": null
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 5,
+              "mean_score": 0.966667,
+              "observed_rate": 0.8
+            }
+          ]
+        }
+      }
+    }
+  }
+}

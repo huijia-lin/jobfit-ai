@@ -221,7 +221,7 @@ postings. The extra flags reflect the review policy.
 
 This prototype evaluates ranking and duplicate review offline. Tracker continues to use its existing
 local rules. The corpus uses English fictional postings and curated scenario labels. Real-world
-performance, probability calibration, and independent reviewer agreement are future evaluations.
+performance, deployed probability calibration, and independent reviewer agreement are future evaluations.
 
 To reproduce, create a separate Python 3.12 environment and download the pinned model files once.
 The benchmark verifies both file hashes and performs inference locally.
@@ -236,6 +236,25 @@ curl -fL "$model_url/tokenizer.json" -o "$model_dir/tokenizer.json"
 curl -fL "$model_url/onnx/model.onnx" -o "$model_dir/model.onnx"
 PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_job_retrieval --model-dir "$model_dir"
 PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_job_retrieval.py
+```
+
+## Duplicate confidence calibration
+
+The [offline calibration report](evaluation/reports/duplicate_calibration.html) uses a seeded
+simulation of title overlap, cosine-like scores and same-requisition labels. It compares a
+class-weighted logistic base, sigmoid and isotonic calibration, and a training-prevalence baseline.
+Whole query groups are held together across the training, calibration and test splits. The report
+shows reliability curves, bin counts, Brier loss, ROC AUC, and paired group-bootstrap intervals.
+
+On the same-distribution test, Brier loss fell from 0.141 to 0.083 with sigmoid calibration. In a
+separate shifted cohort with rarer duplicates and more lookalikes, the prevalence baseline had
+the lowest Brier loss. These are synthetic results. Tracker has no calibrated duplicate probability.
+Real deployment requires representative reviewed pairs and separate validation by query group.
+
+```sh
+python3.12 -m venv .venv/job-calibration
+.venv/job-calibration/bin/python -m pip install -r evaluation/requirements-calibration.txt
+.venv/job-calibration/bin/python -m evaluation.run_duplicate_calibration
 ```
 
 ## Human evaluation for job retrieval

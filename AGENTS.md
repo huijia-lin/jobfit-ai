@@ -14,6 +14,7 @@
 - Keep job families separate from original titles, entered categories, screening, and duplicate identity. Preserve exact evidence and version the taxonomy. Run the family benchmark when changing rules.
 - Keep job level separate from job family, employer seniority text and eligibility. Treat unclear or conflicting evidence as Unknown. Preserve scope and track evidence and run the level benchmark after changes.
 - Keep independent ratings private until both slots finalize. Exclude incomplete or uncertain shortlists from ranking metrics. Keep posting snapshots and real review data local.
+- Keep duplicate probability experiments offline until representative labels support calibration and grouped validation. Treat synthetic calibration results as method validation.
 - Keep workflow intake restricted to explicit job payloads and local credentials. Reuse JobFit analysis, check duplicates before processing, and keep automated review separate from submission.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.
 - Keep assisted applications reviewable and never activate an employer's submit control. Bind verified receipts to the approved posting and resume version.

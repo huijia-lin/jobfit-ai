@@ -135,6 +135,15 @@ add MiniLM at the review threshold fixed in the synthetic benchmark. Aggregate e
 text and record identifiers. The in-app error list stays within the local API and opens the original
 review pair. The scorer measures ranking over the chosen shortlist.
 
+### Offline duplicate confidence calibration
+
+The calibration study uses simulated pair signals with a binary same-requisition target. A
+class-weighted base model fits one set of query groups. Sigmoid and isotonic mappings fit separate
+groups. The held-out and shifted cohorts are reserved for assessment. Paired bootstrap intervals
+resample query groups to preserve their shared observations. Reliability curves retain bin counts
+and Brier loss is reported alongside ROC AUC and a prevalence-only comparator. This evaluation
+adds no model dependencies or probability fields to Tracker.
+
 ### Screening migration and temporal integrity
 
 Startup adds the review table with foreign keys to the job and analysis. Review writes check the

@@ -1,0 +1,5 @@
+# Optional offline evaluation dependencies. The JobFit backend does not use these packages.
+numpy==2.4.4
+scipy==1.17.0
+scikit-learn==1.8.0
+matplotlib==3.10.8
