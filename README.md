@@ -17,6 +17,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Resume A/B experiment | Randomly assigns eligible postings to generic or tailored resumes, records what the user submits, and reports 30-day interview outcomes by assigned group. |
 | Job retrieval review lab | Collects two independent local judgments per pair, adjudicates disagreements, and scores fully judged shortlists. |
 | Job title normalization | Groups aliases into eight versioned job families. Shows evidence, supports corrections, and adds Tracker and CSV filters. |
+| Job level classification | Reads explicit levels and conservative technical-scope evidence. Shows management track separately and supports corrections. |
 
 ## Quick start
 
@@ -188,6 +189,24 @@ current classification when opened. Earlier application snapshots retain their o
 
 Run the 36-case synthetic taxonomy replay with
 `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_job_family_benchmark.py`.
+
+## Job levels in Tracker
+
+Job level is a separate local classification with Junior, Mid-level, Senior, Staff, Principal and
+Unknown. It uses explicit title wording or a job description that declares the role's level. When
+evidence conflicts, the result remains Unknown. A title like `Analyst II` or a years-of-experience
+requirement alone leaves level Unknown.
+
+For technical leads, explicit individual-contributor evidence and two corroborating scope statements
+can support Staff or Principal. People management is shown as a distinct track when stated in the
+posting. Those classifications use the visible job text and do not identify the employer's internal
+level bands. Open **Job level evidence** to see the original wording. Use **Job level override** to
+correct a result or restore automatic classification.
+
+Tracker history and CSV support combining job level, job family and market filters. New submission
+snapshots store the level, management track, evidence and rule version for historical analysis.
+Run `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_job_level_benchmark.py` for the
+36-case synthetic replay.
 
 ## Job retrieval benchmark
 

@@ -645,7 +645,7 @@ export default function App() {
               if (focusReview) setShowReview(true);
             });
           }} onResume={previousResume}
-          onCsv={(family) => void run("Exporting CSV…", async () => api.exportCsv(marketFilter, family))}
+          onCsv={(family, level) => void run("Exporting CSV…", async () => api.exportCsv(marketFilter, family, level))}
           onMilestone={(record, kind) => void run("Recording activity…", async () => replace(await api.addEvent(record.id, kind)))}
           onApplied={markApplied}
           contacts={profile?.facts.filter(({ section }) => section === "contact") ?? []}

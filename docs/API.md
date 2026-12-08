@@ -19,10 +19,11 @@ are UTC and the API serializes amounts as decimal strings.
 | `POST /jobs/{id}/screening-decisions` | Records `screening_id`, `decision` (`skip`, `override_apply` or `override_skip`) and optional `reason` against the latest current screening. Scores and submission status are unchanged. |
 | `POST /resumes/export` | Takes profile revision, emphasis and omission IDs, and optional application ID. For a changed saved review, pass `review` with the current `analysis_key` and `version` and matching selections. Returns DOCX. |
 | `GET, PUT /jobs/{id}/resume-review` | Reads the pinned analysis and review, or updates requirement decisions and explicit export omissions. Writes require the current analysis key, profile revision and review version. |
-| `GET, POST /jobs` | Lists or creates records with the current `job_family` result. POST accepts `?discovered=true` for discovery status. |
+| `GET, POST /jobs` | Lists or creates records with current `job_family` and `job_level` results. POST accepts `?discovered=true` for discovery status. |
 | `GET /job-families` | Lists supported family IDs and labels, including Unknown. |
+| `GET /job-levels` | Lists supported individual-contributor level IDs and labels, including Unknown. |
 | `POST /automation/intake` | Requires `X-JobFit-Token` and a Job body. Returns 201 for a new posting or 200 with a duplicate result. The summary omits profile evidence and job text. |
-| `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. PUT can set `job_family_override` to a family ID, `unknown`, or null to restore automatic classification. Omitting the field preserves the saved override. |
+| `PUT, PATCH, DELETE /jobs/{id}` | Replaces editable fields, updates `stage`, or deletes the record. PUT can independently set `job_family_override` or `job_level_override` to a supported ID, `unknown`, or null to restore automatic classification. Omitting an override preserves its current value. |
 | `GET, POST /h1b/datasets` | Reads the fiscal-year window and import coverage, or accepts a multipart CSV `file` and optional `complete_year` boolean. A partial file cannot replace a complete release. |
 | `DELETE /h1b/datasets/{year}` | Removes an imported fiscal year and its employer rows. |
 | `POST /h1b/lookup` | Takes a Job, resolves its market, and looks up the employer locally. Returns null outside the U.S. Returns coverage, identity confidence via the status, and any reported annual counts. |
@@ -48,7 +49,7 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET /jobs/{id}/resume` | Downloads the current stored Word version. |
 | `GET, POST /jobs/{id}/events` | Reads recent activity or records a user-confirmed milestone. |
 | `GET /jobs/{id}/snapshots` | Reads preserved application-time snapshots. |
-| `GET /jobs/export.csv` | Optional `market_id` and `job_family` filters. Returns family ID, label, source and taxonomy version as separate CSV columns. Text and date filters apply only in the UI. |
+| `GET /jobs/export.csv` | Optional `market_id`, `job_family` and `job_level` filters. Returns family and level IDs, labels, sources and versions, plus the level track. Text and date filters apply only in the UI. |
 | `GET /markets`, `PUT /markets/{id}` | Lists markets or updates a market and its separate preferences. |
 | `GET /gmail` | Returns connector status, up to 100 pending invitations and the last 10 linked invitations. Tokens are never returned. |
 | `POST /gmail/connect` | Requires `confirmed: true` and returns a Google consent URL. Desktop OAuth returns to a loopback callback. |

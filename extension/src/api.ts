@@ -1,5 +1,5 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
-  ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobFamilyOption, MailStatus, Market, Milestone, NeedsSponsorship,
+  ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobClassificationOption, MailStatus, Market, Milestone, NeedsSponsorship,
   ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
@@ -96,7 +96,8 @@ export const api = {
     await download(response, "jobfit-resume.docx");
   },
   jobs: () => json<SavedJob[]>("/jobs"),
-  jobFamilies: () => json<JobFamilyOption[]>("/job-families"),
+  jobFamilies: () => json<JobClassificationOption[]>("/job-families"),
+  jobLevels: () => json<JobClassificationOption[]>("/job-levels"),
   saveJob: (job: Job, discovered = false) =>
     json<SavedJob>("/jobs" + (discovered ? "?discovered=true" : ""), payload("POST", job)),
   updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
@@ -138,10 +139,11 @@ export const api = {
     "/jobs/duplicate-stats" + (market ? "?market_id=" + encodeURIComponent(market) : ""),
   ),
   previousResume: async (id: string) => download(await request("/jobs/" + id + "/resume"), "jobfit-resume.docx"),
-  exportCsv: async (market?: string, family?: string) => {
+  exportCsv: async (market?: string, family?: string, level?: string) => {
     const parameters = new URLSearchParams();
     if (market) parameters.set("market_id", market);
     if (family) parameters.set("job_family", family);
+    if (level) parameters.set("job_level", level);
     const query = parameters.toString();
     await download(await request("/jobs/export.csv" + (query ? "?" + query : "")), "jobfit-applications.csv");
   },

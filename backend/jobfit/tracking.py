@@ -209,13 +209,17 @@ def export_csv(records: list[SavedJob]) -> str:
     output = io.StringIO(newline="")
     fields = [field for field in SavedJob.model_fields if field != "draft_needs_update"]
     family_fields = ["job_family", "job_family_label", "job_family_source", "job_family_taxonomy_version"]
-    writer = csv.DictWriter(output, [*fields, *family_fields])
+    level_fields = ["job_level", "job_level_label", "job_level_source", "job_level_version", "job_level_track"]
+    writer = csv.DictWriter(output, [*fields, *family_fields, *level_fields])
     writer.writeheader()
     for record in records:
         row = record.model_dump(mode="json", include=set(fields))
         family = record.job_family
         row.update(job_family=family.id.value, job_family_label=family.label, job_family_source=family.source,
                    job_family_taxonomy_version=family.taxonomy_version)
+        level = record.job_level
+        row.update(job_level=level.id.value, job_level_label=level.label, job_level_source=level.source,
+                   job_level_version=level.version, job_level_track=level.track)
         writer.writerow({
             key: "'" + value if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")) else value
             for key, value in row.items()

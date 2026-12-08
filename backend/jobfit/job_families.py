@@ -130,8 +130,12 @@ DUTY_PATTERNS = {family: tuple(re.compile(expression, re.I) for expression in ex
                  for family, expressions in DUTY_EXPRESSIONS.items()}
 
 
+def title_tokens(title: str) -> list[str]:
+    return TOKENS.findall(unicodedata.normalize("NFKC", title).casefold())
+
+
 def title_key(title: str) -> str:
-    tokens = TOKENS.findall(unicodedata.normalize("NFKC", title).casefold())
+    tokens = title_tokens(title)
     while tokens and tokens[0] in RANK_PREFIXES:
         tokens.pop(0)
     if tokens and tokens[-1] in RANK_SUFFIXES:

@@ -12,6 +12,7 @@
 - Keep duplicate detection deterministic and local by default. Require explicit confirmation before merging application records.
 - Keep job retrieval evaluation offline and model weights out of Git. Never treat embedding similarity as proof of a duplicate. Report synthetic retrieval metrics separately from real-world performance.
 - Keep job families separate from original titles, entered categories, screening, and duplicate identity. Preserve exact evidence and version the taxonomy. Run the family benchmark when changing rules.
+- Keep job level separate from job family, employer seniority text and eligibility. Treat unclear or conflicting evidence as Unknown. Preserve scope and track evidence and run the level benchmark after changes.
 - Keep independent ratings private until both slots finalize. Exclude incomplete or uncertain shortlists from ranking metrics. Keep posting snapshots and real review data local.
 - Keep workflow intake restricted to explicit job payloads and local credentials. Reuse JobFit analysis, check duplicates before processing, and keep automated review separate from submission.
 - Record the application timestamp only from an explicit user action. Preserve unknown details and salary currency and period.

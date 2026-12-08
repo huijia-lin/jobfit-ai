@@ -58,13 +58,20 @@ export type Job = {
   work_authorization?: string | null;
   language_requirements?: string | null;
 };
-export type JobFamilyOption = { id: string; label: string };
-export type JobFamilyClassification = JobFamilyOption & {
+export type JobClassificationOption = { id: string; label: string };
+export type JobFamilyClassification = JobClassificationOption & {
   source: "title" | "description" | "manual" | "unknown";
   taxonomy_version: string;
   evidence: string[];
 };
-export type ApplicationInput = Job & { notes: string; job_family_override?: string | null };
+export type JobLevelClassification = JobClassificationOption & {
+  source: "title" | "description" | "scope" | "manual" | "unknown";
+  version: string;
+  evidence: string[];
+  track: "individual_contributor" | "people_management" | "unknown";
+  track_evidence: string[];
+};
+export type ApplicationInput = Job & { notes: string; job_family_override?: string | null; job_level_override?: string | null };
 export type ApplicationPacket = {
   state: "draft_ready" | "awaiting_confirmation" | "confirmed";
   resume_id: string;
@@ -92,6 +99,7 @@ export type SavedJob = ApplicationInput & {
   application_packet?: ApplicationPacket | null;
   draft_needs_update?: boolean;
   job_family?: JobFamilyClassification;
+  job_level?: JobLevelClassification;
 };
 export const milestoneLabels = {
   recruiter_response_received: "Recruiter response received",

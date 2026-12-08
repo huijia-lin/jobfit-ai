@@ -115,8 +115,10 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   review flags and identifier conflicts. Validate any live integration on a larger representative cohort.
 - Tracker now shows eight versioned job families, preserves original titles, and supports correction
   and evidence review. Use semantic clustering to find potential aliases for reviewer approval after
-  collecting broader examples. Classify level separately using scope and responsibilities, with Junior,
-  Mid, Senior, Staff, Principal, and Unknown, plus separate management labels where appropriate.
+  collecting broader examples.
+- Tracker now distinguishes Junior, Mid-level, Senior, Staff, Principal and Unknown, and can cite
+  individual-contributor scope or people management. Evaluate coverage and employer-specific title
+  variations on a broader reviewed set before expanding role and language support.
 - The review lab records independent labels and adjudication, and reports sample size, raw agreement,
   Cohen's kappa and ranking errors. Collect a private pilot with real postings and two reviewers.
   Keep subsequent training and holdout examples disjoint by requisition.

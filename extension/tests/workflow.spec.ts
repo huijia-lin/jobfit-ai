@@ -474,6 +474,31 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await expect(panel.getByText("Job family · Data Analytics · User selected", { exact: true })).toBeVisible();
     await expect(listed).toHaveCount(1);
 
+    const staffRole = { ...biRole, title: "Lead BI Analyst", requisition_id: "TAX-53",
+      description: "This role has no direct reports. Set technical direction across multiple engineering teams. "
+        + "Define architecture standards for multiple engineering teams." };
+    const savedStaff = await request.post("/api/jobs", { data: staffRole });
+    expect(savedStaff.status()).toBe(201);
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("combobox", { name: "Job level filter" }).selectOption("staff");
+    await expect(listed).toHaveCount(1);
+    await expect(listed.getByText("Lead BI Analyst", { exact: true })).toBeVisible();
+    const levelCsv = panel.waitForEvent("download");
+    await panel.getByRole("button", { name: "Export CSV", exact: true }).click();
+    const levelExport = await readFile(await (await levelCsv).path(), "utf8");
+    expect(levelExport).toContain("job_level_track");
+    expect(levelExport).toContain("TAX-53");
+    expect(levelExport).not.toContain("TAX-52");
+    await listed.getByRole("button", { name: "View application" }).click();
+    await expect(panel.getByText("Job level · Staff · Inferred from scope", { exact: true })).toBeVisible();
+    await expect(panel.getByText("Individual contributor", { exact: true })).toBeVisible();
+    await panel.getByText("Job level evidence", { exact: true }).click();
+    await expect(panel.locator("blockquote").getByText("This role has no direct reports.", { exact: true })).toBeVisible();
+    await panel.getByLabel("Job level override").selectOption("senior");
+    await panel.getByRole("button", { name: "Save application details", exact: true }).click();
+    await expect(panel.getByText("Job level · Senior · User selected", { exact: true })).toBeVisible();
+    await expect(listed).toHaveCount(0);
+
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();
     await expect(panel.getByText("Offline", { exact: true })).toBeVisible();

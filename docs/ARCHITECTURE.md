@@ -76,6 +76,19 @@ taxonomy version. Older snapshots remain readable with a null family. Duplicate 
 and resume preparation use their original fields. Family filters use the current result, while
 longitudinal analysis can choose the frozen snapshot.
 
+### Job level classification
+
+Policy `job-level-v1` uses independent signals from title wording, declared level and technical
+scope. It keeps the original title and employer seniority field. Conflicting or ranged signals leave
+level unresolved with the original statements attached. Scope-based Staff or Principal requires
+explicit individual-contributor evidence and distinct statements about technical direction and standards.
+Clear people-management duties produce a track outcome with its own evidence.
+
+Current level is derived when a saved job is read. The optional manual override is persisted,
+and the first-submission snapshot stores the current result with its policy version. Older snapshots
+keep a null level. Matching, sponsorship, duplicate detection and resume preparation consume their
+existing inputs.
+
 ### Resume strategy experiment
 
 Enrollment checks for an existing assignment, a prior application and stable posting identifiers.

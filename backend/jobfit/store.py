@@ -310,7 +310,7 @@ class Store:
     def write_application(connection: sqlite3.Connection, record: SavedJob):
         connection.execute(
             "INSERT INTO applications VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET payload = excluded.payload",
-            (str(record.id), record.model_dump_json(exclude={"draft_needs_update", "job_family"})),
+            (str(record.id), record.model_dump_json(exclude={"draft_needs_update", "job_family", "job_level"})),
         )
 
     @staticmethod
@@ -440,8 +440,10 @@ class Store:
             current = self.get_application(connection, identifier)
             if current is None:
                 return None
-            if "job_family_override" not in job.model_fields_set:
-                job = job.model_copy(update={"job_family_override": current.job_family_override})
+            overrides = {key: getattr(current, key) for key in ("job_family_override", "job_level_override")
+                         if key not in job.model_fields_set}
+            if overrides:
+                job = job.model_copy(update=overrides)
             record = self.new_application(self.market_job(connection, job), identifier, current.discovered_at, current.stage)
             check_posting_identity(connection, current, record)
             changed = any(getattr(record, field) != getattr(current, field) for field in Job.model_fields)
@@ -1085,6 +1087,7 @@ class Store:
             market_name=market.name if market else None,
             market_preferences=market.preferences.model_dump(mode="json") if market else None,
             job_family=record.job_family,
+            job_level=record.job_level,
         )
         connection.execute(
             "INSERT INTO application_snapshots VALUES (?, ?, ?, ?)",

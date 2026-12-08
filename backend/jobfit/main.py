@@ -22,6 +22,7 @@ from .experiments import experiment_router
 from .gmail import GmailClient
 from .h1b import MAX_H1B_UPLOAD, h1b_router
 from .job_families import LABELS, FamilyOption, JobFamily
+from .job_levels import LEVEL_LABELS, JobLevel, LevelOption
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
 from .markets import Market
 from .mail_agent import CallbackLogFilter, MailAgent
@@ -287,6 +288,10 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     def job_families() -> list[FamilyOption]:
         return [FamilyOption(id=family, label=label) for family, label in LABELS.items()]
 
+    @app.get("/api/job-levels")
+    def job_levels() -> list[LevelOption]:
+        return [LevelOption(id=level, label=label) for level, label in LEVEL_LABELS.items()]
+
     @app.post("/api/jobs", status_code=201)
     def save_job(job: ApplicationInput, discovered: bool = False) -> SavedJob:
         return store.add_job(job, Stage.DISCOVERED if discovered else Stage.SAVED)
@@ -305,9 +310,11 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         return store.duplicate_stats(market_id)
 
     @app.get("/api/jobs/export.csv")
-    def csv_download(market_id: str | None = None, job_family: JobFamily | None = None):
+    def csv_download(market_id: str | None = None, job_family: JobFamily | None = None,
+                     job_level: JobLevel | None = None):
         records = [item for item in store.jobs() if (not market_id or item.market_id == market_id)
-                   and (job_family is None or item.job_family.id == job_family)]
+                   and (job_family is None or item.job_family.id == job_family)
+                   and (job_level is None or item.job_level.id == job_level)]
         return Response(
             "\ufeff" + export_csv(records), media_type="text/csv",
             headers={"Content-Disposition": 'attachment; filename="jobfit-applications.csv"'},

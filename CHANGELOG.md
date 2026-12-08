@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added an independent, versioned job level classification with exact evidence, an optional
+  user correction, and a people-management track when supported. Tracker and CSV can combine
+  level and job-family filters. New submission snapshots retain the level at submission.
+- Added a 36-case synthetic level replay covering explicit ranks, technical scope, ambiguity and management.
 - Added versioned job title normalization for eight analytics and business job families. Tracker
   shows the original wording or description evidence and supports corrections, filtering and CSV.
 - First-submission snapshots preserve the family at application time. Assessment and Tracker identity
@@ -63,6 +67,8 @@ Review-lab verification passed 92 backend and 6 offline tests, the production ex
 3 Playwright cases, including blinded review and adjudication.
 Job-family verification passed 95 backend and 6 offline tests, 3 Playwright cases, the production
 build, the 36-case taxonomy replay, and the previous-version SQLite upgrade check.
+Job-level verification passed 98 backend and 6 offline tests, 3 Playwright cases, the production
+build, the 36-case level replay, and the previous-version SQLite upgrade check.
 
 ## 0.1.0
 
