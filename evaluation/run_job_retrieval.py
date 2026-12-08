@@ -1,18 +1,16 @@
 """Benchmark archived job retrieval and duplicate hint safety on synthetic English postings."""
 import argparse
-import re
-from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import file_digest, sha256
 from json import dumps, loads
-from math import log1p, log2
 from pathlib import Path
 from statistics import mean
 from uuid import NAMESPACE_URL, uuid5
 
 from jobfit.models import Job, SavedJob, Stage
-from jobfit.tracking import METHODS, canonical_url, duplicate, enrich, normalized_company, normalized_req
+from jobfit.retrieval import Comparison, LexicalIndex, action, compare, embedding_text, ranking_metrics, ranks
+from jobfit.tracking import canonical_url, enrich
 
 from .retrieval_report import render_report
 
@@ -26,7 +24,6 @@ MODEL_HASHES = {
 CUTOFFS = (1, 3, 5)
 REVIEW_THRESHOLDS = (0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90)
 EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
-WORDS = re.compile(r"\b\w{2,}\b")
 
 
 @dataclass(frozen=True)
@@ -36,22 +33,6 @@ class Query:
     scenario: str
     job: Job
     grades: dict[str, int]
-
-
-@dataclass(frozen=True)
-class Comparison:
-    id: str
-    cosine: float
-    bm25: float
-    method: str | None
-    decision: str
-    same_company: bool
-    conflicting_requisitions: bool
-    grade: int
-
-    @property
-    def definite(self) -> bool:
-        return self.decision in {"previously_saved", "already_applied"}
 
 
 def load_corpus(blob: bytes) -> tuple[dict[str, SavedJob], list[Query]]:
@@ -84,32 +65,6 @@ def load_corpus(blob: bytes) -> tuple[dict[str, SavedJob], list[Query]]:
     return archive, queries
 
 
-def embedding_text(job: Job) -> str:
-    return f"{job.title}\n{job.description}"
-
-
-class LexicalIndex:
-    """BM25 over the same title and description given to the encoder."""
-
-    def __init__(self, texts: list[str]):
-        self.documents = [Counter(WORDS.findall(text.casefold())) for text in texts]
-        self.lengths = [sum(doc.values()) for doc in self.documents]
-        self.average_length = mean(self.lengths)
-        frequencies = Counter(term for document in self.documents for term in document)
-        self.idf = {term: log1p((len(texts) - count + 0.5) / (count + 0.5))
-                    for term, count in frequencies.items()}
-
-    def score(self, text: str) -> list[float]:
-        terms = set(WORDS.findall(text.casefold()))
-        k1, b = 1.2, 0.75
-        scores = []
-        for document, length in zip(self.documents, self.lengths, strict=True):
-            normalization = k1 * (1 - b + b * length / self.average_length)
-            scores.append(sum(self.idf[term] * document[term] * (k1 + 1) / (document[term] + normalization)
-                              for term in sorted(terms & document.keys())))
-        return scores
-
-
 def load_embeddings(model_dir: Path, texts: list[str]):
     import numpy as np
     import onnxruntime as ort
@@ -139,45 +94,6 @@ def load_embeddings(model_dir: Path, texts: list[str]):
     return normalized
 
 
-def compare(query: Query, archive: dict[str, SavedJob], cosine_scores, lexical_scores) -> list[Comparison]:
-    candidates = []
-    company = normalized_company(query.job.company)
-    query_req = normalized_req(query.job.requisition_id)
-    for (key, record), cosine, bm25 in zip(archive.items(), cosine_scores, lexical_scores, strict=True):
-        match = duplicate(query.job, [record])
-        archive_req = normalized_req(record.requisition_id)
-        candidates.append(Comparison(key, float(cosine), bm25, match.method, match.result,
-                                     bool(company and company == normalized_company(record.company)),
-                                     bool(query_req and archive_req and query_req != archive_req),
-                                     query.grades.get(key, 0)))
-    return candidates
-
-
-def ranks(candidates: list[Comparison]) -> dict[str, list[Comparison]]:
-    rules = sorted((item for item in candidates if item.method),
-                   key=lambda item: (not item.definite, METHODS.index(item.method), item.id))
-    embeddings = sorted(candidates, key=lambda item: (-round(item.cosine, 6), item.id))
-    definite = [item for item in rules if item.definite]
-    lexical = sorted((item for item in candidates if not item.definite and item.bm25 > 0),
-                     key=lambda item: (-item.bm25, item.id))
-    hybrid = definite + [item for item in embeddings if not item.definite]
-    return {"rules": rules, "lexical": definite + lexical, "embeddings": embeddings, "hybrid": hybrid}
-
-
-def action(item: Comparison, method: str, threshold: float) -> str:
-    if method == "embeddings":
-        return "related_only"
-    if item.definite and not item.conflicting_requisitions:
-        return "deterministic_match"
-    if method == "rules":
-        return "review" if item.method else "related_only"
-    if item.conflicting_requisitions:
-        return "related_only"
-    if item.method or (method == "hybrid" and item.same_company and item.cosine >= threshold):
-        return "review"
-    return "related_only"
-
-
 def pick_threshold(development: list[list[Comparison]]) -> float:
     # Fit a review heuristic on development queries only. Similarity is not a calibrated probability.
     candidates = [item for row in development for item in row if not item.method
@@ -192,21 +108,11 @@ def pick_threshold(development: list[list[Comparison]]) -> float:
     return max(REVIEW_THRESHOLDS, key=objective)
 
 
-def ranking_metrics(ranking: list[Comparison], grades: dict[str, int], k: int) -> dict[str, float | None]:
-    def dcg(values):
-        return sum((2**grade - 1) / log2(rank + 2) for rank, grade in enumerate(values))
-
-    observed = [item.grade for item in ranking[:k]]
-    relevant = sum(grade > 0 for grade in observed)
-    ideal = dcg(sorted(grades.values(), reverse=True)[:k])
-    return {"precision": relevant / k, "recall": relevant / len(grades) if grades else None,
-            "ndcg": dcg(observed) / ideal if ideal else None}
-
-
 def evaluate(archive, queries, vectors, corpus_sha):
     split_at = len(archive)
     lexical = LexicalIndex([embedding_text(job) for job in archive.values()])
-    comparisons = {query.id: compare(query, archive, row @ vectors[:split_at].T, lexical.score(embedding_text(query.job)))
+    comparisons = {query.id: compare(query.job, archive, query.grades, row @ vectors[:split_at].T,
+                                     lexical.score(embedding_text(query.job)))
                    for query, row in zip(queries, vectors[split_at:], strict=True)}
     development = [comparisons[query.id] for query in queries if query.split == "development"]
     test = [query for query in queries if query.split == "test"]

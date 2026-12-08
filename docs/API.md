@@ -35,6 +35,12 @@ are UTC and the API serializes amounts as decimal strings.
 | `GET /jobs/{id}/resume-experiment/generic-resume` | Downloads the generic DOCX generated from confirmed facts at enrollment. |
 | `POST /jobs/{id}/resume-experiment/submission` | After submission is recorded, takes `variant` (`generic`, `tailored`, `other`, or `unknown`) and optional `resume_id`. The ID must identify a stored version of that variant for the posting. Identical retries reuse the latest confirmation. |
 | `GET /experiments/resume-strategy?market_id=...` | Returns 30-day results by assigned arm, including immature counts and, when both arms are mature, interview rate difference and Newcombe 95% interval. The optional filter uses the market captured at assignment. |
+| `GET, POST /retrieval-reviews` | Lists batches, optionally by query `market_id`. POST takes a `query_job_id` or inline `query` and three to ten distinct saved `candidate_job_ids`. It freezes posting fields and returns Reviewer A's view. |
+| `GET /retrieval-reviews/{id}?role=...` | Returns one role's posting pairs and labels. The adjudicator can see both reviewers' ratings after both finalize. |
+| `PUT /retrieval-reviews/{id}/pairs/{pair_id}?role=...` | Writes `label` as `same`, `related`, `unrelated` or `unknown`. Finalized first-pass slots are read-only. Adjudication requires finalized first passes and an unresolved or disputed pair. |
+| `POST /retrieval-reviews/{id}/finalize?role=...` | Locks slot `a` or `b` after every pair has a label. The operation is idempotent. |
+| `GET /retrieval-reviews/report?market_id=...` | Returns pre-adjudication reviewer agreement, determinate coverage and top-three metrics for rules and BM25. Includes local pair references for error review. |
+| `DELETE /retrieval-reviews/{id}` | Removes the batch, snapshots and labels. |
 | `POST /jobs/duplicates` | Takes `{ job, track }` and returns outcome, method and any matched application. `track` defaults to false. |
 | `GET /jobs/duplicate-stats?market_id=...` | Returns detection counts, optionally scoped to a market. |
 | `POST /jobs/{id}/merge` | Takes `duplicate_id` and `confirmed: true`. The path identifies the surviving record. |

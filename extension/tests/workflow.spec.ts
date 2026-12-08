@@ -407,6 +407,41 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByText("Resume A/B results", { exact: true }).click();
     await expect(panel.getByText(/0 still observing/)).toHaveCount(2);
 
+    await panel.getByRole("combobox", { name: "Market filter" }).selectOption("");
+    await panel.getByText("Job retrieval review lab", { exact: true }).click();
+    await panel.getByText("New review batch", { exact: true }).click();
+    await panel.getByLabel("Query title").fill("Fictional Experiment Analyst Repost");
+    await panel.getByLabel("Query company").fill(experimentPosting.company);
+    await panel.getByLabel("Query location").fill(experimentPosting.location);
+    await panel.getByLabel("Query requisition ID").fill(experimentPosting.requisition_id);
+    await panel.getByLabel("Query description").fill(experimentPosting.description);
+    await panel.getByRole("checkbox", { name: /Fictional Experiment Analyst.*AB-201/ }).check();
+    await panel.getByRole("checkbox", { name: /Workflow Analyst.*Synthetic Operations/ }).check();
+    await panel.getByRole("checkbox", { name: /Synthetic Regional Planner/ }).check();
+    await panel.getByRole("button", { name: "Create review batch" }).click();
+    const pairReview = panel.getByRole("region", { name: "Pair review" });
+    await expect(pairReview.getByText(/Query · Fictional Experiment Analyst Repost/)).toBeVisible();
+    async function ratePairs(choices: string[]) {
+      for (const [index, name] of choices.entries()) {
+        await pairReview.getByLabel("Review pair").selectOption({ index });
+        await pairReview.getByRole("button", { name, exact: true }).click();
+        await expect(pairReview.getByText("Your label · " + name)).toBeVisible();
+      }
+    }
+    await ratePairs(["Same requisition", "Related but different", "Unrelated"]);
+    await pairReview.getByRole("button", { name: "Finalize Reviewer A" }).click();
+    await pairReview.getByLabel("Review role").selectOption("b");
+    await expect(pairReview.getByText(/Your label/)).toHaveCount(0);
+    await ratePairs(["Same requisition", "Unrelated", "Unrelated"]);
+    await pairReview.getByRole("button", { name: "Finalize Reviewer B" }).click();
+    await pairReview.getByLabel("Review role").selectOption("adjudicator");
+    await pairReview.getByLabel("Review pair").selectOption({ index: 1 });
+    await expect(pairReview.getByText("A · Related but different · B · Unrelated · Final · Pending")).toBeVisible();
+    await pairReview.getByRole("button", { name: "Related but different", exact: true }).click();
+    await expect(pairReview.getByText(/Final · Related but different/)).toBeVisible();
+    await panel.getByText("Human evaluation results", { exact: true }).click();
+    await expect(panel.getByText(/1 of 1 batches with complete/)).toBeVisible();
+
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();
     await expect(panel.getByText("Offline", { exact: true })).toBeVisible();

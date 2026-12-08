@@ -32,6 +32,7 @@ from .models import (
     ScreeningView, Section, Stage, StartApplication, UpdateStage,
 )
 from .resumes import MAX_UPLOAD, draft_facts, read_lines, render_resume
+from .retrieval_review import review_router
 from .store import DuplicateApplication, Store
 from .tracking import export_csv
 
@@ -83,6 +84,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app.include_router(h1b_router(store))
     app.include_router(data_health_router(data_health))
     app.include_router(experiment_router(store))
+    app.include_router(review_router(store))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
         data_health,

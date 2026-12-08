@@ -123,6 +123,10 @@ footer button { font-size: inherit; }
 .experiment-arm { display: grid; gap: 4px; margin: 12px 0; }
 .experiment-arm p { margin: 0; }
 .experiment-arm meter { width: 100%; }
+.review-options { display: grid; gap: 6px; max-height: 15rem; overflow-y: auto; }
+.review-options label { display: flex; gap: 7px; align-items: start; }
+.review-posting { padding: 10px; background: var(--surface-subtle, #f5f6fb); border-radius: 8px; margin: 8px 0; overflow-wrap: anywhere; }
+.review-description { white-space: pre-wrap; max-height: 14rem; overflow-y: auto; }
 .assist-check { display: flex; align-items: baseline; gap: 7px; margin-top: 12px; }
 .assist-contact { margin-top: 12px; }
 button[aria-pressed="true"] { color: var(--accent); background: #efedff; }

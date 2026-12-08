@@ -6,6 +6,7 @@ import { MarketChoice } from "./Markets";
 import { marketMetrics } from "./marketMetrics";
 import { ApplicationAssist } from "./ApplicationAssist";
 import { ResumeExperiment, ResumeExperimentResults } from "./ResumeExperiment";
+import { RetrievalReview } from "./RetrievalReview";
 import { screeningChoices } from "./ScreeningCard";
 
 export type DuplicateStats = Partial<Record<Duplicate["result"], number>>;
@@ -202,6 +203,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
         <div className="pill-list">{counts.scoreBuckets.map(([label, total]) => <span className="tag" key={label}>{label} · {total}</span>)}</div>
       </div>
       <ResumeExperimentResults key={selectedMarket} marketId={selectedMarket} />
+      <RetrievalReview key={"retrieval-" + selectedMarket} records={records} market={selectedMarket} />
     </section>
     {selected && <section className="card">
       <div className="section-heading">

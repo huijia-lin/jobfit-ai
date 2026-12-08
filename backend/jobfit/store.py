@@ -19,6 +19,7 @@ from .models import (
     ScreeningResult, ScreeningSnapshot, ScreeningView, Section,
 )
 from .resumes import render_resume
+from .retrieval_review import SCHEMA as REVIEW_SCHEMA
 from .screening import RUBRIC_VERSION
 from .tracking import canonical_url, description_hash, duplicate, enrich
 
@@ -208,6 +209,7 @@ class Store:
                 CREATE INDEX IF NOT EXISTS gmail_invitations_by_application ON gmail_invitations (application_id);
             """)
             connection.executescript(EXPERIMENT_SCHEMA)
+            connection.executescript(REVIEW_SCHEMA)
         with self.connect(write=True) as connection:
             for market in DEFAULT_MARKETS:
                 connection.execute("INSERT OR IGNORE INTO markets VALUES (?, ?)", (market.id, market.model_dump_json()))
@@ -1146,6 +1148,7 @@ class Store:
     def delete_all(self):
         with self.connect(write=True) as connection:
             connection.execute("DELETE FROM profile")
+            connection.execute("DELETE FROM retrieval_review_batches")
             connection.execute("DELETE FROM applications")
             connection.execute("DELETE FROM analysis_cache")
             connection.execute("DELETE FROM requirements_cache")

@@ -1,5 +1,6 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
   ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+  ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -109,6 +110,17 @@ export const api = {
     await request("/jobs/" + id + "/resume-experiment/generic-resume"), "jobfit-generic-resume.docx"),
   experimentReport: (marketId: string) => json<ExperimentReport>(
     "/experiments/resume-strategy" + (marketId ? "?market_id=" + encodeURIComponent(marketId) : "")),
+  retrievalReviews: (marketId: string) => json<ReviewSummary[]>(
+    "/retrieval-reviews" + (marketId ? "?market_id=" + encodeURIComponent(marketId) : "")),
+  retrievalReview: (id: string, role: ReviewRole) => json<ReviewBatch>("/retrieval-reviews/" + id + "?role=" + role),
+  createRetrievalReview: (setup: ReviewSetup) => json<ReviewBatch>("/retrieval-reviews", payload("POST", setup)),
+  rateRetrievalPair: (id: string, pairId: string, role: ReviewRole, label: ReviewLabel) => json<ReviewBatch>(
+    "/retrieval-reviews/" + id + "/pairs/" + pairId + "?role=" + role, payload("PUT", { label })),
+  finalizeRetrievalReview: (id: string, role: "a" | "b") => json<ReviewBatch>(
+    "/retrieval-reviews/" + id + "/finalize?role=" + role, { method: "POST" }),
+  deleteRetrievalReview: (id: string) => request("/retrieval-reviews/" + id, { method: "DELETE" }),
+  retrievalReport: (marketId: string) => json<ReviewReport>(
+    "/retrieval-reviews/report" + (marketId ? "?market_id=" + encodeURIComponent(marketId) : "")),
   reviewIntake: (id: string) => json<SavedJob>("/jobs/" + id + "/review-intake", { method: "POST" }),
   downloadApplicationDraft: async (id: string) =>
     download(await request("/jobs/" + id + "/application-draft"), "jobfit-application-draft.docx"),

@@ -15,6 +15,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | U.S. H-1B history | Checks imported USCIS employer data for the last three completed federal fiscal years and shows coverage and possible legal-employer matches. |
 | Data Health | Surfaces local data-quality and automation warnings, records feedback, and tracks the daily OpenAI call limit. |
 | Resume A/B experiment | Randomly assigns eligible postings to generic or tailored resumes, records what the user submits, and reports 30-day interview outcomes by assigned group. |
+| Job retrieval review lab | Collects two independent local judgments per pair, adjudicates disagreements, and scores fully judged shortlists. |
 
 ## Quick start
 
@@ -196,6 +197,39 @@ curl -fL "$model_url/tokenizer.json" -o "$model_dir/tokenizer.json"
 curl -fL "$model_url/onnx/model.onnx" -o "$model_dir/model.onnx"
 PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_job_retrieval --model-dir "$model_dir"
 PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_job_retrieval.py
+```
+
+## Human evaluation for job retrieval
+
+1. In **Tracker → Job retrieval review lab → New review batch**, choose a saved query or paste a
+   posting and select three to ten saved references. Pasting a cross-platform copy lets you evaluate
+   a known duplicate without creating a second application record. Include hard negatives and
+   unrelated roles in each shortlist when available.
+2. Have two people label the same pairs in the **Reviewer A** and **Reviewer B** slots. Use
+   **Unable to verify** when the posting identity cannot be established. Finalizing locks that
+   reviewer's labels. Use **Adjudicator** after both slots finalize to resolve disagreements or
+   unknowns. The slots are on the same device and provide workflow blinding without separate accounts.
+3. Use **Human evaluation results** for agreement, Cohen's kappa, ranking metrics and duplicate
+   review errors. Output is scoped to the selected query market and the chosen shortlists. Only
+   fully judged shortlists contribute to ranking metrics. Counts and agreement remain visible for
+   unresolved batches. Without representative sampling, these metrics describe the selected workload.
+
+The workbench keeps job text and labels in SQLite and minimizes snapshots to posting fields.
+It does not read candidate notes or resume evidence. Deleting a batch removes its labels and
+snapshots. Removing a referenced application removes the affected batch so its shortlist stays intact.
+See the [synthetic walkthrough report](evaluation/reports/human_retrieval_demo.html) for the report format.
+Its labels are scripted examples.
+
+The in-app report compares Tracker rules and rules plus BM25. A separate read-only report command can
+add MiniLM using the pinned weights from the previous section. The export contains aggregate metrics
+and sample sizes. Use an ignored local folder for reports based on real data.
+
+```sh
+PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_review_lab \
+  --demo --model-dir .venv/job-retrieval/model
+
+PYTHONPATH=backend .venv/job-retrieval/bin/python -m evaluation.run_review_lab \
+  --db data/jobfit.sqlite3 --model-dir .venv/job-retrieval/model --output data/local-review-report.html
 ```
 
 ## OpenAI mode and data

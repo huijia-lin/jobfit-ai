@@ -112,6 +112,26 @@ export type ExperimentReport = {
   lift: number | null;
   confidence_interval: [number, number] | null;
 };
+export type ReviewLabel = "same" | "related" | "unrelated" | "unknown";
+export type ReviewRole = "a" | "b" | "adjudicator";
+export type ReviewPosting = Pick<Job, "title" | "company" | "description" | "location" | "requisition_id" | "url">;
+export type ReviewSetup = { query_job_id?: string; query?: ReviewPosting; candidate_job_ids: string[] };
+export type ReviewSummary = { id: string; title: string; pair_count: number; sealed_reviewers: string[] };
+export type ReviewBatch = {
+  id: string;
+  query: ReviewPosting;
+  sealed_reviewers: string[];
+  pairs: { id: string; posting: ReviewPosting; label: ReviewLabel | null; reviewer_a: ReviewLabel | null;
+    reviewer_b: ReviewLabel | null; resolved: ReviewLabel | null }[];
+};
+export type ReviewReport = {
+  cutoff: number; total_batches: number; total_pairs: number; double_reviewed_pairs: number; pending_adjudication: number;
+  unknown_pairs: number; resolved_pairs: number; scored_batches: number; agreement: number | null; cohen_kappa: number | null;
+  methods: Record<string, { precision: number | null; recall: number | null; ndcg: number | null;
+    exact_total: number; exact_recovered: number; false_definite: number; review_flags: number; wrong_review_flags: number;
+    reviews_per_correct_review: number | null }>;
+  examples: { batch_id: string; pair_id: string; method: string; kind: "missed_duplicate" | "false_definite" | "nonduplicate_review" }[];
+};
 export type MailInvitation = { id: string; subject: string; received_at: string };
 export type MailStatus = {
   configured: boolean;

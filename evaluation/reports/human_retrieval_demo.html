@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobFit AI | Synthetic demo</title>
+<style>
+  body { max-width: 58rem; margin: 2rem auto; padding: 0 1rem; color: #162945; background: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  h1, h2 { line-height: 1.2; }
+  h1 { margin: .4rem 0; }
+  .tag { color: #086862; font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .75rem; margin: 1rem 0; }
+  .card { padding: 1rem; background: #edf4fd; border-radius: .5rem; }
+  .card strong { display: block; font-size: 1.4rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: .5rem; border-bottom: 1px solid #dbe4f0; text-align: right; }
+  th:first-child { text-align: left; }
+</style>
+<main>
+<p class="tag">JobFit AI · Synthetic demo</p>
+<h1>Job retrieval review</h1>
+<p>These example ratings are scripted from the fictional benchmark. They show the workflow and report shape. No human reviewers or real postings were used for this demo.</p>
+<div class="cards">
+  <div class="card"><strong>16 / 16</strong>Pairs finalized by both slots</div>
+  <div class="card"><strong>93.8%</strong>Raw agreement</div>
+  <div class="card"><strong>0.908</strong>Cohen’s kappa</div>
+  <div class="card"><strong>3 / 4</strong>Fully judged shortlists</div>
+</div>
+<p>15 determinate final labels · 1 unable to verify ·
+0 pending adjudication.</p>
+<h2>Ranking and duplicate hints at K=3</h2>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Ranker</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">NDCG</th>
+<th scope="col">Exact hits acted on</th><th scope="col">Incorrect definite matches</th>
+<th scope="col">Non-duplicate reviews / all reviews</th><th scope="col">Reviews per true review</th></tr></thead>
+<tbody><tr><th scope='row'>Tracker rules</th><td>22.2%</td><td>22.2%</td><td>0.293</td><td>1 / 3</td><td>0</td><td>1 / 1</td><td>—</td></tr><tr><th scope='row'>Rules + BM25</th><td>88.9%</td><td>100.0%</td><td>1.000</td><td>1 / 3</td><td>0</td><td>0 / 0</td><td>—</td></tr><tr><th scope='row'>MiniLM cosine</th><td>88.9%</td><td>100.0%</td><td>1.000</td><td>0 / 3</td><td>0</td><td>0 / 0</td><td>—</td></tr><tr><th scope='row'>Rules + MiniLM</th><td>88.9%</td><td>100.0%</td><td>1.000</td><td>3 / 3</td><td>0</td><td>1 / 3</td><td>1.500</td></tr></tbody>
+</table>
+</div>
+<h2>How to interpret the counts</h2>
+<p>Agreement uses finalized labels before adjudication, including “unable to verify”. Rankings use
+only shortlists with a determinate judgment for every pair. Recall and NDCG omit shortlists with
+no relevant labels. Relevance includes both related roles and exact requisitions. Exact hits acted
+on count only an explicit duplicate match or review flag. MiniLM cosine alone produces related
+suggestions. Results describe the selected shortlists. Offline embeddings use <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/e9a7bebe3474e74e8193da1a05abb5b5291dcb6a">sentence-transformers/all-MiniLM-L6-v2</a>.</p>
+</main>

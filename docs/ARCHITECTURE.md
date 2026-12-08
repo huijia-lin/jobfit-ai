@@ -44,6 +44,8 @@
 | `application_snapshots` | Application-time feature payloads, including the original application ID. |
 | `resume_experiment_assignments` | One opt-in, pre-submission assignment per posting, with unique hashes of strong identifiers, frozen market and category, baseline match score and a generic Word reference. |
 | `resume_experiment_submissions` | Append-only user attestations of the variant actually submitted and the stored Word version when known. |
+| `retrieval_review_batches`, `retrieval_review_pairs` | Frozen query and reference posting fields for a manually selected shortlist. Deleting a reference removes the entire affected batch. |
+| `retrieval_review_labels`, `retrieval_review_seals` | Labels scoped to two local reviewer slots and an adjudicator. Each slot's seal locks edits. Agreement uses original finalized labels. |
 | `screening_policy` | Singleton with the current weight vector and decision thresholds. |
 | `screening_snapshots` | Append-only evaluations for saved applications. Contains posting, SHA-256 of the exact JD, profile revision, rubric/provider/prompt versions, policy, market preferences, requirement evidence IDs, dimension ratings and eligibility result. |
 | `screening_decisions` | Append-only choices attached to the assessment the user saw. An identical immediate retry returns the existing decision. |
@@ -91,6 +93,21 @@ a semantic-only review requires the same normalized employer. Scores do not muta
 Precision@K counts missing ranks as misses. Recall@K and NDCG@K omit queries without labeled
 relevant jobs. Graded relevance and actual duplicate-review routing have separate metrics. The
 synthetic corpus validates behavior on designed scenarios. It has no market-level or real-world estimate.
+
+### Local reviewer workflow
+
+Review batches use selected saved references and either a saved or pasted query. The read endpoints
+expose one role's labels until the adjudication view is unlocked by both seals. The workspace is
+single-user and the roles are review slots. Reports require determinate labels for every candidate
+in a shortlist before scoring it. Agreement includes finalized unknown labels and predates adjudication.
+The query's market is captured when the batch is created. Creating the same batch again returns
+the stored version. Deleting a source application or a batch removes dependent ratings and snapshots.
+Workspace deletion also removes batches whose queries were pasted.
+
+Tracker reports rules and BM25 without model dependencies. The read-only offline exporter can
+add MiniLM at the review threshold fixed in the synthetic benchmark. Aggregate exports omit posting
+text and record identifiers. The in-app error list stays within the local API and opens the original
+review pair. The scorer measures ranking over the chosen shortlist.
 
 ### Screening migration and temporal integrity
 
