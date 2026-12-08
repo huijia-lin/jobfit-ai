@@ -442,6 +442,38 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await panel.getByText("Human evaluation results", { exact: true }).click();
     await expect(panel.getByText(/1 of 1 batches with complete/)).toBeVisible();
 
+    const biRole = {
+      title: "BI Analyst", company: "Fictional Taxonomy Labs", location: "Seattle, WA", requisition_id: "TAX-51",
+      description: "Build Power BI dashboards and maintain the reporting catalog for weekly business reviews.",
+    };
+    const basicRole = await request.post("/api/jobs", { data: biRole });
+    expect(basicRole.status()).toBe(201);
+    const expandedRole = await request.post("/api/jobs", { data: {
+      ...biRole, title: "Business Intelligence Analyst", requisition_id: "TAX-52",
+    } });
+    expect(expandedRole.status()).toBe(201);
+    await panel.getByRole("button", { name: /^Tracker/ }).click();
+    await panel.getByRole("combobox", { name: "Job family filter" }).selectOption("business_intelligence");
+    const listed = panel.locator("article.tracked");
+    await expect(listed).toHaveCount(2);
+    await expect(listed.getByText("BI Analyst", { exact: true })).toBeVisible();
+    await expect(listed.getByText("Business Intelligence Analyst", { exact: true })).toBeVisible();
+    const familyCsv = panel.waitForEvent("download");
+    await panel.getByRole("button", { name: "Export CSV", exact: true }).click();
+    const taxonomyExport = await readFile(await (await familyCsv).path(), "utf8");
+    expect(taxonomyExport).toContain("job_family_taxonomy_version");
+    expect(taxonomyExport).toContain("TAX-51");
+    expect(taxonomyExport).toContain("TAX-52");
+    expect(taxonomyExport).not.toContain("AB-201");
+
+    await listed.filter({ has: panel.getByText("BI Analyst", { exact: true }) }).getByRole("button", { name: "View application" }).click();
+    await panel.getByText("Original title evidence", { exact: true }).click();
+    await expect(panel.locator("blockquote").getByText("BI Analyst", { exact: true })).toBeVisible();
+    await panel.getByLabel("Job family override").selectOption("data_analytics");
+    await panel.getByRole("button", { name: "Save application details", exact: true }).click();
+    await expect(panel.getByText("Job family · Data Analytics · User selected", { exact: true })).toBeVisible();
+    await expect(listed).toHaveCount(1);
+
     await panel.route(origin + "/api/**", (route) => route.abort("connectionrefused"));
     await panel.reload();
     await expect(panel.getByText("Offline", { exact: true })).toBeVisible();

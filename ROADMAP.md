@@ -113,8 +113,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - The offline retrieval benchmark compares Tracker rules, BM25, and MiniLM cosine ranking on
   English synthetic postings. It reports Precision@K, Recall@K, NDCG@K, exact requisition retrieval,
   review flags and identifier conflicts. Validate any live integration on a larger representative cohort.
-- Build a versioned job title taxonomy that retains original titles. Use semantic clustering to find
-  potential aliases for reviewer approval. Classify level using scope and responsibilities, with Junior,
+- Tracker now shows eight versioned job families, preserves original titles, and supports correction
+  and evidence review. Use semantic clustering to find potential aliases for reviewer approval after
+  collecting broader examples. Classify level separately using scope and responsibilities, with Junior,
   Mid, Senior, Staff, Principal, and Unknown, plus separate management labels where appropriate.
 - The review lab records independent labels and adjudication, and reports sample size, raw agreement,
   Cohen's kappa and ranking errors. Collect a private pilot with real postings and two reviewers.

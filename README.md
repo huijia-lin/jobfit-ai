@@ -16,6 +16,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Data Health | Surfaces local data-quality and automation warnings, records feedback, and tracks the daily OpenAI call limit. |
 | Resume A/B experiment | Randomly assigns eligible postings to generic or tailored resumes, records what the user submits, and reports 30-day interview outcomes by assigned group. |
 | Job retrieval review lab | Collects two independent local judgments per pair, adjudicates disagreements, and scores fully judged shortlists. |
+| Job title normalization | Groups aliases into eight versioned job families. Shows evidence, supports corrections, and adds Tracker and CSV filters. |
 
 ## Quick start
 
@@ -168,6 +169,25 @@ rules on this small synthetic corpus. [Calibration roadmap](ROADMAP.md#conversio
 The experiment runs locally. Deleting an application deletes its experiment records. Estimates are pilot results for the enrolled workload. Small samples, repeated employers and unrecorded interview invitations can limit interpretation.
 
 The [synthetic experiment report](evaluation/reports/resume_experiment.html) validates the same 30-day estimator against a known effect. It also demonstrates offline CUPED on a simulated pre-assignment risk variable. Regenerate it with `PYTHONPATH=backend backend/.venv/bin/python evaluation/run_resume_experiment.py`.
+
+## Job families in Tracker
+
+Tracker shows a standardized job family alongside each saved posting. The local English taxonomy
+covers Data Analytics, Business Intelligence, Analytics Engineering, Data Engineering, Data Science,
+Product Analytics, Machine Learning and Business Analysis. For example, `BI Analyst` and `Business
+Intelligence Analyst` share a family. The original title and requisition stay on their own records.
+
+The classifier checks title aliases first. An ambiguous title such as `Business Analyst` can use
+two distinct duties from the posting when they support one family. Open the record to see the title
+or the exact description quotes. Unrecognized or conflicting cases stay Unknown. In application
+details, use **Job family override** to choose a family, set Unknown, or restore automatic classification.
+
+The **Job family filter** applies to application history and CSV export, alongside the market filter.
+Application snapshots record the family and taxonomy version at submission. Older records can show a
+current classification when opened. Earlier application snapshots retain their original data.
+
+Run the 36-case synthetic taxonomy replay with
+`PYTHONPATH=backend backend/.venv/bin/python evaluation/run_job_family_benchmark.py`.
 
 ## Job retrieval benchmark
 

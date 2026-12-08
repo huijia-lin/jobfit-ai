@@ -5,7 +5,9 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StringConstraints, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, StringConstraints, computed_field, field_validator, model_validator
+
+from .job_families import FamilyClassification, JobFamily, classify_family
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4_000)]
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=240)]
@@ -134,6 +136,7 @@ class Stage(StrEnum):
 
 class ApplicationInput(Job):
     notes: Annotated[str, StringConstraints(max_length=10_000)] = ""
+    job_family_override: JobFamily | None = None
 
 
 class ApplicationPacket(Model):
@@ -165,6 +168,11 @@ class SavedJob(ApplicationInput):
     intake_review: Literal["pending", "reviewed"] | None = None
     application_packet: ApplicationPacket | None = None
     draft_needs_update: bool = False
+
+    @computed_field
+    @property
+    def job_family(self) -> FamilyClassification:
+        return classify_family(self.title, self.description, self.job_family_override)
 
 
 class StartApplication(Model):
@@ -353,6 +361,7 @@ class ApplicationSnapshot(Model):
     market_preferences: dict | None = None
     screening_id: UUID | None = None
     screening_decision: ScreeningDecision | None = None
+    job_family: FamilyClassification | None = None
 
 
 class Requirement(Model):

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "./api";
 import { milestoneLabels, stages, type ApplicationInput, type Job, type Market, type Milestone,
   type SavedJob, type Stage, type TrackerEvent } from "./types";
-import type { Duplicate, Fact, ScreeningChoice } from "./types";
+import type { Duplicate, Fact, JobFamilyOption, ScreeningChoice } from "./types";
 import { MarketChoice } from "./Markets";
 import { marketMetrics } from "./marketMetrics";
 import { ApplicationAssist } from "./ApplicationAssist";
@@ -30,12 +31,12 @@ export function toApplication(record: SavedJob): ApplicationInput {
     market_id: record.market_id, market_confirmed: record.market_confirmed, country_code: record.country_code,
     admin_region: record.admin_region, city: record.city, work_authorization: record.work_authorization,
     language_requirements: record.language_requirements, category: record.category, seniority: record.seniority,
-    industry: record.industry, application_channel: record.application_channel,
+    industry: record.industry, application_channel: record.application_channel, job_family_override: record.job_family_override,
   };
 }
 
 export function toJob(record: SavedJob): Job {
-  const { notes: _notes, ...job } = toApplication(record);
+  const { notes: _notes, job_family_override: _family, ...job } = toApplication(record);
   return job;
 }
 
@@ -74,7 +75,7 @@ type Props = {
   onUpdate: (record: SavedJob, fields: ApplicationInput) => void;
   onDelete: (record: SavedJob) => void;
   onResume: (record: SavedJob) => void;
-  onCsv: () => void;
+  onCsv: (family: string) => void;
 };
 
 function salary(record: SavedJob) {
@@ -91,7 +92,9 @@ function salaryCompare(left: SavedJob, right: SavedJob) {
   return group(left).localeCompare(group(right)) || Number(rightAmount) - Number(leftAmount);
 }
 
-function RecordEditor({ record, markets, onSave }: { record: SavedJob; markets: Market[]; onSave: (input: ApplicationInput) => void }) {
+function RecordEditor({ record, markets, families, onSave }: {
+  record: SavedJob; markets: Market[]; families: JobFamilyOption[]; onSave: (input: ApplicationInput) => void;
+}) {
   const [draft, setDraft] = useState(toApplication(record));
   const labels = { title: "Job title", company: "Company", requisition_id: "Requisition ID",
     location: "Location", source: "Application source", url: "Original job URL", salary_min: "Minimum salary",
@@ -104,6 +107,13 @@ function RecordEditor({ record, markets, onSave }: { record: SavedJob; markets: 
   const invalidSalary = draft.salary_min != null && draft.salary_max != null && Number(draft.salary_min) > Number(draft.salary_max);
   return <>
     <MarketChoice markets={markets} job={draft} onChange={(next) => setDraft({ ...next, notes: draft.notes })} />
+    {families.length > 0 && <label className="field">Job family override
+      <select value={draft.job_family_override ?? ""}
+        onChange={(event) => setDraft({ ...draft, job_family_override: event.target.value || null })}>
+        <option value="">Use automatic classification</option>
+        {families.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </label>}
     <div className="split-fields">
       {Object.entries(labels).map(([name, label]) => {
         const key = name as keyof typeof labels;
@@ -145,6 +155,8 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
   onVerifyReceipt, onPrefillForm, onCancelApplication, onUpdate, onDelete, onResume, onCsv }: Props) {
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
+  const [family, setFamily] = useState("");
+  const [families, setFamilies] = useState<JobFamilyOption[]>([]);
   const [location, setLocation] = useState("");
   const [stage, setStage] = useState("");
   const [reviewOnly, setReviewOnly] = useState(false);
@@ -153,14 +165,21 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
   const [to, setTo] = useState("");
   const [sort, setSort] = useState("applied");
   const [milestone, setMilestone] = useState<Milestone>("recruiter_response_received");
+  useEffect(() => {
+    let active = true;
+    void api.jobFamilies().then((items) => { if (active) setFamilies(items); }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const counts = marketMetrics(records);
   const unique = (key: "company" | "location") => [...new Set(records.map((record) => record[key]).filter(Boolean))].sort();
   const needle = search.trim().toLocaleLowerCase();
   const inPreparation = (record: SavedJob) => Boolean(record.application_packet && !record.applied_at);
   const filtered = records.filter((record) => {
     const date = (record.applied_at ?? record.discovered_at).slice(0, 10);
-    const searchable = [record.title, record.company, record.location, record.requisition_id, record.notes].join(" ").toLocaleLowerCase();
+    const searchable = [record.title, record.company, record.location, record.requisition_id, record.notes, record.job_family?.label]
+      .join(" ").toLocaleLowerCase();
     return searchable.includes(needle) && (!company || record.company === company) &&
+      (!family || (record.job_family?.id ?? "unknown") === family) &&
       (!location || record.location === location) && (!stage || record.stage === stage) &&
       (!from || date >= from) && (!to || date <= to) && (!reviewOnly || record.intake_review === "pending") &&
       (!assistedOnly || inPreparation(record));
@@ -186,7 +205,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
     <section className="card">
       <div className="section-heading">
         <div><h1>Application dashboard</h1><p>Local history and application activity · dates in UTC</p></div>
-        <button onClick={onCsv}>Export CSV</button>
+        <button onClick={() => onCsv(family)}>Export CSV</button>
       </div>
       <label className="field market-filter">Market filter<select value={selectedMarket} onChange={(event) => onMarket(event.target.value)}>
         <option value="">All Markets</option>{markets.map((market) => <option value={market.id} key={market.id}>{market.name}</option>)}
@@ -213,6 +232,13 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       <p>Discovered {localDate(selected.discovered_at)}</p>
       <p>{selected.applied_at ? "Applied " + localDate(selected.applied_at) : "Application date unknown"} · Updated {localDate(selected.updated_at)}</p>
       <p>Match {selected.score == null ? "Unknown" : selected.score + "%"} · Priority {selected.priority ?? "Unknown"} · Sponsorship {selected.sponsorship_status.replaceAll("_", " ")}</p>
+      {selected.job_family && <div>
+        <p>Job family · {selected.job_family.label}{selected.job_family.source === "manual" && " · User selected"}</p>
+        {selected.job_family.evidence.length > 0 && <details>
+          <summary>{selected.job_family.source === "title" ? "Original title evidence" : "Job description evidence"}</summary>
+          {selected.job_family.evidence.map((quote) => <blockquote key={quote}>{quote}</blockquote>)}
+        </details>}
+      </div>}
       {selected.canonical_url && <p>Canonical URL {selected.canonical_url}</p>}
       <ApplicationAssist key={selected.application_packet?.resume_id ?? selected.id} record={selected}
         contacts={selected.application_packet?.profile_revision === profileRevision ? contacts : []}
@@ -246,7 +272,8 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
           {event.source === "browser_receipt" && " · Browser receipt"}
         </p>)}
       </div>
-      <RecordEditor key={selected.id + selected.updated_at} markets={markets} record={selected} onSave={(body) => onUpdate(selected, body)} />
+      <RecordEditor key={selected.id + selected.updated_at} markets={markets} families={families}
+        record={selected} onSave={(body) => onUpdate(selected, body)} />
       <button className="danger text-button" onClick={() => onDelete(selected)}>Delete application</button>
     </section>}
     <section className="card">
@@ -260,6 +287,10 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
       <label className="field">Search applications<input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
         placeholder="Title, company, requisition ID or notes" /></label>
       <div className="split-fields">
+        {families.length > 0 && <label className="field">Job family filter<select value={family} onChange={(event) => setFamily(event.target.value)}>
+          <option value="">All job families</option>
+          {families.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select></label>}
         <label className="field">Company filter<select value={company} onChange={(event) => setCompany(event.target.value)}>
           <option value="">All companies</option>{unique("company").map((name) => <option key={name}>{name}</option>)}
         </select></label>
@@ -284,6 +315,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
         {inPreparation(record) && <span className="tag review">{record.application_packet?.state === "awaiting_confirmation"
           ? "Awaiting confirmation" : "Resume draft ready"}</span>}
         <p>{[record.company || "Company unknown", record.location || "Location unknown", salary(record)].join(" · ")}</p>
+        {record.job_family && record.job_family.id !== "unknown" && <p>{record.job_family.label}</p>}
         <p>{record.applied_at ? "Applied " + record.applied_at.slice(0, 10) : "Discovered " + record.discovered_at.slice(0, 10)}
           {record.score != null && " · " + record.score + "% match"}</p>
         <div className="actions">

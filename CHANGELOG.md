@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added versioned job title normalization for eight analytics and business job families. Tracker
+  shows the original wording or description evidence and supports corrections, filtering and CSV.
+- First-submission snapshots preserve the family at application time. Assessment and Tracker identity
+  continue to use their own inputs. Added a 36-case synthetic benchmark for aliases and ambiguity.
 - Added a local Tracker review lab with sealed independent ratings, adjudication and shortlist-level
   retrieval reports. Added a read-only aggregate report command and a scripted demo.
 - Added an offline job retrieval benchmark comparing Tracker rules, BM25 and MiniLM. Reports include
@@ -57,6 +61,8 @@ Retrieval verification passed 6 offline tests in addition to the 89 backend test
 tests and production build. The pinned model reproduced both evaluation reports byte for byte.
 Review-lab verification passed 92 backend and 6 offline tests, the production extension build and
 3 Playwright cases, including blinded review and adjudication.
+Job-family verification passed 95 backend and 6 offline tests, 3 Playwright cases, the production
+build, the 36-case taxonomy replay, and the previous-version SQLite upgrade check.
 
 ## 0.1.0
 

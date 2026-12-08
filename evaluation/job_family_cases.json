@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "cases": [
+    {"id": "bi-short", "title": "BI Analyst", "family": "business_intelligence", "source": "title"},
+    {"id": "bi-expanded", "title": "Business Intelligence Analyst", "family": "business_intelligence", "source": "title"},
+    {"id": "bi-width", "title": "Ｓｒ． ＢＩ Analyst II", "family": "business_intelligence", "source": "title"},
+    {"id": "bi-hyphen", "title": "Power-BI Developer", "family": "business_intelligence", "source": "title"},
+    {"id": "da-base", "title": "Data Analyst", "family": "data_analytics", "source": "title"},
+    {"id": "da-stacked", "title": "Lead Senior Data Insights Analyst", "family": "data_analytics", "source": "title"},
+    {"id": "ae-base", "title": "Staff Analytics Engineer", "family": "analytics_engineering", "source": "title"},
+    {"id": "ae-dbt", "title": "dbt Developer", "family": "analytics_engineering", "source": "title"},
+    {"id": "de-platform", "title": "Data Platform Engineer", "family": "data_engineering", "source": "title"},
+    {"id": "de-etl", "title": "ETL Developer", "family": "data_engineering", "source": "title"},
+    {"id": "ds-base", "title": "Principal Data Scientist", "family": "data_science", "source": "title"},
+    {"id": "ds-analyst", "title": "Data Science Analyst", "family": "data_science", "source": "title"},
+    {"id": "pa-base", "title": "Product Data Analyst", "family": "product_analytics", "source": "title"},
+    {"id": "pa-growth", "title": "Product Growth Analyst", "family": "product_analytics", "source": "title"},
+    {"id": "ml-short", "title": "Junior ML Engineer", "family": "machine_learning", "source": "title"},
+    {"id": "ml-long", "title": "Machine Learning Engineer", "family": "machine_learning", "source": "title"},
+    {"id": "ba-process", "title": "Business Process Analyst", "family": "business_analysis", "source": "title"},
+    {"id": "ba-systems", "title": "Business Systems Analyst", "family": "business_analysis", "source": "title"},
+    {
+      "id": "generic-da", "title": "Analyst", "family": "data_analytics", "source": "description",
+      "description": "Responsibilities\n• Investigate weekly performance drivers across the sales regions.\n• Write SQL queries for ad hoc analyses with the operations team."
+    },
+    {
+      "id": "generic-bi", "title": "Senior Business Analyst", "family": "business_intelligence", "source": "description",
+      "description": "Key responsibilities: You will build stakeholder reports with Power BI dashboards.\nYou'll define DAX measures for recurring product reports."
+    },
+    {
+      "id": "generic-ae", "title": "Analytics Specialist", "family": "analytics_engineering", "source": "description",
+      "description": "Maintain dbt transformations in the analytics warehouse. Test governed metrics for downstream reporting."
+    },
+    {
+      "id": "generic-de", "title": "Data Specialist", "family": "data_engineering", "source": "description",
+      "description": "Build streaming ingestion for partner event data.\nOperate Spark jobs in the lakehouse."
+    },
+    {
+      "id": "generic-ds", "title": "Research Analyst", "family": "data_science", "source": "description",
+      "description": "Develop statistical models for quarterly forecasts. Backtest forecast accuracy against a seasonal baseline."
+    },
+    {
+      "id": "generic-pa", "title": "Insights Analyst", "family": "product_analytics", "source": "description",
+      "description": "Analyze conversion funnels to identify onboarding friction.\nDesign A/B tests to evaluate changes in account activation."
+    },
+    {
+      "id": "generic-ml", "title": "Technical Analyst", "family": "machine_learning", "source": "description",
+      "description": "Deploy machine learning models behind a versioned service.\nOperate inference pipelines for daily recommendations."
+    },
+    {
+      "id": "generic-ba", "title": "Business Analyst", "family": "business_analysis", "source": "description",
+      "description": "Elicit functional requirements for the procurement system.\nWrite acceptance criteria with business stakeholders."
+    },
+    {
+      "id": "no-sufficient-signal", "title": "Business Analyst", "family": "unknown", "source": "unknown",
+      "description": "The role works with several teams on new projects. Familiarity with reporting tools and spreadsheets is welcome."
+    },
+    {
+      "id": "optional-only", "title": "Reporting Analyst", "family": "unknown", "source": "unknown",
+      "description": "Build Power BI dashboards if requested. Define DAX measures would be a plus. We primarily coordinate vendor reports."
+    },
+    {
+      "id": "ambiguous-multiple", "title": "Analyst", "family": "unknown", "source": "unknown",
+      "description": "Build Power BI dashboards for stakeholders. Define DAX measures for sales. Analyze conversion funnels for new users. Run product experiments for onboarding."
+    },
+    {
+      "id": "hybrid-title", "title": "Data Analyst / Data Scientist", "family": "unknown", "source": "unknown",
+      "description": "Train forecasting models and publish business dashboards across projects."
+    },
+    {
+      "id": "third-party-duties", "title": "Reporting Analyst", "family": "unknown", "source": "unknown",
+      "description": "Partner with engineers who build data pipelines. Our infrastructure group will operate data lakes."
+    },
+    {
+      "id": "negation", "title": "Analyst", "family": "unknown", "source": "unknown",
+      "description": "You will not deploy machine learning models. Our vendors operate inference pipelines on a separate team."
+    },
+    {
+      "id": "non-covered-specialization", "title": "Treasury Analyst", "family": "unknown", "source": "unknown",
+      "description": "Maintain cash forecasts and oversee the reconciliation of company bank balances."
+    },
+    {
+      "id": "non-covered-language", "title": "數據分析師", "family": "unknown", "source": "unknown",
+      "description": "負責分析銷售數據並製作每週報告。"
+    },
+    {
+      "id": "automatic-unknown-override", "title": "BI Analyst", "family": "unknown", "source": "manual",
+      "override": "unknown"
+    },
+    {
+      "id": "manual-ambiguous", "title": "Lead Research Analyst", "family": "data_science", "source": "manual",
+      "override": "data_science"
+    }
+  ]
+}

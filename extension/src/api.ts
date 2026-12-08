@@ -1,5 +1,5 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
-  ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, MailStatus, Market, Milestone, NeedsSponsorship,
+  ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobFamilyOption, MailStatus, Market, Milestone, NeedsSponsorship,
   ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
@@ -96,6 +96,7 @@ export const api = {
     await download(response, "jobfit-resume.docx");
   },
   jobs: () => json<SavedJob[]>("/jobs"),
+  jobFamilies: () => json<JobFamilyOption[]>("/job-families"),
   saveJob: (job: Job, discovered = false) =>
     json<SavedJob>("/jobs" + (discovered ? "?discovered=true" : ""), payload("POST", job)),
   updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
@@ -137,9 +138,13 @@ export const api = {
     "/jobs/duplicate-stats" + (market ? "?market_id=" + encodeURIComponent(market) : ""),
   ),
   previousResume: async (id: string) => download(await request("/jobs/" + id + "/resume"), "jobfit-resume.docx"),
-  exportCsv: async (market?: string) => download(await request(
-    "/jobs/export.csv" + (market ? "?market_id=" + encodeURIComponent(market) : ""),
-  ), "jobfit-applications.csv"),
+  exportCsv: async (market?: string, family?: string) => {
+    const parameters = new URLSearchParams();
+    if (market) parameters.set("market_id", market);
+    if (family) parameters.set("job_family", family);
+    const query = parameters.toString();
+    await download(await request("/jobs/export.csv" + (query ? "?" + query : "")), "jobfit-applications.csv");
+  },
   events: (id: string) => json<TrackerEvent[]>("/jobs/" + id + "/events"),
   addEvent: (id: string, kind: Milestone) => json<SavedJob>("/jobs/" + id + "/events", payload("POST", { kind })),
   markets: () => json<Market[]>("/markets"),

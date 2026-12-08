@@ -63,6 +63,19 @@ before a posting is saved. Outcomes come from user-entered milestones or status 
 distinct provenance. Application deletion removes linked history and generated documents. Workspace
 deletion also removes unlinked activity and observation counts.
 
+### Job family normalization
+
+Taxonomy `job-family-v1` classifies saved records locally. Alias lookup normalizes case, width and
+punctuation and accepts common rank modifiers on a known base title. A closed list of ambiguous titles
+may fall back to two distinct, quoted duties in one family. Unrecognized or conflicting evidence
+returns Unknown. Rank modifiers support alias lookup. The taxonomy does not infer a job level.
+
+The current result is derived when a record is read. Only an optional override lives in the mutable
+application payload. The first submission snapshot preserves the derived family, source, evidence and
+taxonomy version. Older snapshots remain readable with a null family. Duplicate identity, screening,
+and resume preparation use their original fields. Family filters use the current result, while
+longitudinal analysis can choose the frozen snapshot.
+
 ### Resume strategy experiment
 
 Enrollment checks for an existing assignment, a prior application and stable posting identifiers.

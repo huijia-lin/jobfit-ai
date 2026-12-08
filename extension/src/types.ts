@@ -58,7 +58,13 @@ export type Job = {
   work_authorization?: string | null;
   language_requirements?: string | null;
 };
-export type ApplicationInput = Job & { notes: string };
+export type JobFamilyOption = { id: string; label: string };
+export type JobFamilyClassification = JobFamilyOption & {
+  source: "title" | "description" | "manual" | "unknown";
+  taxonomy_version: string;
+  evidence: string[];
+};
+export type ApplicationInput = Job & { notes: string; job_family_override?: string | null };
 export type ApplicationPacket = {
   state: "draft_ready" | "awaiting_confirmation" | "confirmed";
   resume_id: string;
@@ -85,6 +91,7 @@ export type SavedJob = ApplicationInput & {
   intake_review?: "pending" | "reviewed" | null;
   application_packet?: ApplicationPacket | null;
   draft_needs_update?: boolean;
+  job_family?: JobFamilyClassification;
 };
 export const milestoneLabels = {
   recruiter_response_received: "Recruiter response received",

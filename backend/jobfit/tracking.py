@@ -208,10 +208,14 @@ def duplicate(job: Job, records: list[SavedJob], semantic: SimilarityProvider | 
 def export_csv(records: list[SavedJob]) -> str:
     output = io.StringIO(newline="")
     fields = [field for field in SavedJob.model_fields if field != "draft_needs_update"]
-    writer = csv.DictWriter(output, fields)
+    family_fields = ["job_family", "job_family_label", "job_family_source", "job_family_taxonomy_version"]
+    writer = csv.DictWriter(output, [*fields, *family_fields])
     writer.writeheader()
     for record in records:
         row = record.model_dump(mode="json", include=set(fields))
+        family = record.job_family
+        row.update(job_family=family.id.value, job_family_label=family.label, job_family_source=family.source,
+                   job_family_taxonomy_version=family.taxonomy_version)
         writer.writerow({
             key: "'" + value if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")) else value
             for key, value in row.items()
