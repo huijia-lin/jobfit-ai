@@ -9,19 +9,24 @@ from typing import Annotated, Literal, TYPE_CHECKING
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from starlette.concurrency import run_in_threadpool
 from openai import OpenAI, OpenAIError
-from pydantic import Field, StringConstraints, ValidationError
+from pydantic import Field, StringConstraints, ValidationError, computed_field
 
 from .interview_prep import (
     InterviewRound, PracticeQuestion, QuestionType, practice_questions, screening_for_preparation,
 )
 from .llm import ProviderError
 from .matching import contains, mock_requirements
+from .mock_feedback import (
+    MAX_WEBM_BYTES, WEBM_HEADER, AnswerFeedback, MockCoach, ScoreRequest, Transcript, verified_feedback,
+)
 from .models import Model
 
 if TYPE_CHECKING:
     from .analysis_service import JobAnalyzer
+    from .data_health import DataHealth
     from .models import SavedJob
     from .store import Store
 
@@ -79,9 +84,15 @@ class MockQuestion(Model):
     jd_quote: str | None = None
     report_url: str | None = None
 
+    @computed_field
+    @property
+    def id(self) -> str:
+        return sha256(self.model_dump_json(exclude={"id"}).encode()).hexdigest()[:24]
+
 
 class MockInterview(Model):
     search_available: bool
+    feedback_available: bool
     research: ResearchResult | None
     questions: list[MockQuestion]
 
@@ -238,7 +249,8 @@ def mock_questions(store: "Store", analyzer: "JobAnalyzer", connection, record: 
     return questions
 
 
-def research_router(store: "Store", analyzer: "JobAnalyzer", search: Callable[[SearchContext], ResearchResult] | None) -> APIRouter:
+def research_router(store: "Store", analyzer: "JobAnalyzer", search: Callable[[SearchContext], ResearchResult] | None,
+                    coach: MockCoach | None, health: "DataHealth") -> APIRouter:
     router = APIRouter(prefix="/api/jobs/{application_id}/interviews/{round_id}/mock", tags=["Interview research"])
     in_progress = Lock()
 
@@ -261,7 +273,7 @@ def research_router(store: "Store", analyzer: "JobAnalyzer", search: Callable[[S
         return record, round_, context, signature, ResearchResult.model_validate_json(saved[0]) if saved else None
 
     def mock(connection, record, round_, result):
-        return MockInterview(search_available=search is not None, research=result,
+        return MockInterview(search_available=search is not None, feedback_available=coach is not None, research=result,
                              questions=mock_questions(store, analyzer, connection, record, round_, result))
 
     @router.get("")
@@ -270,6 +282,53 @@ def research_router(store: "Store", analyzer: "JobAnalyzer", search: Callable[[S
             connection.execute("BEGIN")
             record, round_, _, _, result = current(connection, application_id, round_id)
             return mock(connection, record, round_, result)
+
+    def require_coach() -> MockCoach:
+        if coach is None:
+            raise HTTPException(409, "Enable OpenAI mode on the backend for transcription and answer scoring.")
+        return coach
+
+    @router.post("/transcribe")
+    async def transcribe_answer(application_id: UUID, round_id: UUID, request: Request) -> Transcript:
+        provider = require_coach()
+        if request.headers.get("content-type", "").partition(";")[0].lower() != "audio/webm":
+            raise HTTPException(415, "Use a WebM recording from the mock interview.")
+        if request.headers.get("x-jobfit-audio-consent") != "yes":
+            raise HTTPException(422, "Confirm that this recording may be sent for transcription.")
+
+        def round_exists():
+            with store.connect() as connection:
+                connection.execute("BEGIN")
+                current(connection, application_id, round_id)
+
+        await run_in_threadpool(round_exists)
+        audio = bytearray()
+        async for chunk in request.stream():
+            if len(audio) + len(chunk) > MAX_WEBM_BYTES:
+                raise HTTPException(413, "This recording exceeds the 3 MB limit.")
+            audio.extend(chunk)
+        if len(audio) <= len(WEBM_HEADER) or not audio.startswith(WEBM_HEADER):
+            raise HTTPException(422, "The recording is empty or is not recognizable WebM audio.")
+        text = await run_in_threadpool(health.call, lambda: provider.transcribe(bytes(audio)))
+        if not text.strip():
+            raise HTTPException(422, "No speech was transcribed. Record again or type your answer.")
+        return Transcript(text=text.strip()[:8000])
+
+    @router.post("/questions/{question_id}/score")
+    def score_answer(application_id: UUID, round_id: UUID, question_id: str, body: ScoreRequest) -> AnswerFeedback:
+        provider = require_coach()
+        with store.connect() as connection:
+            connection.execute("BEGIN")
+            record, round_, _, _, result = current(connection, application_id, round_id)
+            questions = mock_questions(store, analyzer, connection, record, round_, result)
+            question = next((item for item in questions if item.id == question_id), None)
+        if question is None:
+            raise HTTPException(409, "This mock question changed. Reopen the mock interview and try again.")
+        assessment = health.call(lambda: provider.assess(
+            question=question.prompt, rubric=question.rubric, category=question.category,
+            jd_quote=question.jd_quote, answer=body.answer,
+        ))
+        return verified_feedback(assessment, body.answer)
 
     @router.post("/research")
     def run_research(application_id: UUID, round_id: UUID, body: ResearchRequest) -> MockInterview:

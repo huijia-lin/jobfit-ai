@@ -207,3 +207,11 @@ nav { flex-wrap: wrap; }
 .prep-mock { margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .prep-mock h4 { margin: 0 0 8px; }
 .prep-mock a { overflow-wrap: anywhere; }
+
+.prep-voice audio { display: block; width: 100%; margin-top: 8px; }
+.prep-recording { color: #a32939; font-weight: 650; }
+.prep-feedback { margin-top: 12px; }
+.prep-feedback dl { margin: 8px 0; }
+.prep-feedback dt { font-weight: 650; margin-top: 8px; }
+.prep-feedback dd { margin: 3px 0; overflow-wrap: anywhere; }
+.microphone-setup { width: min(100% - 32px, 480px); margin: 40px auto; }

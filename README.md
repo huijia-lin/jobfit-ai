@@ -386,6 +386,30 @@ research**. **Delete saved research** removes the saved summary. The existing pr
 export remains available from the round. Web research and mock-session drafts are separate from
 that export.
 
+### Record and score a mock answer
+
+With the backend in [OpenAI mode](#openai-mode-and-data), start a mock and use
+**Microphone setup → Allow microphone** on first use. Close the setup tab and choose
+**Record answer**. The clip stops after two minutes or when you choose **Stop recording**.
+You can preview or discard the clip before using **Send for transcription**. Transcription uses
+`gpt-transcribe` by default and appends the result to the editable answer. Set
+`JOBFIT_TRANSCRIPTION_MODEL` in the backend environment to override it with a compatible file
+transcription model.
+
+After reviewing the transcript, choose **Score answer**. Written answers use the same scoring
+flow. Four equally weighted dimensions review relevance, structure, specificity and reasoning.
+Each dimension uses a 0–5 rubric. Their sum is scaled to 100. Feedback can cite only exact
+phrases from your answer, and the session summary averages only scored answers whose text is
+still current. Scores are formative practice feedback. Delivery, speaking rate, accent and hiring
+probability are outside this rubric.
+
+Recording, transcription and scoring are separate user actions. Audio is sent to OpenAI only on
+transcription. The scoring request sends the answer text, mock prompt, rubric and applicable JD
+quote. Audio, transcripts and scores are held in the active session, with no local database records.
+The backend applies the existing OpenAI request budget. Demo Mode supports typed practice and
+the answer checklist. If Chrome denies microphone access, reopen the setup tab and check
+Chrome's site permissions for this extension.
+
 ## Connect the Gmail Email Agent
 
 1. In a Google Cloud project, [enable Gmail API](https://console.cloud.google.com/apis/library/gmail.googleapis.com)

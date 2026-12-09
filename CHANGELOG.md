@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added opt-in microphone recording, local clip preview, editable transcription and answer
+  scoring in mock interviews. Audio, answers and feedback stay out of Tracker storage.
+
 - Added opt-in per-round research of public Reddit, Glassdoor and 1Point3Acres interview accounts
   via OpenAI web search, with attributed summaries and reuse of compatible results.
 - Added a turn-by-turn mock that combines JD-grounded practice and reported themes, with private
@@ -96,6 +99,9 @@ extension build. The browser workflow saves a round, generates a pack, preserves
 regeneration and downloads a private HTML report.
 Research and mock verification passed 133 Python tests, 3 Playwright cases and the production
 extension build. Search integration used synthetic Responses payloads and made no live API calls.
+Voice feedback verification passed 137 Python tests, 3 Playwright cases and the production build.
+The browser test encoded a synthetic audio stream and checked that closing the mock released its
+tracks. Model calls and the browser permission prompt were exercised with fixtures.
 
 ## 0.1.0
 

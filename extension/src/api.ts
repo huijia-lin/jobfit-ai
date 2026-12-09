@@ -1,4 +1,4 @@
-import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
+import type { AlertState, Analysis, AnswerFeedback, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
   ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobClassificationOption, MailStatus, Market, Milestone, NeedsSponsorship,
   InterviewRoundInput, InterviewRoundView, MockInterview, ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
@@ -9,7 +9,8 @@ const local = "http://127.0.0.1:" + port + "/api";
 async function request(path: string, options?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    const timeout = path.endsWith("/mock/research") ? 85_000 : path.startsWith("/analysis") ? 65_000 : 40_000;
+    const timeout = path.endsWith("/mock/research") ? 85_000
+      : path.startsWith("/analysis") || path.endsWith("/mock/transcribe") ? 65_000 : 40_000;
     response = await fetch(local + path, { ...options, signal: AbortSignal.timeout(timeout) });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
@@ -119,6 +120,13 @@ export const api = {
     download(await request("/jobs/" + id + "/interviews/" + roundId + "/report.html"), "jobfit-interview-prep.html"),
   mockInterview: (id: string, roundId: string) =>
     json<MockInterview>("/jobs/" + id + "/interviews/" + roundId + "/mock"),
+  transcribeMockAnswer: (id: string, roundId: string, audio: Blob) =>
+    json<{ text: string }>("/jobs/" + id + "/interviews/" + roundId + "/mock/transcribe", {
+      method: "POST", body: audio, headers: { "Content-Type": "audio/webm", "X-JobFit-Audio-Consent": "yes" },
+    }),
+  scoreMockAnswer: (id: string, roundId: string, questionId: string, answer: string) =>
+    json<AnswerFeedback>("/jobs/" + id + "/interviews/" + roundId + "/mock/questions/" + questionId + "/score",
+      payload("POST", { answer, confirmed_send: true })),
   researchInterview: (id: string, roundId: string, refresh: boolean) =>
     json<MockInterview>("/jobs/" + id + "/interviews/" + roundId + "/mock/research",
       payload("POST", { confirmed_public_search: true, refresh })),

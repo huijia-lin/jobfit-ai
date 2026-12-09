@@ -29,6 +29,7 @@ from .job_levels import LEVEL_LABELS, JobLevel, LevelOption
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
 from .markets import Market
 from .mail_agent import CallbackLogFilter, MailAgent
+from .mock_feedback import MockCoach, OpenAIMockCoach
 from .models import (
     AddedEvidence, Analysis, ApplicationEvent, ApplicationInput, ApplicationReceipt, ApplicationSnapshot, CancelApplication,
     ConfirmEvidence, ConfirmProfile, Duplicate,
@@ -47,7 +48,8 @@ DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 
 
 def create_app(settings: Settings | None = None, provider: LLM | None = None, gmail: GmailClient | None = None,
-               *, interview_search: Callable[[SearchContext], ResearchResult] | None = None) -> FastAPI:
+               *, interview_search: Callable[[SearchContext], ResearchResult] | None = None,
+               mock_coach: MockCoach | None = None) -> FastAPI:
     settings = settings or Settings()
     store = Store(settings.database_path)
     data_health = DataHealth(store, settings.jobfit_openai_daily_call_limit if settings.jobfit_mode == "openai" else None)
@@ -70,6 +72,9 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
             settings.openai_api_key.get_secret_value(),
             settings.jobfit_interview_research_model or settings.jobfit_openai_model,
         )
+    if mock_coach is None and settings.jobfit_mode == "openai" and settings.openai_api_key:
+        mock_coach = OpenAIMockCoach(settings.openai_api_key.get_secret_value(), settings.jobfit_openai_model,
+                                    settings.jobfit_transcription_model)
     search = interview_search
 
     def metered_research(context: SearchContext) -> ResearchResult:
@@ -102,7 +107,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app.include_router(experiment_router(store))
     app.include_router(review_router(store))
     app.include_router(interview_router(store, analyzer))
-    app.include_router(research_router(store, analyzer, metered_research if search else None))
+    app.include_router(research_router(store, analyzer, metered_research if search else None, mock_coach, data_health))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
         data_health,
@@ -113,7 +118,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
         allow_origins=[WEB_ORIGIN],
         allow_origin_regex=EXTENSION_ORIGIN.pattern,
         allow_methods=["GET", "PUT", "POST", "PATCH", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "X-JobFit-Audio-Consent"],
     )
 
     @app.middleware("http")

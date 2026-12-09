@@ -352,12 +352,22 @@ export type InterviewResearchReport = {
 
 export type MockInterview = {
   search_available: boolean;
+  feedback_available: boolean;
   research: { retrieved_at: string; model: string; reports: InterviewResearchReport[] } | null;
   questions: {
+    id: string;
     category: InterviewQuestion["category"];
     prompt: string;
     rubric: string;
     jd_quote: string | null;
     report_url: string | null;
   }[];
+};
+
+export type AnswerFeedback = {
+  rubric_version: string;
+  score: number | null;
+  dimensions: Record<"relevance" | "structure" | "specificity" | "reasoning",
+    { points: number; feedback: string; quote: string | null }> | null;
+  next_step: string;
 };

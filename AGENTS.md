@@ -23,6 +23,7 @@
 - Bind prepared Word files to the analysis and review version. Prevent download or approval of stale unapproved files while preserving the exact Word version already approved for receipt verification.
 - Bind interview rounds to application UUIDs. Preserve manual provenance and valid IANA scheduling. Keep round edits separate from application outcomes and external confirmation sources.
 - Label interview prompts as generated practice. Resolve profile references against current confirmed facts, keep contact entries out of evidence, and block stale exports. Escape all content in exported HTML and exclude meeting URLs and contact fields.
+- Request microphone access only on a user action. Stop tracks when leaving a question or the mock, require separate consent before transcription or scoring, and keep audio and feedback out of storage. Validate scored excerpts against the submitted answer.
 - Trigger interview research explicitly. Send bounded job metadata only. Use authorized public search tools, validate source URLs against tool results, and keep paraphrased reports separate from generated mock questions and private answer drafts.
 - Read mail only after explicit OAuth consent. Keep Gmail credentials and classification local, keep OAuth codes and mail content out of logs, and preserve manual events when removing imported activity.
 - Preserve application-time snapshots and version scoring changes. Identify status events by source and never treat coverage scores as interview probabilities.

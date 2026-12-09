@@ -53,6 +53,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Shipped an opt-in research run per saved round using the OpenAI web search tool for publicly
   accessible Reddit, Glassdoor and 1Point3Acres reports. Store source-linked paraphrases and use
   them with JD exercises in a turn-by-turn mock. Keep the JD-only mock available without API access.
+- Shipped optional recorded-answer transcription and transcript-based rubric scoring for mock
+  practice. Keep speaking delivery assessment and longitudinal scoring reliability evaluation
+  separate from practice feedback.
 - Add official preparation guidance and additional authorized research providers. Expand team-level
   relevance evaluation and independent checks of source claims.
 - Prefer recent, relevant, credible material. Store source URL, publication and retrieval dates,

@@ -7,6 +7,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         panel: fileURLToPath(new URL("./index.html", import.meta.url)),
+        microphone: fileURLToPath(new URL("./microphone.html", import.meta.url)),
         background: fileURLToPath(new URL("./src/background.ts", import.meta.url)),
       },
       output: { entryFileNames: "[name].js" },

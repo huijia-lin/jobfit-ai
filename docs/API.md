@@ -110,3 +110,19 @@ tool output. The route may return 409 for conflicts or unavailable live search, 
 daily model request limit, or 502 for provider errors. The base mock remains available.
 
 `DELETE /{round_id}/mock/research` removes the stored research and returns 204.
+
+### Mock voice and answer feedback
+
+`GET /{round_id}/mock` also returns `feedback_available` and a stable ID for each current question.
+
+- `POST /{round_id}/mock/transcribe` requires an `audio/webm` request body up to 3 MiB and
+  `X-JobFit-Audio-Consent: yes`. It returns `text`. Unsupported formats return 415. Empty or
+  unrecognized recordings return 422. Raw audio is handled in memory.
+- `POST /{round_id}/mock/questions/{question_id}/score` requires `answer` and `confirmed_send: true`.
+  It resolves the current question, rubric and optional JD quote on the server. It returns four
+  dimension scores on a 0–5 scale, evidence excerpts when verified, a next step, and a rubric
+  version. `score` and `dimensions` are null for unassessable answers. An obsolete question
+  returns 409 before any provider call.
+
+Both endpoints require OpenAI mode and share the model request budget. They store usage counts
+without storing the recording, transcript, answers or score.

@@ -285,3 +285,17 @@ The external request runs outside the SQLite write transaction. Revalidation bef
 running search from attaching to an edited or deleted round. The mock builder combines JD-based
 practice with at most three distinct reported themes. It displays an answer checklist and stores
 typed answers in React session state only.
+
+The mock voice feature requests microphone access only on a user gesture. A normal extension
+tab handles the first Chrome permission prompt. The side panel records Opus/WebM for up to two
+minutes and holds the clip in memory until it is discarded or explicitly sent for transcription.
+Stopping, changing questions or closing the mock releases microphone tracks. No Manifest V3
+permission changes are required. The server streams a size-bounded WebM body into memory and
+meters one provider call per transcription or score.
+
+Scoring resolves the current question by content ID and uses Structured Outputs. The backend
+adds the four 0–5 dimension scores and scales the total to 100. It removes any proposed quote
+that is absent from the submitted answer. The request carries the practice prompt and any relevant
+JD quote, without querying saved profile facts or interview notes. UI feedback is keyed to the
+answer text so editing the transcript invalidates the displayed score. There is no durable audio,
+transcript, answer or feedback store.

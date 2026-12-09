@@ -34,6 +34,23 @@ test("MV3 side panel reviews evidence, exports and tracks an application", async
   }
 });
 
+function installSyntheticMicrophone() {
+  const tracks: MediaStreamTrack[] = [];
+  Object.defineProperty(window, "mockMediaTracks", { value: tracks });
+  navigator.mediaDevices.getUserMedia = async (constraints) => {
+    if (!constraints?.audio || constraints.video) throw new Error("Expected a microphone-only request.");
+    const audio = new AudioContext();
+    const tone = audio.createOscillator();
+    const output = audio.createMediaStreamDestination();
+    tone.connect(output);
+    tone.start();
+    tone.stop(audio.currentTime + 2);
+    tone.onended = () => void audio.close();
+    tracks.push(...output.stream.getTracks());
+    return output.stream;
+  };
+}
+
 async function verifyWorkflow(context: import("@playwright/test").BrowserContext, temp: string,
   request: import("@playwright/test").APIRequestContext, origin: string) {
     const python = process.env.JOBFIT_TEST_PYTHON ?? "../backend/.venv/bin/python";
@@ -244,6 +261,29 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await prep.getByLabel("Personal notes").fill("Review a fictional validation example.");
     await prep.getByRole("button", { name: "Save round" }).click();
     await expect(prep.getByText("2030-01-18 10:30 · Asia/Hong_Kong")).toBeVisible();
+    await panel.route("**/api/jobs/*/interviews/*/mock", async (route) => {
+      const result = await route.fetch();
+      await route.fulfill({ response: result, json: { ...(await result.json()), feedback_available: true } });
+    });
+    const spokenAnswer = "I validate row counts on the fictional tables before joining.";
+    let uploaded = 0;
+    await panel.route("**/mock/transcribe", async (route) => {
+      const req = route.request();
+      expect(req.headers()["x-jobfit-audio-consent"]).toBe("yes");
+      const clip = req.postDataBuffer();
+      expect(clip?.subarray(0, 4).toString("hex")).toBe("1a45dfa3");
+      uploaded++;
+      await route.fulfill({ json: { text: spokenAnswer } });
+    });
+    await panel.route("**/mock/questions/*/score", async (route) => {
+      expect(route.request().postDataJSON()).toEqual({ answer: spokenAnswer, confirmed_send: true });
+      const dimension = { points: 4, feedback: "Synthetic feedback.", quote: "validate row counts" };
+      await route.fulfill({ json: {
+        score: 80, rubric_version: "mock-answer-v1", next_step: "Describe how you handle duplicates.",
+        dimensions: { relevance: dimension, structure: dimension, specificity: dimension, reasoning: dimension },
+      } });
+    });
+    await panel.evaluate(installSyntheticMicrophone);
     const mock = prep.locator("details.prep-mock");
     await mock.getByText("Interview research & mock", { exact: true }).click();
     await expect(mock.getByText(/OpenAI mode enables public interview research/)).toBeVisible();
@@ -252,14 +292,42 @@ async function verifyWorkflow(context: import("@playwright/test").BrowserContext
     await mock.getByRole("button", { name: "Show answer checklist" }).click();
     await expect(mock.getByText(/State assumptions, explain your method/)).toBeVisible();
     const answer = mock.getByLabel("Your practice answer (optional)");
-    await answer.fill("I would first validate row counts on the fictional tables.");
+    const setupTab = context.waitForEvent("page");
+    await mock.getByRole("link", { name: "Microphone setup" }).click();
+    const setup = await setupTab;
+    await setup.bringToFront();
+    await setup.evaluate(installSyntheticMicrophone);
+    await setup.getByRole("button", { name: "Allow microphone" }).click();
+    await expect(setup.getByRole("status")).toContainText("Microphone access granted");
+    await setup.close();
+    await mock.getByRole("button", { name: "Record answer" }).click();
+    await expect(mock.getByText("Recording · up to 2 minutes")).toBeVisible();
+    await panel.waitForTimeout(350); // Capture a brief fake microphone sample.
+    await mock.getByRole("button", { name: "Stop recording" }).click();
+    await expect(mock.locator("audio")).toBeVisible();
+    expect(uploaded).toBe(0);
+    await mock.getByRole("button", { name: "Send for transcription" }).click();
+    await expect(answer).toHaveValue(spokenAnswer);
+    expect(uploaded).toBe(1);
+    await mock.getByRole("button", { name: "Score answer" }).click();
+    await expect(mock.getByText("Practice score · 80/100", { exact: true })).toBeVisible();
+    await expect(mock.getByText("Describe how you handle duplicates.", { exact: false })).toBeVisible();
+    await answer.fill(spokenAnswer + " I also check for duplicates.");
+    await expect(mock.getByText("Practice score · 80/100", { exact: true })).toHaveCount(0);
+    await answer.fill(spokenAnswer);
+    await expect(mock.getByText("Practice score · 80/100", { exact: true })).toBeVisible();
     await mock.getByRole("button", { name: "Next question" }).click();
     await expect(mock.getByText(/Question 2 of/)).toBeVisible();
     await mock.getByRole("button", { name: "Previous question" }).click();
-    await expect(answer).toHaveValue("I would first validate row counts on the fictional tables.");
-    panel.once("dialog", (dialog) => dialog.accept());
-    await mock.getByRole("button", { name: "End practice session" }).click();
+    await expect(answer).toHaveValue(spokenAnswer);
+    await mock.getByRole("button", { name: "Record answer" }).click();
+    await expect(mock.getByText("Recording · up to 2 minutes")).toBeVisible();
+    await mock.getByText("Interview research & mock", { exact: true }).click();
     await expect(answer).toHaveCount(0);
+    await expect.poll(() => panel.evaluate(() =>
+      Reflect.get(window, "mockMediaTracks").map((track: MediaStreamTrack) => track.readyState),
+    )).toEqual(["ended", "ended"]);
+    expect(uploaded).toBe(1);
     await prep.getByLabel("Preparation time (minutes)").fill("45");
     await prep.getByRole("button", { name: "Generate practice pack" }).click();
     await expect(prep.getByRole("heading", { name: "Practice questions" })).toBeVisible();
