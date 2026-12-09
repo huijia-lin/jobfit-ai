@@ -28,6 +28,7 @@
 | Table | Role |
 | --- | --- |
 | `profile` | Confirmed profile facts, evidence IDs and profile revision. |
+| `interview_research` | One current research summary per interview round with a content signature, source URLs and model. Deleting the round cascades. |
 | `interview_rounds` | Manual rounds with independent UUIDs, local logistics, and an optional practice pack bound to current preparation inputs. Foreign key to the parent application. |
 | `applications` | Current editable application record keyed by UUID, including posting, market, salary, status and dates. |
 | `markets` | Configured market identities and preferences keyed by stable slug. Starter markets are US and Hong Kong. |
@@ -270,3 +271,17 @@ non-contact facts. Stable question IDs retain completions for identical prompts 
 Export escapes all content, uses a script-free CSP, and excludes meeting and contact fields.
 The local pack is a starting point for adding research sources and provenance without mixing
 reported interview questions with generated exercises.
+
+Interview research runs on an explicit request through a limited OpenAI Responses web search.
+Its serialized input contains only role metadata, a standard round category and matched skill
+labels from the JD. The provider uses `store=False`, a domain filter and the existing backend
+request budget. The backend accepts HTTPS source links from the intended hosts only when observed
+in the tool response. It normalizes tracking variants and retains candidate reports as attributed
+paraphrases. Source availability and the agent's interpretation can vary.
+
+SQLite keeps one research result per round, keyed to the posting description and search context.
+An in-process lock prevents duplicate concurrent research calls in the local single-user server.
+The external request runs outside the SQLite write transaction. Revalidation before saving keeps a
+running search from attaching to an edited or deleted round. The mock builder combines JD-based
+practice with at most three distinct reported themes. It displays an answer checklist and stores
+typed answers in React session state only.

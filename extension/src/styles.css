@@ -203,3 +203,7 @@ nav { flex-wrap: wrap; }
 .prep-question { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .prep-question p, .interview-prep blockquote { overflow-wrap: anywhere; }
 .prep-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+.prep-mock { margin-top: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.prep-mock h4 { margin: 0 0 8px; }
+.prep-mock a { overflow-wrap: anywhere; }

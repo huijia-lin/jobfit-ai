@@ -11,6 +11,7 @@ from .assistance import ApplicationConflict, ready_for_preparation, validate_rec
 from .data_health import conflicting_receipt, receipt_warning
 from .experiments import SCHEMA as EXPERIMENT_SCHEMA, ResumeArm, assigned_arm, check_posting_identity
 from .interview_prep import SCHEMA as INTERVIEW_SCHEMA
+from .interview_research import SCHEMA as RESEARCH_SCHEMA
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
@@ -212,6 +213,7 @@ class Store:
             connection.executescript(EXPERIMENT_SCHEMA)
             connection.executescript(REVIEW_SCHEMA)
             connection.executescript(INTERVIEW_SCHEMA)
+            connection.executescript(RESEARCH_SCHEMA)
         with self.connect(write=True) as connection:
             for market in DEFAULT_MARKETS:
                 connection.execute("INSERT OR IGNORE INTO markets VALUES (?, ?)", (market.id, market.model_dump_json()))

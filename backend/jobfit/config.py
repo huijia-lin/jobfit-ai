@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     jobfit_mode: Literal["demo", "openai"] = "demo"
     jobfit_db_path: Path = Path("data/jobfit.sqlite3")
     jobfit_openai_model: str = "gpt-4.1-mini"
+    jobfit_interview_research_model: str = ""
     jobfit_openai_daily_call_limit: int = Field(default=100, ge=1, le=10_000)
     openai_api_key: SecretStr | None = None
     jobfit_gmail_client_id: str = ""

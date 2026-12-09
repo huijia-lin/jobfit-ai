@@ -1,6 +1,6 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
   ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobClassificationOption, MailStatus, Market, Milestone, NeedsSponsorship,
-  InterviewRoundInput, InterviewRoundView, ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
+  InterviewRoundInput, InterviewRoundView, MockInterview, ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -9,7 +9,7 @@ const local = "http://127.0.0.1:" + port + "/api";
 async function request(path: string, options?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    const timeout = path.startsWith("/analysis") ? 65_000 : 40_000;
+    const timeout = path.endsWith("/mock/research") ? 85_000 : path.startsWith("/analysis") ? 65_000 : 40_000;
     response = await fetch(local + path, { ...options, signal: AbortSignal.timeout(timeout) });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
@@ -117,6 +117,13 @@ export const api = {
       payload("PUT", { completed })),
   downloadInterviewReport: async (id: string, roundId: string) =>
     download(await request("/jobs/" + id + "/interviews/" + roundId + "/report.html"), "jobfit-interview-prep.html"),
+  mockInterview: (id: string, roundId: string) =>
+    json<MockInterview>("/jobs/" + id + "/interviews/" + roundId + "/mock"),
+  researchInterview: (id: string, roundId: string, refresh: boolean) =>
+    json<MockInterview>("/jobs/" + id + "/interviews/" + roundId + "/mock/research",
+      payload("POST", { confirmed_public_search: true, refresh })),
+  deleteInterviewResearch: (id: string, roundId: string) =>
+    request("/jobs/" + id + "/interviews/" + roundId + "/mock/research", { method: "DELETE" }),
   experimentAssignment: (id: string) => json<ExperimentAssignment | null>("/jobs/" + id + "/resume-experiment"),
   enrollExperiment: (id: string) => json<ExperimentAssignment>("/jobs/" + id + "/resume-experiment",
     payload("POST", { confirmed_eligible_and_intend_to_apply: true })),

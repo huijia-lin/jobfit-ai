@@ -175,6 +175,14 @@ class DataHealth:
         connection.execute("DELETE FROM health_alerts WHERE coalesce(resolved_at, last_seen) < ? "
                            "AND (rule != 'h1b_coverage' OR resolved_at IS NOT NULL)", (cutoff.isoformat(),))
 
+    def call[Result](self, operation: Callable[[], Result]) -> Result:
+        start = self.reserve_call()
+        try:
+            return operation()
+        except ProviderError:
+            self.failed_call(start)
+            raise
+
     def housekeeping(self):
         with self.store.connect(write=True) as connection:
             self.prune(connection, self.clock())
@@ -277,22 +285,14 @@ class MeteredLLM:
         self.provider = provider
         self.health = health
 
-    def call[Result](self, operation: Callable[[], Result]) -> Result:
-        start = self.health.reserve_call()
-        try:
-            return operation()
-        except ProviderError:
-            self.health.failed_call(start)
-            raise
-
     def sections(self, lines: list[str]):
-        return self.call(lambda: self.provider.sections(lines))
+        return self.health.call(lambda: self.provider.sections(lines))
 
     def requirements(self, description: str):
-        return self.call(lambda: self.provider.requirements(description))
+        return self.health.call(lambda: self.provider.requirements(description))
 
     def match_evidence(self, findings: list[Finding], evidence: list[Evidence]):
-        return self.call(lambda: self.provider.match_evidence(findings, evidence))
+        return self.health.call(lambda: self.provider.match_evidence(findings, evidence))
 
 
 def data_health_router(health: DataHealth) -> APIRouter:

@@ -339,3 +339,25 @@ export type InterviewRoundView = {
   preparation_needs_update: boolean;
   evidence: Evidence[];
 };
+
+export type InterviewResearchReport = {
+  title: string;
+  url: string;
+  topic: string;
+  summary: string;
+  relevance: "same_company_role" | "same_company_other_role" | "similar_role";
+  category: InterviewQuestion["category"];
+  reported_date: string | null;
+};
+
+export type MockInterview = {
+  search_available: boolean;
+  research: { retrieved_at: string; model: string; reports: InterviewResearchReport[] } | null;
+  questions: {
+    category: InterviewQuestion["category"];
+    prompt: string;
+    rubric: string;
+    jd_quote: string | null;
+    report_url: string | null;
+  }[];
+};

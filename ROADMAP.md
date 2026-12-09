@@ -48,11 +48,13 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Shipped a local baseline with generated technical, behavioral, case and format exercises,
   exact posting quotes, confirmed profile evidence, a time-boxed study plan, search, completion
   and notes. The static HTML export is self-contained. Repeated generation preserves unchanged
-  questions' progress. External research and source-backed historical questions remain planned.
+  questions' progress.
 
-- Let users start a research run for a recorded interview. Use authorized search APIs and public,
-  accessible sources. Cover company, role and team experiences, technical assessments, behavioral
-  questions, business cases, and official preparation guidance.
+- Shipped an opt-in research run per saved round using the OpenAI web search tool for publicly
+  accessible Reddit, Glassdoor and 1Point3Acres reports. Store source-linked paraphrases and use
+  them with JD exercises in a turn-by-turn mock. Keep the JD-only mock available without API access.
+- Add official preparation guidance and additional authorized research providers. Expand team-level
+  relevance evaluation and independent checks of source claims.
 - Prefer recent, relevant, credible material. Store source URL, publication and retrieval dates,
   supporting evidence, and applicability to the role or team. Deduplicate reports and questions.
   Label questions as source-backed reports, inferred questions, or generated practice. Respect

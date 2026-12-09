@@ -95,3 +95,18 @@ Provide a local timestamp without an offset together with an IANA time zone if s
 known. Nonexistent or ambiguous local times return 422. Responses include the derived UTC
 `starts_at` and original wall time. A round from a different application returns 404.
 Progress changes and export return 409 for missing or stale packs.
+
+### Research and mock
+
+Under the same interview prefix, `GET /{round_id}/mock` returns generated practice questions,
+answer rubrics, exact JD quotes when available, and any current saved research. It never makes
+a provider call. A question may link to a reported theme, while its wording remains generated.
+
+`POST /{round_id}/mock/research` requires `confirmed_public_search: true` and OpenAI mode.
+The optional `refresh: true` requests a new search instead of reusing a compatible result.
+Results contain retrieval time, model, source links, paraphrases, inferred role relevance and any
+reported dates. Source URLs are limited to the configured domains and must occur in the search
+tool output. The route may return 409 for conflicts or unavailable live search, 429 for the
+daily model request limit, or 502 for provider errors. The base mock remains available.
+
+`DELETE /{round_id}/mock/research` removes the stored research and returns 204.

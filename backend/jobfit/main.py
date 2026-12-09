@@ -1,6 +1,7 @@
 import asyncio
 import logging
 import re
+from collections.abc import Callable
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
 from math import ceil
@@ -22,6 +23,7 @@ from .experiments import experiment_router
 from .gmail import GmailClient
 from .h1b import MAX_H1B_UPLOAD, h1b_router
 from .interview_prep import interview_router
+from .interview_research import OpenAIInterviewResearch, ResearchResult, SearchContext, research_router
 from .job_families import LABELS, FamilyOption, JobFamily
 from .job_levels import LEVEL_LABELS, JobLevel, LevelOption
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
@@ -44,7 +46,8 @@ EXTENSION_ORIGIN = re.compile(r"chrome-extension://[a-p]{32}")
 DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
-def create_app(settings: Settings | None = None, provider: LLM | None = None, gmail: GmailClient | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, provider: LLM | None = None, gmail: GmailClient | None = None,
+               *, interview_search: Callable[[SearchContext], ResearchResult] | None = None) -> FastAPI:
     settings = settings or Settings()
     store = Store(settings.database_path)
     data_health = DataHealth(store, settings.jobfit_openai_daily_call_limit if settings.jobfit_mode == "openai" else None)
@@ -62,6 +65,16 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     if settings.jobfit_mode == "openai":
         provider = MeteredLLM(provider, data_health)
     analyzer = JobAnalyzer(store, provider, settings)
+    if interview_search is None and settings.jobfit_mode == "openai" and settings.openai_api_key:
+        interview_search = OpenAIInterviewResearch(
+            settings.openai_api_key.get_secret_value(),
+            settings.jobfit_interview_research_model or settings.jobfit_openai_model,
+        )
+    search = interview_search
+
+    def metered_research(context: SearchContext) -> ResearchResult:
+        return data_health.call(lambda: search(context))
+
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -89,6 +102,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app.include_router(experiment_router(store))
     app.include_router(review_router(store))
     app.include_router(interview_router(store, analyzer))
+    app.include_router(research_router(store, analyzer, metered_research if search else None))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
         data_health,

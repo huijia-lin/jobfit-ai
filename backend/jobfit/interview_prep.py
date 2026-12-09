@@ -234,6 +234,23 @@ p, li, blockquote {{ white-space: pre-wrap; overflow-wrap: anywhere; }} li {{ ma
 </main></body></html>"""
 
 
+def screening_for_preparation(store: "Store", analyzer: "JobAnalyzer", connection,
+                              record: "SavedJob", profile: Profile | None) -> ScreeningResult | None:
+    if profile is None:
+        return None
+    row = store.screening_rows(connection, record.id).fetchone()
+    saved = ScreeningSnapshot.model_validate_json(row[0]) if row else None
+    if saved and store.saved_screening_is_current(connection, record, saved, profile.revision):
+        return saved.result
+    posting = store.market_job(connection, store.posting(record))
+    market = next((item for item in store.market_records(connection) if item.id == posting.market_id), None)
+    return screen(
+        posting, profile, analyzer.local_findings(posting, profile), sponsorship(posting.description),
+        store.read_screening_policy(connection), market.preferences if market else None,
+        model="local", prompt=LOCAL_PROMPT_VERSION,
+    )
+
+
 def interview_router(store: "Store", analyzer: "JobAnalyzer") -> APIRouter:
     router = APIRouter(prefix="/api/jobs/{application_id}/interviews", tags=["Interview preparation"])
 
@@ -298,20 +315,7 @@ def interview_router(store: "Store", analyzer: "JobAnalyzer") -> APIRouter:
             record = require_record(connection, application_id)
             round_, previous = get_round(connection, application_id, round_id)
             profile = store.read_profile(connection)
-            result = None
-            if profile:
-                row = store.screening_rows(connection, application_id).fetchone()
-                saved = ScreeningSnapshot.model_validate_json(row[0]) if row else None
-                if saved and store.saved_screening_is_current(connection, record, saved, profile.revision):
-                    result = saved.result
-                else:
-                    posting = store.market_job(connection, store.posting(record))
-                    market = next((item for item in store.market_records(connection) if item.id == posting.market_id), None)
-                    result = screen(
-                        posting, profile, analyzer.local_findings(posting, profile), sponsorship(posting.description),
-                        store.read_screening_policy(connection), market.preferences if market else None,
-                        model="local", prompt=LOCAL_PROMPT_VERSION,
-                    )
+            result = screening_for_preparation(store, analyzer, connection, record, profile)
             questions = practice_questions(record, round_.format, profile, result)
             minutes = request.minutes
             planning, practice = minutes // 4, minutes // 2

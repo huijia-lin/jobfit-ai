@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { api } from "./api";
+import { InterviewMock } from "./InterviewMock";
 import type { InterviewFormat, InterviewQuestion, InterviewRoundInput, InterviewRoundView } from "./types";
 
 const formats: Record<InterviewFormat, string> = {
@@ -201,6 +202,8 @@ export function InterviewPrep({ applicationId }: { applicationId: string }) {
           {selected.round.meeting_url && <p><a href={selected.round.meeting_url} target="_blank" rel="noreferrer">Open meeting link</a></p>}
           {selected.round.instructions && <details><summary>Preparation instructions</summary><blockquote>{selected.round.instructions}</blockquote></details>}
           {selected.round.notes && <details><summary>Personal notes</summary><blockquote>{selected.round.notes}</blockquote></details>}
+          <InterviewMock key={selected.round.id + selected.round.updated_at}
+            applicationId={applicationId} roundId={selected.round.id} />
           <form className="prep-generation" onSubmit={(event) => {
             event.preventDefault();
             void run(async () => update(await api.generateInterviewPrep(applicationId, selected.round.id, minutes)));

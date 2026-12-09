@@ -8,7 +8,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Fit analysis | Screens visible postings with exact JD quotes, confirmed profile evidence, separate eligibility gates and a configurable 1–5 recommendation. |
 | Word export | Review each requirement, include confirmed evidence, or skip it. Saved applications retain downloadable resume versions. |
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
-| Interview preparation | Save multiple rounds on a Tracker job, generate local practice questions and a time-boxed study plan, and export a private HTML snapshot. |
+| Interview preparation | Save multiple rounds on a Tracker job, generate local practice questions and a time-boxed study plan, research candidate reports and rehearse a mock interview. |
 | Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
 | n8n intake | Accepts job JSON, checks duplicates, analyzes new postings, and queues results for review in Tracker. |
 | Assisted applications | Prepares an A/S resume, offers limited contact-field prefill, and records verified submission receipts. |
@@ -356,10 +356,35 @@ The API is designed for a single local user and binds to loopback. SQLite stores
 
 The practice generator works in Demo and OpenAI modes without making a provider call. All
 prompts are generated exercises. This version uses confirmed profile facts, tracks a saved
-resume reference when available, and leaves full resume comparison and employer-specific web
-research to a future release. Round status is separate from Tracker application outcomes.
+resume reference when available. Full comparison with a submitted Word file is planned. Round status is separate from Tracker application outcomes.
 The opt-in Gmail agent continues recording invitation activity. Add structured rounds manually.
 Deleting a round or its parent application removes the linked preparation data.
+
+### Research public interview reports and run a mock
+
+Open **Interview research & mock** inside a saved round. **Start mock interview** runs in Demo
+Mode with the JD and format. Each turn accepts a local draft and can reveal a checklist. Draft
+answers are held only for the current practice session.
+
+For live research, follow [OpenAI mode setup](#openai-mode-and-data) and choose **Search public interview reports**.
+JobFit calls the OpenAI Responses web search tool and restricts retrieval to Reddit, Glassdoor
+and 1Point3Acres. It gives the provider the company, job title, standardized round type, format
+and a short list of detected JD skill labels. Full JD text, resume, profile, free-form round
+name, calendar details, contacts and notes stay local. The same API key and request budget apply.
+Set `JOBFIT_INTERVIEW_RESEARCH_MODEL` only when you want to override the backend model with one
+that supports both Responses web search and Structured Outputs.
+
+Research prioritizes reports from the same employer and role and labels related roles separately.
+It stores brief paraphrases and source links returned by web search along with retrieval time and
+the reported date when supplied. JobFit does not log into source sites or retrieve restricted
+content. If an indexed page has no usable public account, the mock remains JD-based. Themes from
+reported experiences can add generated practice questions. The original account remains linked,
+and the report date and employer's actual questions may be unknown.
+
+Results are reused per round until the relevant inputs change or you choose **Refresh public
+research**. **Delete saved research** removes the saved summary. The existing practice-pack HTML
+export remains available from the round. Web research and mock-session drafts are separate from
+that export.
 
 ## Connect the Gmail Email Agent
 
