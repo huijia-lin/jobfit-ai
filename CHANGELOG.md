@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added private, editable interview rounds to each Tracker application, with time zones and
+  logistics. Round status stays separate from application milestones.
+- Added local evidence-grounded practice packs, searchable questions, STAR and case exercises,
+  a timed study plan, progress tracking and a self-contained HTML export.
+
 - Added an offline boilerplate cleanup ablation with fixed clustering thresholds, exact removal
   spans, protected qualification text and an unseen-noise control.
 - Added an offline title-clustering benchmark with lexical and MiniLM comparisons, a boilerplate
@@ -81,6 +86,9 @@ Alias-clustering verification passed 114 Python tests and 3 Playwright cases. Bo
 clustering reports reproduced byte for byte in the pinned local environment.
 Cleanup verification passed 119 Python tests and 3 Playwright cases, with identical regenerated
 reports and an exact-span retention audit.
+Interview preparation verification passed 130 Python tests, 3 Playwright cases and the production
+extension build. The browser workflow saves a round, generates a pack, preserves progress after
+regeneration and downloads a private HTML report.
 
 ## 0.1.0
 

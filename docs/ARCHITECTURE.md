@@ -28,6 +28,7 @@
 | Table | Role |
 | --- | --- |
 | `profile` | Confirmed profile facts, evidence IDs and profile revision. |
+| `interview_rounds` | Manual rounds with independent UUIDs, local logistics, and an optional practice pack bound to current preparation inputs. Foreign key to the parent application. |
 | `applications` | Current editable application record keyed by UUID, including posting, market, salary, status and dates. |
 | `markets` | Configured market identities and preferences keyed by stable slug. Starter markets are US and Hong Kong. |
 | `h1b_datasets` | Local USCIS CSV import metadata keyed by federal fiscal year, with an explicit full-year flag. |
@@ -251,3 +252,21 @@ as proof of abuse. Report refresh has local persistence effects for retention an
    check verifies the origin, success wording and posting identity, then writes the timestamp, event
    and snapshot in one transaction. The browser never triggers submission. Receipt text stays out of
    the database, and uncertain or cross-site cases remain pending for manual confirmation.
+
+## Interview preparation data flow
+
+Tracker round IDs remain stable through application merges, which reparent records in the existing
+write transaction. SQLite cascades deletion when an application or workspace is removed. Round
+metadata stores the entered wall time and zone and validates conversion to UTC. Round edits do
+not create Tracker activity events or alter application stage. Gmail invitation ingestion remains
+independent until structured linking has a confirmation and provenance flow.
+
+Generation first reuses a currently valid stored screening, then falls back to the same local
+Quick Fit rules without writing another assessment. Its versioned context includes the posting,
+profile revision, saved resume reference and interview format. The Word version is tracked as a
+reference without reparsing it. Generated STAR stories are prompts to choose verifiable facts.
+SQLite stores exact role quotes and evidence identifiers. The returned pack resolves only current,
+non-contact facts. Stable question IDs retain completions for identical prompts during regeneration.
+Export escapes all content, uses a script-free CSP, and excludes meeting and contact fields.
+The local pack is a starting point for adding research sources and provenance without mixing
+reported interview questions with generated exercises.

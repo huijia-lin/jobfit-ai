@@ -7,6 +7,7 @@ import { MarketChoice } from "./Markets";
 import { marketMetrics } from "./marketMetrics";
 import { ApplicationAssist } from "./ApplicationAssist";
 import { ResumeExperiment, ResumeExperimentResults } from "./ResumeExperiment";
+import { InterviewPrep } from "./InterviewPrep";
 import { RetrievalReview } from "./RetrievalReview";
 import { screeningChoices } from "./ScreeningCard";
 
@@ -281,6 +282,7 @@ export function Dashboard({ records, stats, focused, markets, selectedMarket, ev
         {selected.url && <a href={selected.url} target="_blank" rel="noreferrer">View original posting</a>}
         {selected.resume_id && <button onClick={() => onResume(selected)}>Previous tailored resume</button>}
       </div>
+      <InterviewPrep key={`${selected.id}:${selected.updated_at}:${profileRevision ?? ""}`} applicationId={selected.id} />
       <ResumeExperiment key={selected.id} record={selected} />
       {selected.intake_review === "pending" && <div className="activity">
         <h2>Workflow review pending</h2>

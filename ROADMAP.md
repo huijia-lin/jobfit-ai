@@ -25,14 +25,13 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 
 ## P1 · Manual interviews
 
-- Add an interview record keyed by its own UUID and linked to an application UUID. Allow multiple
-  rounds per application. Keep manual edits and source provenance per round.
-- Record company, role and requisition ID, start time and IANA time zone, interview stage and
-  format, duration, recruiter and interviewer details, meeting link, preparation instructions,
-  and an optional original email reference. Leave unavailable fields empty.
-- Keep a calendar-style view and an interview timeline within each application. Use the same
-  deterministic identity checks for pre-linking. Ask the user to choose the application when the
-  match is ambiguous. Define how record merges and deletes update interview links transactionally.
+- Shipped multiple manual rounds per application with stable round UUIDs and source provenance.
+  The round editor records stage, format, status, local time and IANA time zone, duration,
+  recruiter, interviewer, meeting link, instructions and notes. Company, role and requisition
+  come from the parent application. Confirmed merges move linked rounds in the same transaction.
+  Application or workspace deletion clears them.
+- Add a cross-application upcoming calendar, interview timeline and optional opaque email
+  reference. Ask users to select the application for ambiguous imported rounds.
 
 ## P2 · Authorized recruitment email
 
@@ -45,6 +44,11 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   detected interview rounds to structured interview records.
 
 ## P3 · Interview research and preparation
+
+- Shipped a local baseline with generated technical, behavioral, case and format exercises,
+  exact posting quotes, confirmed profile evidence, a time-boxed study plan, search, completion
+  and notes. The static HTML export is self-contained. Repeated generation preserves unchanged
+  questions' progress. External research and source-backed historical questions remain planned.
 
 - Let users start a research run for a recorded interview. Use authorized search APIs and public,
   accessible sources. Cover company, role and team experiences, technical assessments, behavioral

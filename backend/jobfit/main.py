@@ -21,6 +21,7 @@ from .data_health import DataHealth, MeteredLLM, UsageBudgetExceeded, data_healt
 from .experiments import experiment_router
 from .gmail import GmailClient
 from .h1b import MAX_H1B_UPLOAD, h1b_router
+from .interview_prep import interview_router
 from .job_families import LABELS, FamilyOption, JobFamily
 from .job_levels import LEVEL_LABELS, JobLevel, LevelOption
 from .llm import LLM, MockLLM, OpenAILLM, ProviderError
@@ -87,6 +88,7 @@ def create_app(settings: Settings | None = None, provider: LLM | None = None, gm
     app.include_router(data_health_router(data_health))
     app.include_router(experiment_router(store))
     app.include_router(review_router(store))
+    app.include_router(interview_router(store, analyzer))
     app.include_router(automation_router(
         store, analyzer, settings.jobfit_automation_token.get_secret_value() if settings.jobfit_automation_token else "",
         data_health,

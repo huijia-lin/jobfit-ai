@@ -1,6 +1,6 @@
 import type { AlertState, Analysis, ApplicationInput, ApplicationReceipt, DataHealthReport, Duplicate, Evidence,
   ExperimentAssignment, ExperimentReport, ExperimentSubmission, Fact, H1BDataset, H1BHistory, H1BWindow, HealthAlert, Job, JobClassificationOption, MailStatus, Market, Milestone, NeedsSponsorship,
-  ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
+  InterviewRoundInput, InterviewRoundView, ReviewBatch, ReviewLabel, ReviewReport, ReviewRole, ReviewSetup, ReviewSummary,
   Profile, ResumeReview, ResumeReviewDraft, SavedJob, ScreeningChoice, ScreeningDecision, ScreeningHistoryEntry, ScreeningPolicy, ScreeningView, Stage, TrackerEvent } from "./types";
 
 const port = import.meta.env.MODE === "test" ? import.meta.env.VITE_JOBFIT_TEST_API_PORT : "8000";
@@ -103,6 +103,20 @@ export const api = {
   updateJob: (id: string, job: ApplicationInput) => json<SavedJob>("/jobs/" + id, payload("PUT", job)),
   setStage: (id: string, stage: Stage) => json<SavedJob>("/jobs/" + id, payload("PATCH", { stage })),
   markApplied: (id: string) => json<SavedJob>("/jobs/" + id + "/applied", { method: "POST" }),
+  interviews: (id: string) => json<InterviewRoundView[]>("/jobs/" + id + "/interviews"),
+  addInterview: (id: string, body: InterviewRoundInput) =>
+    json<InterviewRoundView>("/jobs/" + id + "/interviews", payload("POST", body)),
+  updateInterview: (id: string, roundId: string, body: InterviewRoundInput) =>
+    json<InterviewRoundView>("/jobs/" + id + "/interviews/" + roundId, payload("PUT", body)),
+  deleteInterview: (id: string, roundId: string) =>
+    request("/jobs/" + id + "/interviews/" + roundId, { method: "DELETE" }),
+  generateInterviewPrep: (id: string, roundId: string, minutes: number) =>
+    json<InterviewRoundView>("/jobs/" + id + "/interviews/" + roundId + "/preparation", payload("POST", { minutes })),
+  interviewProgress: (id: string, roundId: string, questionId: string, completed: boolean) =>
+    json<InterviewRoundView>("/jobs/" + id + "/interviews/" + roundId + "/preparation/" + questionId,
+      payload("PUT", { completed })),
+  downloadInterviewReport: async (id: string, roundId: string) =>
+    download(await request("/jobs/" + id + "/interviews/" + roundId + "/report.html"), "jobfit-interview-prep.html"),
   experimentAssignment: (id: string) => json<ExperimentAssignment | null>("/jobs/" + id + "/resume-experiment"),
   enrollExperiment: (id: string) => json<ExperimentAssignment>("/jobs/" + id + "/resume-experiment",
     payload("POST", { confirmed_eligible_and_intend_to_apply: true })),

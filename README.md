@@ -8,6 +8,7 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Fit analysis | Screens visible postings with exact JD quotes, confirmed profile evidence, separate eligibility gates and a configurable 1–5 recommendation. |
 | Word export | Review each requirement, include confirmed evidence, or skip it. Saved applications retain downloadable resume versions. |
 | Smart Tracker | Checks for prior applications, tracks status and activity, filters by market, and exports CSV. Mark as Applied records the actual confirmation time. |
+| Interview preparation | Save multiple rounds on a Tracker job, generate local practice questions and a time-boxed study plan, and export a private HTML snapshot. |
 | Email Agent | Optionally detects Gmail interview invitations, updates matching Tracker records, and queues ambiguous invites for review. |
 | n8n intake | Accepts job JSON, checks duplicates, analyzes new postings, and queues results for review in Tracker. |
 | Assisted applications | Prepares an A/S resume, offers limited contact-field prefill, and records verified submission receipts. |
@@ -335,6 +336,30 @@ sponsorship rules, and renders Word resumes locally. It passes `store=False` to 
 Provider failures are surfaced in the extension. Re-running identical analysis can use the local cache.
 
 The API is designed for a single local user and binds to loopback. SQLite stores confirmed facts, postings, application activity, snapshots, market settings and saved exports. Unsaved edits live in memory. Use **Delete profile**, application deletion, or **Delete workspace data** to manage local data. Workspace deletion also disconnects Gmail and clears imported activity. Existing downloads and external backups require separate deletion.
+
+## Prepare for an interview
+
+1. In **Tracker**, select **View application → Interview preparation → Add round**.
+   Enter the stage and format. If you know the time, enter it in the invitation's IANA
+   time zone (for example, `America/New_York` or `Asia/Hong_Kong`). A skipped or repeated
+   daylight-saving time can be entered as its equivalent UTC time.
+2. Enter a preparation budget and choose **Generate practice pack**. The pack uses a current
+   saved screening or recalculates it locally. It includes role-based technical exercises,
+   a STAR prompt grounded in confirmed experience when available, a business case and, when
+   known, format-specific rehearsal. Without a confirmed profile, practice is generic.
+3. Search the questions and check off what you practiced. Edit the round to save notes, change
+   its status or update logistics. Regeneration keeps progress on unchanged questions.
+   A posting, profile, format or resume reference change requires regeneration before export.
+4. **Export HTML** saves a standalone report with the study plan, progress snapshot, saved
+   posting, relevant confirmed profile excerpts, instructions and notes. Treat it as private.
+   Recruiter and interviewer contact details and the meeting URL stay out of the export.
+
+The practice generator works in Demo and OpenAI modes without making a provider call. All
+prompts are generated exercises. This version uses confirmed profile facts, tracks a saved
+resume reference when available, and leaves full resume comparison and employer-specific web
+research to a future release. Round status is separate from Tracker application outcomes.
+The opt-in Gmail agent continues recording invitation activity. Add structured rounds manually.
+Deleting a round or its parent application removes the linked preparation data.
 
 ## Connect the Gmail Email Agent
 

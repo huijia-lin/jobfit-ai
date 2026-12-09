@@ -303,3 +303,39 @@ export type DataHealthReport = {
   alerts: HealthAlert[];
   openai_usage: { attempts: number; failures: number; limit: number; resets_at: string } | null;
 };
+
+export type InterviewFormat = "unknown" | "phone" | "video" | "onsite" | "take_home";
+export type InterviewRoundInput = {
+  stage: string;
+  status: "scheduled" | "completed" | "cancelled";
+  starts_at_local: string | null;
+  time_zone: string | null;
+  format: InterviewFormat;
+  duration_minutes: number | null;
+  recruiter: string;
+  interviewer: string;
+  meeting_url: string | null;
+  instructions: string;
+  notes: string;
+};
+export type InterviewQuestion = {
+  id: string;
+  category: "technical" | "behavioral" | "case" | "format";
+  prompt: string;
+  source_quote: string | null;
+  evidence_ids: string[];
+};
+export type InterviewRoundView = {
+  round: InterviewRoundInput & { id: string; source: "manual"; created_at: string; updated_at: string };
+  starts_at: string | null;
+  preparation: {
+    generated_at: string;
+    profile_revision: string | null;
+    resume_id: string | null;
+    questions: InterviewQuestion[];
+    study_plan: { minutes: number; task: string }[];
+    completed: string[];
+  } | null;
+  preparation_needs_update: boolean;
+  evidence: Evidence[];
+};

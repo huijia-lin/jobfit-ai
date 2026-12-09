@@ -192,3 +192,14 @@ nav { flex-wrap: wrap; }
 
 .screen-market { margin-bottom: 8px; font-size: 12px; }
 .screen-market button { color: var(--accent); padding: 0; }
+
+.prep-fields { margin: 12px 0 0; border: 0; padding: 0; min-width: 0; }
+.prep-fields legend { font-weight: 650; }
+.prep-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.prep-extra, .prep-generation { margin-top: 12px; }
+.interview-prep h3 { margin: 14px 0 5px; }
+.prep-plan { margin: 8px 0; padding-inline-start: 23px; }
+.prep-plan li { margin: 5px 0; }
+.prep-question { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.prep-question p, .interview-prep blockquote { overflow-wrap: anywhere; }
+.prep-check { display: flex; align-items: center; gap: 6px; margin-top: 8px; }

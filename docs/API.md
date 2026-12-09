@@ -74,3 +74,24 @@ as `strong_apply`, `apply`, `consider`, `skip` and `verify_first`. Unknown ratin
 `possible_score` holds the lower and upper fit bounds when calculable. Requirement IDs are scoped to
 the quoted clause, dimension and type. Current and historical evidence IDs identify confirmed facts.
 Applying records an optional `screening_id` and `screening_decision` in the application-time snapshot.
+
+## Interview preparation
+
+Paths below are under `/api/jobs/{application_id}/interviews`.
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /` | Lists rounds ordered by UTC start with undated rounds last. Supplies the current pack and resolvable confirmed evidence. |
+| `POST /` | Creates a round. Requires `stage`. Accepts `status`, `format`, `starts_at_local`, `time_zone`, `duration_minutes`, `recruiter`, `interviewer`, `meeting_url`, `instructions` and `notes`. |
+| `PUT /{round_id}` | Replaces editable round fields. Retains the round UUID and creation time. |
+| `DELETE /{round_id}` | Deletes the round and its preparation. Returns 204. |
+| `POST /{round_id}/preparation` | Generates or regenerates using `minutes` (15 to 480). Keeps completed IDs for unchanged prompts. |
+| `PUT /{round_id}/preparation/{question_id}` | Sets one question's `completed` flag. |
+| `GET /{round_id}/report.html` | Downloads a private, static HTML snapshot. Includes instructions and notes. Excludes contact fields and the meeting URL. |
+
+Collection paths have no trailing slash. Round status is `scheduled`, `completed` or
+`cancelled`. Format is `unknown`, `phone`, `video`, `onsite` or `take_home`.
+Provide a local timestamp without an offset together with an IANA time zone if scheduled time is
+known. Nonexistent or ambiguous local times return 422. Responses include the derived UTC
+`starts_at` and original wall time. A round from a different application returns 404.
+Progress changes and export return 409 for missing or stale packs.

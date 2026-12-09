@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 from .assistance import ApplicationConflict, ready_for_preparation, validate_receipt
 from .data_health import conflicting_receipt, receipt_warning
 from .experiments import SCHEMA as EXPERIMENT_SCHEMA, ResumeArm, assigned_arm, check_posting_identity
+from .interview_prep import SCHEMA as INTERVIEW_SCHEMA
 from .matching import sponsorship
 from .markets import DEFAULT_MARKETS, Market, MarketPreferences, locate_market
 from .models import (
@@ -210,6 +211,7 @@ class Store:
             """)
             connection.executescript(EXPERIMENT_SCHEMA)
             connection.executescript(REVIEW_SCHEMA)
+            connection.executescript(INTERVIEW_SCHEMA)
         with self.connect(write=True) as connection:
             for market in DEFAULT_MARKETS:
                 connection.execute("INSERT OR IGNORE INTO markets VALUES (?, ?)", (market.id, market.model_dump_json()))
@@ -565,6 +567,7 @@ class Store:
             self.write_application(connection, keeper)
             connection.execute("UPDATE resumes SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_events SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
+            connection.execute("UPDATE interview_rounds SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE gmail_invitations SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE application_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
             connection.execute("UPDATE screening_snapshots SET application_id = ? WHERE application_id = ?", (str(keep_id), str(duplicate_id)))
