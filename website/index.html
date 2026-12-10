@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JobFit AI helps you screen jobs, tailor a factual résumé, track applications and prepare for interviews from a Chrome side panel.">
+  <meta name="theme-color" content="#f8f7fc">
+  <title>JobFit AI — Find the fit. Own the interview.</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="JobFit AI home"><span class="brand-icon" aria-hidden="true">j<span>.</span></span> JobFit AI</a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <a class="button button-small button-dark" href="#pricing">Subscribe</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="eyebrow platform"><span aria-hidden="true"></span> Your Chrome job search companion</p>
+        <h1 id="hero-heading">Find the fit.<br><em>Own the interview.</em></h1>
+        <p class="hero-description">Screen jobs against your real experience, tailor your résumé, and practice for each interview round. All from one workspace.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#pricing">Explore plans</a>
+          <a class="button button-outline" href="#demo">Try the demo</a>
+        </div>
+        <p class="small hero-note">Local-first Chrome extension · No API key needed for Demo Mode</p>
+      </div>
+
+      <div class="hero-visual" id="demo">
+        <div class="visual-grid" aria-hidden="true"></div>
+        <div class="mock-window">
+          <div class="mock-chrome">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="mock-brand">JobFit AI</span>
+            <span class="demo-tag">Synthetic demo</span>
+          </div>
+          <div class="mock-main">
+            <div class="demo-switch" role="tablist" aria-label="Product demo">
+              <button id="tab-mock" role="tab" aria-selected="true" aria-controls="demo-mock" type="button">Mock interview</button>
+              <button id="tab-fit" role="tab" aria-selected="false" aria-controls="demo-fit" tabindex="-1" type="button">Job screening</button>
+            </div>
+            <section id="demo-mock" role="tabpanel" aria-labelledby="tab-mock">
+              <div class="mock-label"><span>Technical round</span><span id="demo-position">Question 1 of 3</span></div>
+              <h2 id="demo-question" aria-live="polite">How would you validate a SQL join?</h2>
+              <div class="wave" aria-hidden="true">
+                <i style="--h:18%"></i><i style="--h:38%"></i><i style="--h:56%"></i><i style="--h:22%"></i><i style="--h:34%"></i><i style="--h:72%"></i><i style="--h:94%"></i><i style="--h:68%"></i><i style="--h:36%"></i><i style="--h:54%"></i><i style="--h:29%"></i><i style="--h:16%"></i><i style="--h:32%"></i><i style="--h:61%"></i><i style="--h:81%"></i><i style="--h:99%"></i><i style="--h:72%"></i><i style="--h:51%"></i><i style="--h:24%"></i><i style="--h:40%"></i><i style="--h:64%"></i><i style="--h:82%"></i><i style="--h:54%"></i><i style="--h:30%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:92%"></i><i style="--h:49%"></i><i style="--h:28%"></i><i style="--h:22%"></i>
+              </div>
+              <div class="mock-feedback">
+                <div><span class="mock-overline">EXAMPLE SCORE</span><strong>80<small>/100</small></strong></div>
+                <p>Good validation steps. Explain how you’d handle duplicate keys.</p>
+              </div>
+              <button class="mock-next" id="demo-next" type="button">Next sample question</button>
+            </section>
+            <section id="demo-fit" role="tabpanel" aria-labelledby="tab-fit" hidden>
+              <div class="mock-label"><span>Example Analytics Inc.</span><span>US market</span></div>
+              <h2>Data Analyst</h2>
+              <div class="fit-pill">Verify first</div>
+              <dl class="fit-details">
+                <div><dt>Confirmed evidence</dt><dd>Python, SQL and Tableau</dd></div>
+                <div><dt>Eligibility to verify</dt><dd>Seattle work arrangement</dd></div>
+                <div><dt>Posting evidence</dt><dd>“Visa sponsorship is available.”</dd></div>
+              </dl>
+            </section>
+          </div>
+        </div>
+        <div class="visual-caption">Practice feedback shown for a fictional answer.</div>
+      </div>
+    </section>
+
+    <section class="workflow" id="workflow" aria-label="How it works">
+      <div class="shell workflow-inner">
+        <article><span class="step-icon icon-profile" aria-hidden="true"></span><div><h2>Confirm your profile</h2><p>Import PDF or Word and approve the facts.</p></div></article>
+        <article><span class="step-icon icon-fit" aria-hidden="true"></span><div><h2>Find your fit</h2><p>Review evidence, gaps and sponsorship.</p></div></article>
+        <article><span class="step-icon icon-track" aria-hidden="true"></span><div><h2>Tailor and track</h2><p>Export Word and manage applications.</p></div></article>
+        <article><span class="step-icon icon-prep" aria-hidden="true"></span><div><h2>Practice by round</h2><p>Research interviews and rehearse answers.</p></div></article>
+      </div>
+    </section>
+
+    <section class="features shell" id="features" aria-labelledby="features-heading">
+      <div class="section-heading feature-heading">
+        <p class="eyebrow">From posting to interview</p>
+        <h2 id="features-heading">Start with the evidence.</h2>
+        <p>Use the original job description and confirmed résumé facts throughout your search.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card extension-card">
+          <div class="feature-copy">
+            <span class="eyebrow">Screen and tailor</span>
+            <h3>Know why a role fits.</h3>
+            <p>See where your experience supports a requirement and which eligibility questions need a closer look. Export a tailored Word résumé from confirmed facts.</p>
+          </div>
+          <img src="./assets/quick-fit.png" loading="lazy" width="362" height="465" alt="Actual JobFit AI panel displaying a fictional Data Analyst job with a Verify First decision and evidence to check">
+        </article>
+        <div class="feature-stack">
+          <article class="feature-card track-card">
+            <div class="feature-copy">
+              <span class="eyebrow">Application tracker</span>
+              <h3>Keep your search in view.</h3>
+              <p>Check for duplicates, track applications by market and link interview invitations with optional Gmail integration.</p>
+            </div>
+            <div class="tracker-sample" aria-label="Fictional Tracker example">
+              <div><b>Analytics Engineer</b><span class="tracker-chip chip-saved">Saved</span></div>
+              <div><b>Data Analyst</b><span class="tracker-chip chip-applied">Applied</span></div>
+              <div><b>BI Analyst</b><span class="tracker-chip chip-interview">Interviewing</span></div>
+            </div>
+          </article>
+          <article class="feature-card research-card">
+            <div class="feature-copy">
+              <span class="eyebrow">Interview research and voice mock</span>
+              <h3>Make the next practice round count.</h3>
+              <p>Find public interview accounts, then use the JD to practice with voice transcription and feedback on relevance, structure, specificity and reasoning.</p>
+            </div>
+            <div class="sources" aria-label="Interview research sources"><span>Reddit</span><span>Glassdoor</span><span>1Point3Acres</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="pricing-heading">
+      <div class="shell">
+        <div class="section-heading centered">
+          <p class="eyebrow">Pricing preview</p>
+          <h2 id="pricing-heading">Choose how you prepare.</h2>
+          <p>Explore the proposed plans and save a selection on this device.</p>
+        </div>
+        <fieldset class="billing">
+          <legend class="sr-only">Billing interval</legend>
+          <label><input type="radio" name="billing" value="monthly" checked><span>Monthly</span></label>
+          <label><input type="radio" name="billing" value="yearly"><span>Yearly <small>Save 25%</small></span></label>
+        </fieldset>
+
+        <div class="plans">
+          <article class="plan-card" data-plan="free">
+            <p class="plan-name">Free</p>
+            <h3>Start your search</h3>
+            <p class="plan-price"><strong>$0</strong><span> / month</span></p>
+            <p class="plan-cycle">Free in Demo Mode</p>
+            <button class="button button-outline choose" data-choice="free" type="button">Choose Free</button>
+            <ul>
+              <li>Editable candidate profile</li>
+              <li>Local Quick Fit screening</li>
+              <li>Word résumé export and Tracker</li>
+              <li>JD-based mock with a checklist</li>
+            </ul>
+          </article>
+          <article class="plan-card plan-featured" data-plan="plus">
+            <p class="plan-name">Plus</p>
+            <h3>Research and rehearse</h3>
+            <p class="plan-price"><strong>$12</strong><span> / month</span></p>
+            <p class="plan-cycle">Billed monthly · USD</p>
+            <button class="button button-primary choose" data-choice="plus" type="button">Subscribe to Plus</button>
+            <ul>
+              <li>Everything in Free</li>
+              <li>AI analysis with evidence links</li>
+              <li>Public interview research</li>
+              <li>Research-informed mock questions</li>
+            </ul>
+          </article>
+          <article class="plan-card" data-plan="pro">
+            <p class="plan-name">Pro</p>
+            <h3>Practice out loud</h3>
+            <p class="plan-price"><strong>$24</strong><span> / month</span></p>
+            <p class="plan-cycle">Billed monthly · USD</p>
+            <button class="button button-outline choose" data-choice="pro" type="button">Subscribe to Pro</button>
+            <ul>
+              <li>Everything in Plus</li>
+              <li>Voice recording and transcription</li>
+              <li>Four-dimension answer scoring</li>
+              <li>Actionable feedback per answer</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="pricing-state">
+          <p id="selection-status" aria-live="polite">Preview only. Saving a plan creates no account or payment.</p>
+          <button class="text-button" id="clear-plan" type="button" hidden>Clear selection</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq shell" aria-labelledby="faq-heading">
+      <div class="section-heading">
+        <h2 id="faq-heading">Good to know.</h2>
+        <p>How the local MVP works today.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Can I use JobFit AI today?</summary><p>Yes. The GitHub repository has setup instructions for the local API and the unpacked Chrome extension. <a href="https://github.com/huijia-lin/jobfit-ai#quick-start">Open the setup guide</a>.</p></details>
+        <details><summary>Do I need an OpenAI API key?</summary><p>Demo Mode supports local screening and JD-based mock sessions. The current local MVP uses your own backend OpenAI API key for in-depth analysis, live research, transcription and scoring.</p></details>
+        <details><summary>What happens to my data?</summary><p>Tracker and the confirmed profile are stored locally. OpenAI features send the inputs needed for the action you choose. The product website preview only saves your plan and billing preference on this device.</p></details>
+        <details><summary>Can I pay for a subscription here?</summary><p>The proposed plans are available to preview. Selecting one saves your choice on this device and does not collect billing information.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">j<span>.</span></span> JobFit AI</a>
+      <p>Evidence-grounded job search and interview preparation.</p>
+      <a href="https://github.com/huijia-lin/jobfit-ai">GitHub</a>
+    </div>
+  </footer>
+
+  <dialog id="plan-dialog" aria-labelledby="dialog-title">
+    <form method="dialog">
+      <div class="dialog-heading">
+        <h2 id="dialog-title"></h2>
+        <button class="dialog-close" value="cancel" aria-label="Close plan preview" autofocus>×</button>
+      </div>
+      <p class="dialog-price" id="dialog-price"></p>
+      <p>This is a subscription preview. Your choice stays on this device.</p>
+      <div class="dialog-actions">
+        <button class="button button-outline" value="cancel">Cancel</button>
+        <button class="button button-primary" value="confirm">Save plan selection</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

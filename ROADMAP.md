@@ -142,3 +142,10 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 
 Prepare Chrome Web Store assets, privacy disclosures and an authenticated deployment design if hosting
 is introduced. Review the staged files and full Git history for sensitive data before publication.
+
+## Product website and subscriptions
+
+- Added a static landing page with an interactive mock demo, proposed Free, Plus and Pro plans,
+  and a browser-local plan preview.
+- Define hosted account, entitlement and billing requirements before activating transactions.
+  Keep website hosting separate from the local extension and FastAPI service.

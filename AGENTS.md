@@ -1,6 +1,7 @@
 # JobFit AI development
 
 - Keep the Chrome extension in `extension/` and the local FastAPI API in `backend/`.
+- Keep the static public-facing product preview in `website/`. Illustrate the product with synthetic examples. Label proposed pricing and keep plan preview storage separate from the application database.
 - Keep API keys in backend environment variables. Use Demo Mode and synthetic data in tests and screenshots.
 - Require explicit candidate confirmation before saving imported facts. Match and export only confirmed profile entries.
 - Preserve source text in matching evidence and source JD quotes. Export confirmed profile text verbatim. Never invent achievements, skills, employers, or metrics.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added a standalone product website with an interactive screening and mock interview demo,
+  proposed subscription tiers, and a browser-local plan selection preview.
+
 - Added opt-in microphone recording, local clip preview, editable transcription and answer
   scoring in mock interviews. Audio, answers and feedback stay out of Tracker storage.
 
@@ -102,6 +105,9 @@ extension build. Search integration used synthetic Responses payloads and made n
 Voice feedback verification passed 137 Python tests, 3 Playwright cases and the production build.
 The browser test encoded a synthetic audio stream and checked that closing the mock released its
 tracks. Model calls and the browser permission prompt were exercised with fixtures.
+Website verification covered desktop and mobile layouts, keyboard-accessible demo tabs, plan
+selection, Escape dismissal, local persistence and direct-file use. The regression run passed
+137 Python tests, 3 Playwright cases and the production extension build.
 
 ## 0.1.0
 

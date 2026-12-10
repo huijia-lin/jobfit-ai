@@ -20,6 +20,23 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Job title normalization | Groups aliases into eight versioned job families. Shows evidence, supports corrections, and adds Tracker and CSV filters. |
 | Job level classification | Reads explicit levels and conservative technical-scope evidence. Shows management track separately and supports corrections. |
 
+## Product website preview
+
+The English landing page in [`website/`](website/) introduces screening, résumé tailoring,
+Tracker and mock interviews. It includes an interactive fictional demo, proposed Free, Plus
+and Pro plans, a monthly/yearly toggle and a local plan-selection preview.
+
+Open `website/index.html` directly in Chrome, or serve the directory from the repository root.
+
+```sh
+python3 -m http.server 4178 --bind 127.0.0.1 --directory website
+```
+
+The HTTP preview runs at `http://127.0.0.1:4178`. The site is static and independent of the
+extension and local API. Proposed pricing is in USD. The dialog saves only the selected plan
+and interval to browser storage and offers a clear action. There is no payment provider, account
+creation, email collection or subscription enforcement in the preview.
+
 ## Quick start
 
 Requirements are Python 3.12+, Node.js 22.12+ (Node 22 LTS recommended), and Chrome 116+.

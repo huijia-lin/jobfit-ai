@@ -299,3 +299,11 @@ that is absent from the submitted answer. The request carries the practice promp
 JD quote, without querying saved profile facts or interview notes. UI feedback is keyed to the
 answer text so editing the transcript invalidates the displayed score. There is no durable audio,
 transcript, answer or feedback store.
+
+## Product website
+
+The static `website/` directory is independent of the Chrome extension and loopback API.
+It uses synthetic product examples and has no runtime dependencies. The subscription preview
+uses `localStorage` for a plan identifier and billing interval. It sends no account or payment
+information and grants no entitlements. A production checkout would require a separate hosted
+account and payment service.
