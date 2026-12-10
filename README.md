@@ -20,9 +20,10 @@ JobFit AI is a local-first Chrome side panel for comparing job postings with a u
 | Job title normalization | Groups aliases into eight versioned job families. Shows evidence, supports corrections, and adds Tracker and CSV filters. |
 | Job level classification | Reads explicit levels and conservative technical-scope evidence. Shows management track separately and supports corrections. |
 
-## Product website preview
+## Product website
 
-The English landing page in [`website/`](website/) introduces screening, résumé tailoring,
+The [live product website](https://huijia-lin.github.io/jobfit-ai/) is deployed from the tracked
+files in [`website/`](website/) through GitHub Pages. The landing page introduces screening, résumé tailoring,
 Tracker and mock interviews. It includes an interactive fictional demo, proposed Free, Plus
 and Pro plans, a monthly/yearly toggle and a local plan-selection preview.
 

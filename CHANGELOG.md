@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added GitHub Pages deployment for the tracked product website directory.
+
 - Added a standalone product website with an interactive screening and mock interview demo,
   proposed subscription tiers, and a browser-local plan selection preview.
 

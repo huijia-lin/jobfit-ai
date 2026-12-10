@@ -307,3 +307,7 @@ It uses synthetic product examples and has no runtime dependencies. The subscrip
 uses `localStorage` for a plan identifier and billing interval. It sends no account or payment
 information and grants no entitlements. A production checkout would require a separate hosted
 account and payment service.
+
+GitHub Pages uses the workflow in `.github/workflows/deploy-website.yml`. On a relevant push
+to `main` or a manual run on `main`, it packages the tracked website directory as the root
+of the Pages artifact. The deployment needs no application API, billing credentials or database.
