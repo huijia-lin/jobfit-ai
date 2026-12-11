@@ -195,6 +195,12 @@ hour and interview slot scenarios over the same 13-week hiring plan.
   Under the canonical seed, 137.6 hires are needed, including backlog. Baseline expected starts are
   56.9. With 50% more interview slots, they reach 65.3. Raising recruiter hours and interview slots
   by 50% reaches 71.1.
+- **Staffing allocation.** Set limits for extra recruiter hours and interview slots per week.
+  The planner searches baseline, +25% and +50% staffing options independently by segment and
+  compares the highest-start plan with the best uniform percentage increase under the same limits.
+  With limits of eight additional hours and eight slots, the synthetic plan projects 71.1 starts
+  versus 64.0 for uniform staffing. The targeted plan uses 1.75 extra recruiter hours and 2.5 extra
+  interview slot equivalents per week. Resource quantities are weekly averages.
 - **Talent supply.** Match fictional candidates against each market, job family, level and complete
   skill bundle. Report the projected timely supply, candidates needed at mature funnel yields, the
   gap and the most common missing skill in the projected pool.
@@ -208,7 +214,7 @@ from the repository root. The generator reads no database, API or candidate file
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
-PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py
 ```
 
 ## Resume strategy experiment

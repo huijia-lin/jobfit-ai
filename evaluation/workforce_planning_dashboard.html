@@ -29,6 +29,13 @@ select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;bac
 .stat p{font-weight:720;font-size:.91rem}
 .stat small{display:block}
 .duo{grid-template-columns:1.35fr 1fr;align-items:start;margin:1rem 0}
+.allocation-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;padding:.75rem;background:#eef5f6;border-radius:.55rem}
+.allocation-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.85rem 0 .45rem}
+.allocation-kpis>div{background:#f2f6f9;border-radius:.48rem;padding:.65rem .8rem}
+.allocation-kpis>div:first-child{background:var(--teal-soft)}
+.allocation-kpis strong{display:block;font-size:1.55rem;font-variant-numeric:tabular-nums}
+.allocation-kpis p{font-size:.87rem;font-weight:680}
+#allocation-usage{margin:.45rem 0 .7rem}
 .card{min-width:0}
 .card-heading{margin-bottom:.9rem}
 .card-heading p{margin-top:.32rem}
@@ -61,7 +68,7 @@ section + .wide{margin-top:1rem}
 td .alert{color:var(--orange);font-weight:750}
 footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted);font-size:.9rem}
 @media(max-width:54rem){.duo{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:39rem){.shell{width:calc(100% - 1.5rem)}.controls,.notes{grid-template-columns:1fr}.stats{gap:.55rem}.stat,.card,.controls{padding:.8rem}.chart{height:14rem}}
+@media(max-width:39rem){.shell{width:calc(100% - 1.5rem)}.controls,.notes,.allocation-controls{grid-template-columns:1fr}.allocation-kpis{gap:.35rem}.allocation-kpis>div{padding:.5rem}.allocation-kpis strong{font-size:1.25rem}.stats{gap:.55rem}.stat,.card,.controls{padding:.8rem}.chart{height:14rem}}
 </style>
 <header>
   <div class="shell">
@@ -114,6 +121,27 @@ footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted)
     <details><summary>Expected starts by week</summary><div id="weekly-starts" class="table-scroll"></div></details>
   </section>
 
+  <section class="card wide" aria-labelledby="allocation-title">
+    <div class="card-heading">
+      <h2 id="allocation-title">Staffing allocation</h2>
+      <p class="subtle">Set a shared weekly budget for the selected scope. Compare a targeted allocation with the best uniform percentage change under the same limits.</p>
+    </div>
+    <div class="allocation-controls">
+      <label class="control">Additional recruiter hours per week<select id="allocation-hours"></select></label>
+      <label class="control">Additional interview slots per week<select id="allocation-slots"></select></label>
+    </div>
+    <div class="allocation-kpis" aria-live="polite">
+      <div><p>Targeted starts</p><strong id="targeted-starts">—</strong></div>
+      <div><p>Uniform starts</p><strong id="uniform-starts">—</strong></div>
+      <div><p>Gain vs. uniform</p><strong id="allocation-gain">—</strong></div>
+    </div>
+    <p class="subtle" id="allocation-usage"></p>
+    <div id="allocation-table" class="table-scroll"></div>
+    <details><summary>How the allocation is chosen</summary>
+      <p class="subtle">Compare every combination of baseline, +25% and +50% per resource and segment. Maximize expected starts within both limits. At a tie, prefer fewer recruiter hours, then fewer interview slots. The uniform baseline applies the same percentage pair to every segment. Hours and slots are weekly averages. Use the market filter for staffing that is restricted to one market.</p>
+    </details>
+  </section>
+
   <section class="card wide" aria-labelledby="supply-title">
     <div class="card-heading">
       <h2 id="supply-title">Talent supply and demand</h2>
@@ -140,7 +168,7 @@ const data = JSON.parse(document.getElementById("case-data").textContent);
 const get = (id) => document.getElementById(id);
 const segmentName = (row) => `${data.markets[row.market]} · ${row.family} · ${row.level}`;
 const sum = (values) => values.reduce((total, value) => total + value, 0);
-const number = (value) => value == null ? "Unknown" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
+const number = (value, precision = 1) => value == null ? "Unknown" : new Intl.NumberFormat("en-US", { maximumFractionDigits: precision }).format(value);
 const modelName = { seasonal_naive: "Seasonal naïve", seasonal_drift: "Seasonal drift" };
 const labelCount = (value, singular, plural) => `${number(value)} ${value === 1 ? singular : plural}`;
 function element(tag, content, className) {
@@ -188,6 +216,13 @@ for (const row of data.segments) option(scope, row.id, segmentName(row));
 for (const control of [get("recruiters"), get("interviews")]) {
   for (const amount of data.adjustments_pct) option(control, amount, amount === 0 ? "Baseline" : `${amount > 0 ? "+" : ""}${amount}% vs baseline`);
   control.value = "0";
+}
+const budgetHours = get("allocation-hours");
+const budgetSlots = get("allocation-slots");
+for (const [control, budgets] of [[budgetHours, data.allocations.hour_budgets], [budgetSlots, data.allocations.slot_budgets]]) {
+  for (const limit of budgets) option(control, limit, limit ? "+" + limit : "0 (baseline only)");
+  control.value = "8";
+  control.addEventListener("change", () => renderAllocation(planningRows()));
 }
 const canvas = get("forecast-chart");
 let series;
@@ -243,8 +278,40 @@ function drawForecast() {
 }
 new ResizeObserver(drawForecast).observe(canvas);
 
+function planningRows() {
+  return data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
+}
+
+function renderAllocation(rows) {
+  const hourLimit = Number(budgetHours.value);
+  const slotLimit = Number(budgetSlots.value);
+  const {targeted, uniform} = data.allocations.scopes[scope.value][`${hourLimit}:${slotLimit}`];
+  const gain = targeted.starts - uniform.starts;
+  get("targeted-starts").textContent = number(targeted.starts);
+  get("uniform-starts").textContent = number(uniform.starts);
+  get("allocation-gain").textContent = (gain > 0 ? "+" : "") + number(gain);
+  get("allocation-usage").textContent =
+    `Targeted plan uses ${number(targeted.extra_hours, 3)} of ${hourLimit} extra recruiter hours and ${number(targeted.extra_slots, 3)} of ${slotLimit} extra interview slots per week.`;
+  const allocations = rows.map((row) => {
+    const key = targeted.scenarios[row.id];
+    const [hoursPct, slotsPct] = key.split(":").map(Number);
+    return {
+      name: segmentName(row),
+      hours: row.recruiter_hours * hoursPct / 100,
+      slots: row.interview_slots * slotsPct / 100,
+      starts: row.scenarios[key].starts,
+      gain: row.scenarios[key].starts - row.scenarios["0:0"].starts,
+      bottleneck: row.scenarios[key].bottleneck,
+    };
+  }).sort((a,b) => b.gain - a.gain);
+  makeTable("allocation-table", "Recommended allocation by segment",
+    ["Planning segment", "Added hours/wk", "Added slots/wk", "Expected starts", "Gain vs. baseline", "Tightest resource"],
+    allocations.map((row) => [row.name, number(row.hours, 3), number(row.slots, 3), number(row.starts),
+      (row.gain > 0 ? "+" : "") + number(row.gain), row.bottleneck]));
+}
+
 function render() {
-  const rows = data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
+  const rows = planningRows();
   const recruiterPct = Number(get("recruiters").value);
   const slotPct = Number(get("interviews").value);
   const planned = sum(rows.map((row) => row.planning_demand));
@@ -314,6 +381,7 @@ function render() {
       return [segmentName(row), row.skills.join(" · "), number(row.pool), labelCount(row.qualified_in_time, "candidate", "candidates"),
         number(row.required_qualified), number(row.supply_shortfall), count ? `${skill} (${count})` : "None"];
     }));
+  renderAllocation(rows);
 }
 
 for (const control of [scope, get("recruiters"), get("interviews")]) control.addEventListener("change", render);

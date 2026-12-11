@@ -9,6 +9,8 @@ from statistics import mean
 from jobfit.job_families import LABELS as FAMILY_LABELS, TAXONOMY_VERSION, JobFamily
 from jobfit.job_levels import LEVEL_LABELS, LEVEL_VERSION, JobLevel
 
+from .workforce_allocation import allocations_by_scope
+
 SEED = 12804
 AS_OF = date(2026, 12, 7)
 HISTORY = 130
@@ -254,11 +256,11 @@ def make_case(seed: int = SEED) -> dict:
             "scenarios": scenarios,
         })
     return {
-        "version": 1, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
+        "version": 2, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
         "horizon": HORIZON, "history_weeks": HISTORY, "follow_up_days": FOLLOW_UP,
         "lag_weeks": LAG_WEEKS, "screen_hours": SCREEN_HOURS, "adjustments_pct": list(ADJUSTMENTS),
         "markets": MARKETS, "stages": list(STAGES),
         "taxonomy_versions": {"family": TAXONOMY_VERSION, "level": LEVEL_VERSION},
         "week_labels": [(AS_OF + timedelta(weeks=i)).isoformat() for i in range(-20, HORIZON)],
-        "segments": segments,
+        "segments": segments, "allocations": allocations_by_scope(segments),
     }

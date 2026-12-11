@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "source": "synthetic",
   "seed": 12804,
   "as_of": "2026-12-07",
@@ -5013,5 +5013,3437 @@
         }
       }
     }
-  ]
+  ],
+  "allocations": {
+    "hour_budgets": [
+      0,
+      2,
+      4,
+      8,
+      12
+    ],
+    "slot_budgets": [
+      0,
+      2,
+      4,
+      8,
+      12
+    ],
+    "scopes": {
+      "all": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 61.1146
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 65.3001
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 65.3001
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 65.3001
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 62.7448
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 1.25,
+            "starts": 66.9303
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 62.7448
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 1.25,
+            "starts": 66.9303
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 56.9291
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25",
+              "hk-bi-mid": "0:25",
+              "hk-analytics-mid": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 8.0,
+            "starts": 61.1146
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 62.7448
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 1.25,
+            "starts": 66.9303
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:25",
+              "us-engineering-senior": "25:25",
+              "hk-bi-mid": "25:25",
+              "hk-analytics-mid": "25:25"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 8.0,
+            "starts": 64.0225
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:25",
+              "us-engineering-senior": "25:25",
+              "hk-bi-mid": "25:25",
+              "hk-analytics-mid": "25:25"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 8.0,
+            "starts": 64.0225
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 62.7448
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 1.25,
+            "starts": 66.9303
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:0",
+              "us-engineering-senior": "25:0",
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 0.0,
+            "starts": 59.837
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:25",
+              "us-engineering-senior": "25:25",
+              "hk-bi-mid": "25:25",
+              "hk-analytics-mid": "25:25"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 8.0,
+            "starts": 64.0225
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0",
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 2.5,
+            "starts": 71.1158
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "25:25",
+              "us-engineering-senior": "25:25",
+              "hk-bi-mid": "25:25",
+              "hk-analytics-mid": "25:25"
+            },
+            "extra_hours": 7.375,
+            "extra_slots": 8.0,
+            "starts": 64.0225
+          }
+        }
+      },
+      "us": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 27.4832
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 3.25,
+            "starts": 27.4832
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 27.4832
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 3.25,
+            "starts": 27.4832
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 27.4832
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 3.25,
+            "starts": 27.4832
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 27.4832
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 3.25,
+            "starts": 27.4832
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 27.4832
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 23.2977
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25",
+              "us-engineering-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 3.25,
+            "starts": 27.4832
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 31.6687
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50",
+              "us-engineering-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 6.5,
+            "starts": 31.6687
+          }
+        }
+      },
+      "us-analytics-senior": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 16.7421
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:25"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 1.25,
+            "starts": 20.9276
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          },
+          "uniform": {
+            "scenarios": {
+              "us-analytics-senior": "0:50"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 2.5,
+            "starts": 25.1131
+          }
+        }
+      },
+      "us-engineering-senior": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          },
+          "uniform": {
+            "scenarios": {
+              "us-engineering-senior": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 6.5556
+          }
+        }
+      },
+      "hk": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 33.6314
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 3.125,
+            "extra_slots": 0.0,
+            "starts": 36.5393
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 3.125,
+            "extra_slots": 0.0,
+            "starts": 36.5393
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 3.125,
+            "extra_slots": 0.0,
+            "starts": 36.5393
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 3.125,
+            "extra_slots": 0.0,
+            "starts": 36.5393
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "25:0",
+              "hk-analytics-mid": "25:0"
+            },
+            "extra_hours": 3.125,
+            "extra_slots": 0.0,
+            "starts": 36.5393
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0",
+              "hk-analytics-mid": "50:0"
+            },
+            "extra_hours": 6.25,
+            "extra_slots": 0.0,
+            "starts": 39.4471
+          }
+        }
+      },
+      "hk-bi-mid": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 11.6314
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-bi-mid": "50:0"
+            },
+            "extra_hours": 1.75,
+            "extra_slots": 0.0,
+            "starts": 17.4471
+          }
+        }
+      },
+      "hk-analytics-mid": {
+        "0:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "0:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "0:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "0:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "0:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "2:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "2:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "2:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "2:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "2:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "4:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "4:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "4:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "4:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "4:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "8:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "8:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "8:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "8:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "8:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "12:0": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "12:2": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "12:4": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "12:8": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        },
+        "12:12": {
+          "targeted": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          },
+          "uniform": {
+            "scenarios": {
+              "hk-analytics-mid": "0:0"
+            },
+            "extra_hours": 0.0,
+            "extra_slots": 0.0,
+            "starts": 22.0
+          }
+        }
+      }
+    }
+  }
 }

@@ -327,3 +327,12 @@ hours and slots are independent. The expected-flow simulation advances one week 
 from an empty pipeline, caps starts by open roles and lets excess projected starts expire that week.
 The reported bottleneck identifies the tightest individual resource in steady state. Changes
 to opening timing can also affect realized throughput in the simulated horizon.
+
+The staffing allocator takes the already projected segment scenarios and enumerates their
+nonnegative combinations. A plan must satisfy both weekly resource limits. Ranking first maximizes
+expected starts, then minimizes additional hours, then minimizes additional slots. Decimal arithmetic
+keeps boundary comparisons exact relative to the recorded inputs. The uniform comparator is drawn
+from plans that apply identical percentage changes to each segment. Both share the same ceilings.
+The allocations compare a discrete grid on synthetic estimates, and the model permits using only
+part of each budget. The report precomputes results for each scope and supports interactive
+comparison without a service or external data.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added budget-constrained staffing allocation to the synthetic workforce planning dashboard,
+  with targeted and uniform comparisons under matching recruiter-hour and interview-slot limits.
+  Verification passed 146 Python tests, 3 extension browser tests and the production build.
+  The staffing view passed budget, market and mobile checks, and both report artifacts reproduced exactly.
+
 - Added an offline recruiting analytics and workforce planning dashboard with 13-week demand,
   capacity scenarios, skill-bundle supply gaps and mature recruiting funnel metrics.
   Verification passed 143 Python tests, 3 extension browser tests and the production build.

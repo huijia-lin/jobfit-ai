@@ -122,6 +122,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Added a standalone synthetic case study with a 13-week demand baseline, rolling backtest and
   residual range, stage-constrained capacity simulation, aggregate skill-bundle supply, and a
   mature-cohort recruiting funnel. The report supports market and segment filters.
+- Added budget-constrained staffing allocation with a uniform-spend benchmark and weekly
+  recruiter-hour and interview-slot limits. Extend the model to compare staffing costs and
+  location-specific resource constraints before using it for live scheduling.
 - Future validation can use authorized employer requisition, stage event, start, sourcing and
   resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
   scenario sensitivity and uncertainty on representative cohorts before operational use.
