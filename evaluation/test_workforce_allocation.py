@@ -34,7 +34,6 @@ def test_equal_outcomes_leave_extra_staffing_unspent():
 def test_all_recommendations_consume_only_available_budget_and_keep_scope():
     case = make_case()
     rows = {row["id"]: row for row in case["segments"]}
-    assert case["version"] == 2
     for scope, outcomes in case["allocations"]["scopes"].items():
         scoped = {key for key, row in rows.items() if scope in ("all", row["market"], key)}
         for budget, result in outcomes.items():

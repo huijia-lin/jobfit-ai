@@ -10,6 +10,7 @@ from jobfit.job_families import LABELS as FAMILY_LABELS, TAXONOMY_VERSION, JobFa
 from jobfit.job_levels import LEVEL_LABELS, LEVEL_VERSION, JobLevel
 
 from .workforce_allocation import allocations_by_scope
+from .workforce_uncertainty import replay_uncertainty
 
 SEED = 12804
 AS_OF = date(2026, 12, 7)
@@ -83,10 +84,14 @@ def predict(history: list[int], model: str, weeks: int = HORIZON) -> list[float]
     return [max(0, round(history[len(history) - SEASON + i] + drift, 2)) for i in range(weeks)]
 
 
-def replay_errors(history: list[int], origins: tuple[int, ...], model: str) -> list[float]:
-    return [abs(actual - estimate)
-            for origin in origins
-            for actual, estimate in zip(history[origin:origin + HORIZON], predict(history[:origin], model), strict=True)]
+def replay_residuals(history: list[int], origins: tuple[int, ...], model: str) -> list[list[float]]:
+    return [[round(actual - estimate, 2)
+             for actual, estimate in zip(history[origin:origin + HORIZON], predict(history[:origin], model), strict=True)]
+            for origin in origins]
+
+
+def mean_absolute_error(folds: list[list[float]]) -> float:
+    return mean(abs(value) for fold in folds for value in fold)
 
 
 def forecast(history: list[int]) -> dict:
@@ -94,17 +99,18 @@ def forecast(history: list[int]) -> dict:
         raise ValueError(f"The benchmark expects {HISTORY} weekly observations.")
     selection = (65, 78, 91)
     held_out = (104, 117)
-    selection_mae = {model: mean(replay_errors(history, selection, model)) for model in MODELS}
+    selection_mae = {model: mean_absolute_error(replay_residuals(history, selection, model)) for model in MODELS}
     chosen = min(MODELS, key=selection_mae.__getitem__)
-    validation = {model: replay_errors(history, held_out, model) for model in MODELS}
-    errors = sorted(validation[chosen])
+    validation = {model: replay_residuals(history, held_out, model) for model in MODELS}
+    errors = sorted(abs(value) for fold in validation[chosen] for value in fold)
     radius = errors[ceil(0.8 * len(errors)) - 1]
     estimate = predict(history, chosen)
     return {
         "model": chosen,
         "selection_mae": {model: round(value, 3) for model, value in selection_mae.items()},
-        "replay_mae": {model: round(mean(value), 3) for model, value in validation.items()},
+        "replay_mae": {model: round(mean_absolute_error(value), 3) for model, value in validation.items()},
         "calibration_errors": len(errors),
+        "held_out_residuals": validation[chosen],
         "residual_radius": round(radius, 2),
         "history": history[-20:],
         "point": estimate,
@@ -252,15 +258,18 @@ def make_case(seed: int = SEED) -> dict:
             "planning_demand": headcount, "opening_backlog": segment.opening_backlog,
             "recruiter_hours": segment.recruiter_hours, "interview_slots": segment.interview_slots,
             "qualified": sum(qualified), "qualified_in_time": timely, "pool": sum(pool), "missing_skills": skill_gaps,
+            "weekly_qualified": qualified,
             "required_qualified": needed, "supply_shortfall": max(0, needed - timely) if needed is not None else None,
             "scenarios": scenarios,
         })
+    allocations = allocations_by_scope(segments)
     return {
-        "version": 2, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
+        "version": 3, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
         "horizon": HORIZON, "history_weeks": HISTORY, "follow_up_days": FOLLOW_UP,
         "lag_weeks": LAG_WEEKS, "screen_hours": SCREEN_HOURS, "adjustments_pct": list(ADJUSTMENTS),
         "markets": MARKETS, "stages": list(STAGES),
         "taxonomy_versions": {"family": TAXONOMY_VERSION, "level": LEVEL_VERSION},
         "week_labels": [(AS_OF + timedelta(weeks=i)).isoformat() for i in range(-20, HORIZON)],
-        "segments": segments, "allocations": allocations_by_scope(segments),
+        "segments": segments, "allocations": allocations,
+        "uncertainty": replay_uncertainty(segments, allocations, seed + 10_000, project),
     }

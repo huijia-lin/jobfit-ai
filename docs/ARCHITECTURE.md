@@ -336,3 +336,13 @@ from plans that apply identical percentage changes to each segment. Both share t
 The allocations compare a discrete grid on synthetic estimates, and the model permits using only
 part of each budget. The report precomputes results for each scope and supports interactive
 comparison without a service or external data.
+
+The stress test freezes the deterministic staffing choices before sampling. For each of 300 draws,
+it applies common time-aligned three-week blocks of centered signed demand residuals, bootstraps
+each synthetic qualified supply profile, and samples downstream rates with a Beta(successes + 0.5,
+failures + 0.5) posterior. Transitions with no mature denominator use zero modeled throughput.
+The 25% supply contraction reuses the same demand and yield draws and rounds the reduced weekly
+supply counts. The simulator runs each fixed plan on the same inputs. It takes percentiles of
+paired differences directly, and keeps ties separate from wins and losses. The residual blocks
+come from two held-out folds, so range and win frequency are conditional on a limited synthetic
+model and do not estimate real-world coverage.

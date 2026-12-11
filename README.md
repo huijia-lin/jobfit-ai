@@ -201,6 +201,12 @@ hour and interview slot scenarios over the same 13-week hiring plan.
   With limits of eight additional hours and eight slots, the synthetic plan projects 71.1 starts
   versus 64.0 for uniform staffing. The targeted plan uses 1.75 extra recruiter hours and 2.5 extra
   interview slot equivalents per week. Resource quantities are weekly averages.
+- **Staffing stress test.** Compare the fixed plans in 300 paired replays per supply condition.
+  Each replay uses signed residual blocks from held-out demand folds, resamples qualified weekly
+  counts, and draws stage conversion rates using Beta distributions from mature cohorts. The
+  reference case shows a median gain of 6.8 starts for targeted staffing versus uniform staffing.
+  Reducing qualified arrivals by 25% lowers the median gain to 4.3 starts under the same 8-hour
+  and 8-slot ceiling. P10–P90 describe simulated draws under these assumptions.
 - **Talent supply.** Match fictional candidates against each market, job family, level and complete
   skill bundle. Report the projected timely supply, candidates needed at mature funnel yields, the
   gap and the most common missing skill in the projected pool.
@@ -214,7 +220,7 @@ from the repository root. The generator reads no database, API or candidate file
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
-PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py
 ```
 
 ## Resume strategy experiment

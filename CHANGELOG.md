@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added paired workforce stress replays for staffing plans with demand, stage-conversion and
+  qualified-supply uncertainty, including a supply contraction and percentile comparisons.
+  Verification passed 149 Python tests, 3 extension browser tests and the production build.
+  The stress view passed scenario, budget, regional and mobile checks. Both artifacts reproduced exactly.
+
 - Added budget-constrained staffing allocation to the synthetic workforce planning dashboard,
   with targeted and uniform comparisons under matching recruiter-hour and interview-slot limits.
   Verification passed 146 Python tests, 3 extension browser tests and the production build.

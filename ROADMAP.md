@@ -125,6 +125,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Added budget-constrained staffing allocation with a uniform-spend benchmark and weekly
   recruiter-hour and interview-slot limits. Extend the model to compare staffing costs and
   location-specific resource constraints before using it for live scheduling.
+- Added paired staffing stress replays with demand residuals, uncertain stage yields, weekly
+  supply variability and a 25% qualified-supply contraction. Report empirical outcome and gain
+  ranges for fixed plans. Validate simulation assumptions and prediction coverage on representative data.
 - Future validation can use authorized employer requisition, stage event, start, sourcing and
   resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
   scenario sensitivity and uncertainty on representative cohorts before operational use.

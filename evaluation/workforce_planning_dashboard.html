@@ -36,6 +36,17 @@ select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;bac
 .allocation-kpis strong{display:block;font-size:1.55rem;font-variant-numeric:tabular-nums}
 .allocation-kpis p{font-size:.87rem;font-weight:680}
 #allocation-usage{margin:.45rem 0 .7rem}
+.risk-heading{display:flex;justify-content:space-between;align-items:start;gap:.75rem 1.25rem;flex-wrap:wrap}
+.risk-heading .control{min-width:min(100%,14rem)}
+#risk-kpis{margin:.4rem 0 .8rem}
+#risk-intervals{list-style:none;padding:0;margin:.6rem 0;display:grid;gap:.58rem}
+.interval-row{display:grid;grid-template-columns:6rem minmax(3rem,1fr) minmax(4.8rem,6rem);gap:.55rem;align-items:center;font-size:.88rem}
+.interval-track{position:relative;height:.6rem;border-radius:.25rem;background:#edf3f6}
+.interval-band{position:absolute;height:100%;border-radius:.22rem;background:#acc0d1}
+.interval-band.target{background:#72c3aa}
+.interval-marker{position:absolute;top:-.19rem;width:.2rem;height:.98rem;background:var(--navy);border-radius:.15rem;transform:translateX(-50%)}
+.interval-range{font-variant-numeric:tabular-nums;text-align:right}
+.risk-note{margin:.55rem 0 .2rem}
 .card{min-width:0}
 .card-heading{margin-bottom:.9rem}
 .card-heading p{margin-top:.32rem}
@@ -53,6 +64,7 @@ thead th{background:#eef4f8;font-size:.8rem;line-height:1.23}
 th:first-child,td:first-child{text-align:left;padding-left:.42rem}
 tbody th{font-weight:670}
 .wide table{min-width:36rem}
+#risk-table table{min-width:0}
 #backtests td:last-child{text-align:left}
 #funnel-list{list-style:none;margin:0;padding:0;display:grid;gap:.64rem}
 .funnel-title{display:flex;justify-content:space-between;gap:.35rem;font-size:.92rem;font-weight:700}
@@ -140,6 +152,28 @@ footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted)
     <details><summary>How the allocation is chosen</summary>
       <p class="subtle">Compare every combination of baseline, +25% and +50% per resource and segment. Maximize expected starts within both limits. At a tie, prefer fewer recruiter hours, then fewer interview slots. The uniform baseline applies the same percentage pair to every segment. Hours and slots are weekly averages. Use the market filter for staffing that is restricted to one market.</p>
     </details>
+  </section>
+
+  <section class="card wide" aria-labelledby="stress-title">
+    <div class="card-heading risk-heading">
+      <div>
+        <h2 id="stress-title">Stress test the staffing plan</h2>
+        <p class="subtle" id="risk-intro">Compare fixed plans on the same synthetic hiring conditions.</p>
+      </div>
+      <label class="control">Talent supply scenario<select id="risk-supply">
+        <option value="reference">Reference supply</option>
+        <option value="supply_downside">25% lower qualified supply</option>
+      </select></label>
+    </div>
+    <div class="allocation-kpis" id="risk-kpis" aria-live="polite">
+      <div><p>Median gain vs. uniform</p><strong id="risk-gain">—</strong></div>
+      <div><p>Replays targeted leads</p><strong id="risk-wins">—</strong></div>
+      <div><p>Median unfilled roles</p><strong id="risk-unfilled">—</strong></div>
+    </div>
+    <p class="subtle risk-note">Expected starts across synthetic replays. Bars span P10 to P90, with the median marked.</p>
+    <ul id="risk-intervals" aria-label="Replay ranges for expected starts"></ul>
+    <p class="subtle" id="risk-outcomes"></p>
+    <details><summary>Replay percentiles by plan</summary><div id="risk-table" class="table-scroll"></div></details>
   </section>
 
   <section class="card wide" aria-labelledby="supply-title">
@@ -282,6 +316,38 @@ function planningRows() {
   return data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
 }
 
+function renderRisk() {
+  const budgetKey = `${budgetHours.value}:${budgetSlots.value}`;
+  const supply = get("risk-supply").value;
+  const {replays, outcomes} = data.uncertainty;
+  const result = outcomes[supply][scope.value][budgetKey];
+  const gain = result.targeted_gain.p50;
+  get("risk-intro").textContent = `Hold each staffing plan fixed across ${replays} paired synthetic replays using the selected budget and scope.`;
+  get("risk-gain").textContent = (gain > 0 ? "+" : "") + number(gain);
+  get("risk-wins").textContent = `${result.wins}/${replays}`;
+  get("risk-unfilled").textContent = number(result.targeted_unfilled.p50);
+  get("risk-outcomes").textContent = `${result.ties} ties · ${result.losses} replays where the targeted plan trails uniform.`;
+  const plans = [["Fixed baseline", result.baseline], ["Uniform", result.uniform], ["Targeted", result.targeted]];
+  const scale = Math.max(1, ...plans.map(([,score]) => score.p90));
+  const items = plans.map(([label, score], i) => {
+    const row = element("li", null, "interval-row");
+    const track = element("div", null, "interval-track");
+    track.setAttribute("aria-hidden", "true");
+    const band = element("span", null, "interval-band" + (i === 2 ? " target" : ""));
+    band.style.left = `${100 * score.p10 / scale}%`;
+    band.style.width = `${100 * (score.p90 - score.p10) / scale}%`;
+    const marker = element("span", null, "interval-marker");
+    marker.style.left = `${100 * score.p50 / scale}%`;
+    track.append(band, marker);
+    row.append(element("span", label), track, element("span", `${number(score.p10)}–${number(score.p90)}`, "interval-range"));
+    return row;
+  });
+  get("risk-intervals").replaceChildren(...items);
+  makeTable("risk-table", "Synthetic replay percentiles", ["Measure", "P10", "Median", "P90"],
+    [...plans, ["Paired gain vs. uniform", result.targeted_gain], ["Targeted unfilled", result.targeted_unfilled]]
+      .map(([label, score]) => [label, number(score.p10), number(score.p50), number(score.p90)]));
+}
+
 function renderAllocation(rows) {
   const hourLimit = Number(budgetHours.value);
   const slotLimit = Number(budgetSlots.value);
@@ -308,6 +374,7 @@ function renderAllocation(rows) {
     ["Planning segment", "Added hours/wk", "Added slots/wk", "Expected starts", "Gain vs. baseline", "Tightest resource"],
     allocations.map((row) => [row.name, number(row.hours, 3), number(row.slots, 3), number(row.starts),
       (row.gain > 0 ? "+" : "") + number(row.gain), row.bottleneck]));
+  renderRisk();
 }
 
 function render() {
@@ -385,6 +452,7 @@ function render() {
 }
 
 for (const control of [scope, get("recruiters"), get("interviews")]) control.addEventListener("change", render);
+get("risk-supply").addEventListener("change", renderRisk);
 get("metadata").textContent = `Synthetic seed ${data.seed} · Snapshot ${data.as_of} · ${data.history_weeks} weeks of demand history · JobFit AI`;
 render();
 </script>
