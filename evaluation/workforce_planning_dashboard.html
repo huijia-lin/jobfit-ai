@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobFit AI | Recruiting Analytics &amp; Workforce Planning</title>
+<style>
+:root{color-scheme:light;--paper:#f3f6f9;--ink:#122335;--muted:#4d6273;--teal:#067765;--teal-soft:#def2eb;--line:#d8e2e9;--white:#fff;--navy:#132c43;--orange:#92472b}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+:focus-visible{outline:3px solid #0b826c;outline-offset:4px}
+.shell{width:min(76rem,100% - 3rem);margin:auto}
+header{padding:2.35rem 0 2.7rem;background:var(--navy);color:var(--white);border-bottom:4px solid #4bc8a7}
+.eyebrow{font-size:.84rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#8fe2c9;margin:0}
+h1{font-size:clamp(2.3rem,5vw,3.8rem);letter-spacing:-.055em;line-height:1.06;margin:.4rem 0 .7rem}
+header p:last-child{margin:0;color:#d7e7f1;max-width:53rem}
+h2,h3,p{margin:0}
+h2{font-size:1.32rem;line-height:1.22;letter-spacing:-.025em}
+h3{font-size:1rem}
+small,.subtle{color:var(--muted);font-size:.91rem}
+main{padding:1.3rem 0 2.2rem}
+.controls,.stats,.duo{display:grid;gap:1rem}
+.controls{grid-template-columns:1.15fr 1fr 1fr;align-items:end}
+.control{display:grid;gap:.28rem;font-weight:720;font-size:.93rem}
+select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;background:white;padding:.56rem .65rem;color:var(--ink)}
+.controls,.card,.stat{background:white;border:1px solid var(--line);border-radius:.75rem;padding:1.1rem}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:1rem 0}
+.stat{border-top:3px solid var(--teal)}
+.stat strong{display:block;font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.1;margin:.32rem 0;letter-spacing:-.045em}
+.stat p{font-weight:720;font-size:.91rem}
+.stat small{display:block}
+.duo{grid-template-columns:1.35fr 1fr;align-items:start;margin:1rem 0}
+.card{min-width:0}
+.card-heading{margin-bottom:.9rem}
+.card-heading p{margin-top:.32rem}
+.chart{width:100%;height:17rem;display:block;margin:.2rem 0 .6rem}
+.legend{display:flex;flex-wrap:wrap;gap:.32rem .9rem;margin:0 0 .75rem;padding:0;list-style:none;color:var(--muted);font-size:.85rem}
+.legend li{display:flex;align-items:center;gap:.32rem}
+.swatch{width:.8rem;height:.45rem;border-radius:2px;background:var(--navy)}
+.swatch.forecast{background:var(--teal)}
+.swatch.band{background:#bde6d9}
+.table-scroll{overflow:auto;margin-bottom:.32rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding:.25rem 0;color:var(--muted)}
+th,td{border-bottom:1px solid var(--line);padding:.5rem .5rem;text-align:right}
+thead th{background:#eef4f8;font-size:.8rem;line-height:1.23}
+th:first-child,td:first-child{text-align:left;padding-left:.42rem}
+tbody th{font-weight:670}
+.wide table{min-width:36rem}
+#backtests td:last-child{text-align:left}
+#funnel-list{list-style:none;margin:0;padding:0;display:grid;gap:.64rem}
+.funnel-title{display:flex;justify-content:space-between;gap:.35rem;font-size:.92rem;font-weight:700}
+.funnel-track{height:.55rem;background:#edf3f6;border-radius:.2rem;margin:.18rem 0}
+.funnel-bar{height:100%;background:var(--teal);border-radius:.2rem}
+.funnel-meta{font-size:.8rem;color:var(--muted)}
+.funnel-foot{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.86rem;color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1.35rem;margin-top:1rem}
+.notes p{margin-top:.2rem}
+details{margin:.75rem 0 .1rem}
+summary{cursor:pointer;color:#076755;font-weight:720}
+section + .wide{margin-top:1rem}
+td .alert{color:var(--orange);font-weight:750}
+footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted);font-size:.9rem}
+@media(max-width:54rem){.duo{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:39rem){.shell{width:calc(100% - 1.5rem)}.controls,.notes{grid-template-columns:1fr}.stats{gap:.55rem}.stat,.card,.controls{padding:.8rem}.chart{height:14rem}}
+</style>
+<header>
+  <div class="shell">
+    <p class="eyebrow">JobFit AI · Synthetic data case study</p>
+    <h1>Recruiting Analytics &amp; Workforce Planning</h1>
+    <p>Plan the next 13 weeks of hires. Compare expected headcount demand with recruiter capacity, interview slots, and the available talent pipeline.</p>
+  </div>
+</header>
+<main class="shell">
+  <form class="controls" aria-label="Planning controls">
+    <label class="control">Market or planning segment<select id="scope"></select></label>
+    <label class="control">Recruiter hours<select id="recruiters"></select></label>
+    <label class="control">Interview slots<select id="interviews"></select></label>
+  </form>
+  <section class="stats" aria-label="Scenario summary" aria-live="polite">
+    <div class="stat"><p>Planned hires needed</p><strong id="needed">—</strong><small id="backlog"></small></div>
+    <div class="stat"><p>Modeled starts</p><strong id="starts">—</strong><small id="comparison"></small></div>
+    <div class="stat"><p>Unfilled by week 13</p><strong id="unfilled">—</strong><small>Expected openings remaining</small></div>
+    <div class="stat"><p>Qualified talent gap</p><strong id="gap">—</strong><small>Additional timely, skill-matched arrivals needed</small></div>
+  </section>
+
+  <div class="duo">
+    <section class="card" aria-labelledby="forecast-title">
+      <div class="card-heading">
+        <h2 id="forecast-title">Weekly hiring demand</h2>
+        <p class="subtle">Newly approved headcount. The opening backlog appears separately in the scenario totals.</p>
+      </div>
+      <canvas id="forecast-chart" class="chart" role="img" aria-label="Historical and forecast weekly headcount. Chart values are also available in the table below."></canvas>
+      <ul class="legend"><li><span class="swatch"></span>Historical openings</li><li><span class="swatch forecast"></span>Forecast</li><li><span class="swatch band"></span>Residual-based range</li></ul>
+      <details><summary>Forecast values and range by week</summary><div id="forecast-values" class="table-scroll"></div></details>
+      <details><summary>Rolling backtest and model choice</summary><div id="backtests" class="table-scroll"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="funnel-title">
+      <div class="card-heading">
+        <h2 id="funnel-title">Recruiting funnel</h2>
+        <p class="subtle">Application cohorts with a complete 42-day observation window.</p>
+      </div>
+      <ol id="funnel-list"></ol>
+      <div class="funnel-foot" id="funnel-foot"></div>
+    </section>
+  </div>
+
+  <section class="card wide" aria-labelledby="capacity-title">
+    <div class="card-heading">
+      <h2 id="capacity-title">Capacity and bottlenecks</h2>
+      <p class="subtle">Change the inputs to compare the projected 13-week scenario against baseline. Fractional starts are expected values.</p>
+    </div>
+    <div id="capacity-table" class="table-scroll"></div>
+    <details><summary>Expected starts by week</summary><div id="weekly-starts" class="table-scroll"></div></details>
+  </section>
+
+  <section class="card wide" aria-labelledby="supply-title">
+    <div class="card-heading">
+      <h2 id="supply-title">Talent supply and demand</h2>
+      <p class="subtle">Candidates must match the market, job family, level, and every skill in the bundle. Timely supply excludes arrivals after week 10.</p>
+    </div>
+    <div id="supply-table" class="table-scroll"></div>
+  </section>
+
+  <section class="card wide" aria-labelledby="methods-title">
+    <div class="card-heading"><h2 id="methods-title">How to read this demo</h2></div>
+    <div class="notes">
+      <div><h3>Forecasting</h3><p class="subtle">Three rolling 13-week forecasts choose between last year's same week and a seasonal drift model. Two later folds supply held-out errors and an 80th-percentile residual radius. The range across segments sums their bounds.</p></div>
+      <div><h3>Capacity</h3><p class="subtle">An initial empty pipeline advances one stage per week. A screen uses 30 recruiter minutes, interviews use one slot, and downstream ratios come from mature cohorts. Modeled starts are capped by available openings.</p></div>
+      <div><h3>Supply</h3><p class="subtle">The qualified gap estimates arrivals needed to support planned hires at observed downstream yields before staffing limits. Candidates belong to one synthetic segment, so market totals avoid overlap.</p></div>
+      <div><h3>Scope</h3><p class="subtle">Applicants, skills and requisition volumes are synthetic. Bottlenecks show the lowest independent steady-state resource throughput. Timing and demand can still limit actual starts in the simulated window.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="shell" id="metadata"></div></footer>
+<script id="case-data" type="application/json">__WORKFORCE_CASE_DATA__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("case-data").textContent);
+const get = (id) => document.getElementById(id);
+const segmentName = (row) => `${data.markets[row.market]} · ${row.family} · ${row.level}`;
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+const number = (value) => value == null ? "Unknown" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
+const modelName = { seasonal_naive: "Seasonal naïve", seasonal_drift: "Seasonal drift" };
+const labelCount = (value, singular, plural) => `${number(value)} ${value === 1 ? singular : plural}`;
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content != null) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+function option(parent, value, label) {
+  const node = element("option", label);
+  node.value = value;
+  parent.append(node);
+}
+function makeTable(target, caption, headers, rows, highlight = () => false) {
+  const table = element("table");
+  table.createCaption().textContent = caption;
+  const head = table.createTHead().insertRow();
+  for (const title of headers) {
+    const cell = element("th", title);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [rowIndex, row] of rows.entries()) {
+    const tr = body.insertRow();
+    for (const [i, value] of row.entries()) {
+      const cell = element(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.append(element("span", String(value), highlight(rowIndex, i) ? "alert" : ""));
+      tr.append(cell);
+    }
+  }
+  get(target).replaceChildren(table);
+}
+function median(values) {
+  const sorted = values.slice().sort((a,b) => a-b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length ? (sorted.length % 2 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2) : null;
+}
+
+const scope = get("scope");
+option(scope, "all", "All markets");
+for (const [id, name] of Object.entries(data.markets)) option(scope, id, name);
+for (const row of data.segments) option(scope, row.id, segmentName(row));
+for (const control of [get("recruiters"), get("interviews")]) {
+  for (const amount of data.adjustments_pct) option(control, amount, amount === 0 ? "Baseline" : `${amount > 0 ? "+" : ""}${amount}% vs baseline`);
+  control.value = "0";
+}
+const canvas = get("forecast-chart");
+let series;
+function drawForecast() {
+  if (!series) return;
+  const { history, point, lower, upper } = series;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (width < 10 || height < 10) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(pixelRatio, pixelRatio);
+  const plot = { left: 32, top: 14, right: width - 12, bottom: height - 28 };
+  const top = Math.ceil(Math.max(4, ...history, ...upper) / 4) * 4;
+  const x = (index) => plot.left + (plot.right - plot.left) * index / (history.length + point.length - 1);
+  const y = (value) => plot.bottom - (plot.bottom - plot.top) * value / top;
+  ctx.font = "12px system-ui";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let step = 0; step <= 4; step++) {
+    const value = top * step / 4;
+    ctx.strokeStyle = "#e2e9ee";
+    ctx.beginPath(); ctx.moveTo(plot.left, y(value)); ctx.lineTo(plot.right, y(value)); ctx.stroke();
+    ctx.fillStyle = "#4d6273"; ctx.fillText(String(value), plot.left - 6, y(value));
+  }
+  const start = history.length;
+  ctx.fillStyle = "#bde6d9";
+  ctx.beginPath();
+  upper.forEach((value,i) => ctx.lineTo(x(start+i), y(value)));
+  for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(x(start+i), y(lower[i]));
+  ctx.closePath();
+  ctx.fill();
+  function trace(values, offset, color, dashed) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash(dashed ? [5, 3] : []);
+    ctx.beginPath();
+    values.forEach((value, i) => ctx.lineTo(x(offset+i), y(value)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  trace(history, 0, "#132c43", false);
+  trace(point, start, "#067765", true);
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#4d6273";
+  const ticks = width < 425 ? [0, start, start+point.length-1] : [0, 9, start, start+6, start+point.length-1];
+  for (const [i, index] of ticks.entries()) {
+    ctx.textAlign = i === 0 ? "left" : i === ticks.length-1 ? "right" : "center";
+    ctx.fillText(data.week_labels[index].slice(5), x(index), plot.bottom + 15);
+  }
+}
+new ResizeObserver(drawForecast).observe(canvas);
+
+function render() {
+  const rows = data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
+  const recruiterPct = Number(get("recruiters").value);
+  const slotPct = Number(get("interviews").value);
+  const planned = sum(rows.map((row) => row.planning_demand));
+  const backlog = sum(rows.map((row) => row.opening_backlog));
+  const caseKey = `${recruiterPct}:${slotPct}`;
+  const projection = rows.map((row) => row.scenarios[caseKey]);
+  const starts = sum(projection.map((row) => row.starts));
+  const baseline = sum(rows.map((row) => row.scenarios["0:0"].starts));
+  const gap = rows.some((row) => row.supply_shortfall === null) ? null : sum(rows.map((row) => row.supply_shortfall));
+  get("needed").textContent = number(planned);
+  get("backlog").textContent = `Includes ${number(backlog)} already open`;
+  get("starts").textContent = number(starts);
+  get("comparison").textContent = `${starts > baseline ? "+" : ""}${number(starts - baseline)} vs. baseline`;
+  get("unfilled").textContent = number(sum(projection.map((row) => row.open_roles)));
+  get("gap").textContent = number(gap);
+
+  series = Object.fromEntries(["history", "point", "lower", "upper"].map((key) =>
+    [key, rows[0].forecast[key].map((_,i) => sum(rows.map((row) => row.forecast[key][i])))]));
+  drawForecast();
+  makeTable("forecast-values", "Forecast weekly new openings", ["Week starting", "Estimate", "Lower", "Upper"],
+    series.point.map((point, i) => [data.week_labels[series.history.length+i], number(point), number(series.lower[i]), number(series.upper[i])]));
+  makeTable("backtests", "Held-out mean absolute error (openings per week)", ["Segment", "Seasonal naïve", "Seasonal drift", "Selected"],
+    rows.map((row) => [segmentName(row), row.forecast.replay_mae.seasonal_naive.toFixed(3),
+      row.forecast.replay_mae.seasonal_drift.toFixed(3), modelName[row.forecast.model]]));
+
+  const counts = data.stages.map((_, i) => sum(rows.map((row) => row.funnel.counts[i])));
+  const items = data.stages.map((stage, i) => {
+    const item = element("li");
+    const title = element("div", null, "funnel-title");
+    title.append(element("span", stage), element("span", number(counts[i])));
+    const track = element("div", null, "funnel-track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = element("div", null, "funnel-bar");
+    bar.style.width = `${counts[0] ? 100 * counts[i] / counts[0] : 0}%`;
+    track.append(bar);
+    const prev = i ? counts[i-1] : 0;
+    const mid = median(rows.flatMap((row) => row.funnel_waits[i]));
+    const info = i === 0 ? "Mature applications" : [
+      prev ? `${number(100 * counts[i] / prev)}% from previous stage` : "Unknown conversion",
+      mid != null ? `${number(mid)} days median from previous stage` : "Unknown stage time",
+    ].join(" · ");
+    item.append(title, track, element("p", info, "funnel-meta"));
+    return item;
+  });
+  get("funnel-list").replaceChildren(...items);
+  const recent = sum(rows.map((row) => row.funnel.recent));
+  const closed = sum(rows.map((row) => row.funnel.closed));
+  const pending = sum(rows.map((row) => row.funnel.pending));
+  get("funnel-foot").replaceChildren(element("span", `${recent} recent applications excluded`),
+    element("span", `${closed} closed without hire`), element("span", `${pending} unresolved at cutoff`));
+
+  makeTable("capacity-table", "Selected staffing scenario", ["Planning segment", "Recruiter h/wk", "Interview slots/wk",
+    "Planned hires", "Starts", "Unfilled", "Tightest resource"], rows.map((row,i) => [
+    segmentName(row), number(row.recruiter_hours*(1+recruiterPct/100)), number(row.interview_slots*(1+slotPct/100)),
+    number(row.planning_demand), number(projection[i].starts), number(projection[i].open_roles), projection[i].bottleneck,
+  ]), (row, column) => column === 5 && projection[row].open_roles > 0);
+  makeTable("weekly-starts", "Expected starts for the selected scope", ["Week starting", "Baseline starts", "Scenario starts"],
+    projection[0].weekly_starts.map((_, i) => [
+      data.week_labels[series.history.length + i],
+      number(sum(rows.map((row) => row.scenarios["0:0"].weekly_starts[i]))),
+      number(sum(projection.map((row) => row.weekly_starts[i]))),
+    ]));
+  makeTable("supply-table", "Ranked by additional qualified candidates needed", ["Planning segment", "Skill bundle", "Candidate pool",
+    "Matched in time", "Matched arrivals needed", "Gap", "Most common missing skill"],
+    [...rows].sort((a,b) => (b.supply_shortfall ?? -1) - (a.supply_shortfall ?? -1)).map((row) => {
+      const [skill, count] = Object.entries(row.missing_skills).sort((a,b) => b[1]-a[1])[0];
+      return [segmentName(row), row.skills.join(" · "), number(row.pool), labelCount(row.qualified_in_time, "candidate", "candidates"),
+        number(row.required_qualified), number(row.supply_shortfall), count ? `${skill} (${count})` : "None"];
+    }));
+}
+
+for (const control of [scope, get("recruiters"), get("interviews")]) control.addEventListener("change", render);
+get("metadata").textContent = `Synthetic seed ${data.seed} · Snapshot ${data.as_of} · ${data.history_weeks} weeks of demand history · JobFit AI`;
+render();
+</script>
+</html>

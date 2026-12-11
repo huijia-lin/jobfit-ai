@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobFit AI | Recruiting Analytics &amp; Workforce Planning</title>
+<style>
+:root{color-scheme:light;--paper:#f3f6f9;--ink:#122335;--muted:#4d6273;--teal:#067765;--teal-soft:#def2eb;--line:#d8e2e9;--white:#fff;--navy:#132c43;--orange:#92472b}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+:focus-visible{outline:3px solid #0b826c;outline-offset:4px}
+.shell{width:min(76rem,100% - 3rem);margin:auto}
+header{padding:2.35rem 0 2.7rem;background:var(--navy);color:var(--white);border-bottom:4px solid #4bc8a7}
+.eyebrow{font-size:.84rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#8fe2c9;margin:0}
+h1{font-size:clamp(2.3rem,5vw,3.8rem);letter-spacing:-.055em;line-height:1.06;margin:.4rem 0 .7rem}
+header p:last-child{margin:0;color:#d7e7f1;max-width:53rem}
+h2,h3,p{margin:0}
+h2{font-size:1.32rem;line-height:1.22;letter-spacing:-.025em}
+h3{font-size:1rem}
+small,.subtle{color:var(--muted);font-size:.91rem}
+main{padding:1.3rem 0 2.2rem}
+.controls,.stats,.duo{display:grid;gap:1rem}
+.controls{grid-template-columns:1.15fr 1fr 1fr;align-items:end}
+.control{display:grid;gap:.28rem;font-weight:720;font-size:.93rem}
+select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;background:white;padding:.56rem .65rem;color:var(--ink)}
+.controls,.card,.stat{background:white;border:1px solid var(--line);border-radius:.75rem;padding:1.1rem}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:1rem 0}
+.stat{border-top:3px solid var(--teal)}
+.stat strong{display:block;font-size:clamp(1.5rem,3vw,2.35rem);line-height:1.1;margin:.32rem 0;letter-spacing:-.045em}
+.stat p{font-weight:720;font-size:.91rem}
+.stat small{display:block}
+.duo{grid-template-columns:1.35fr 1fr;align-items:start;margin:1rem 0}
+.card{min-width:0}
+.card-heading{margin-bottom:.9rem}
+.card-heading p{margin-top:.32rem}
+.chart{width:100%;height:17rem;display:block;margin:.2rem 0 .6rem}
+.legend{display:flex;flex-wrap:wrap;gap:.32rem .9rem;margin:0 0 .75rem;padding:0;list-style:none;color:var(--muted);font-size:.85rem}
+.legend li{display:flex;align-items:center;gap:.32rem}
+.swatch{width:.8rem;height:.45rem;border-radius:2px;background:var(--navy)}
+.swatch.forecast{background:var(--teal)}
+.swatch.band{background:#bde6d9}
+.table-scroll{overflow:auto;margin-bottom:.32rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding:.25rem 0;color:var(--muted)}
+th,td{border-bottom:1px solid var(--line);padding:.5rem .5rem;text-align:right}
+thead th{background:#eef4f8;font-size:.8rem;line-height:1.23}
+th:first-child,td:first-child{text-align:left;padding-left:.42rem}
+tbody th{font-weight:670}
+.wide table{min-width:36rem}
+#backtests td:last-child{text-align:left}
+#funnel-list{list-style:none;margin:0;padding:0;display:grid;gap:.64rem}
+.funnel-title{display:flex;justify-content:space-between;gap:.35rem;font-size:.92rem;font-weight:700}
+.funnel-track{height:.55rem;background:#edf3f6;border-radius:.2rem;margin:.18rem 0}
+.funnel-bar{height:100%;background:var(--teal);border-radius:.2rem}
+.funnel-meta{font-size:.8rem;color:var(--muted)}
+.funnel-foot{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.86rem;color:var(--muted)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1.35rem;margin-top:1rem}
+.notes p{margin-top:.2rem}
+details{margin:.75rem 0 .1rem}
+summary{cursor:pointer;color:#076755;font-weight:720}
+section + .wide{margin-top:1rem}
+td .alert{color:var(--orange);font-weight:750}
+footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted);font-size:.9rem}
+@media(max-width:54rem){.duo{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:39rem){.shell{width:calc(100% - 1.5rem)}.controls,.notes{grid-template-columns:1fr}.stats{gap:.55rem}.stat,.card,.controls{padding:.8rem}.chart{height:14rem}}
+</style>
+<header>
+  <div class="shell">
+    <p class="eyebrow">JobFit AI · Synthetic data case study</p>
+    <h1>Recruiting Analytics &amp; Workforce Planning</h1>
+    <p>Plan the next 13 weeks of hires. Compare expected headcount demand with recruiter capacity, interview slots, and the available talent pipeline.</p>
+  </div>
+</header>
+<main class="shell">
+  <form class="controls" aria-label="Planning controls">
+    <label class="control">Market or planning segment<select id="scope"></select></label>
+    <label class="control">Recruiter hours<select id="recruiters"></select></label>
+    <label class="control">Interview slots<select id="interviews"></select></label>
+  </form>
+  <section class="stats" aria-label="Scenario summary" aria-live="polite">
+    <div class="stat"><p>Planned hires needed</p><strong id="needed">—</strong><small id="backlog"></small></div>
+    <div class="stat"><p>Modeled starts</p><strong id="starts">—</strong><small id="comparison"></small></div>
+    <div class="stat"><p>Unfilled by week 13</p><strong id="unfilled">—</strong><small>Expected openings remaining</small></div>
+    <div class="stat"><p>Qualified talent gap</p><strong id="gap">—</strong><small>Additional timely, skill-matched arrivals needed</small></div>
+  </section>
+
+  <div class="duo">
+    <section class="card" aria-labelledby="forecast-title">
+      <div class="card-heading">
+        <h2 id="forecast-title">Weekly hiring demand</h2>
+        <p class="subtle">Newly approved headcount. The opening backlog appears separately in the scenario totals.</p>
+      </div>
+      <canvas id="forecast-chart" class="chart" role="img" aria-label="Historical and forecast weekly headcount. Chart values are also available in the table below."></canvas>
+      <ul class="legend"><li><span class="swatch"></span>Historical openings</li><li><span class="swatch forecast"></span>Forecast</li><li><span class="swatch band"></span>Residual-based range</li></ul>
+      <details><summary>Forecast values and range by week</summary><div id="forecast-values" class="table-scroll"></div></details>
+      <details><summary>Rolling backtest and model choice</summary><div id="backtests" class="table-scroll"></div></details>
+    </section>
+
+    <section class="card" aria-labelledby="funnel-title">
+      <div class="card-heading">
+        <h2 id="funnel-title">Recruiting funnel</h2>
+        <p class="subtle">Application cohorts with a complete 42-day observation window.</p>
+      </div>
+      <ol id="funnel-list"></ol>
+      <div class="funnel-foot" id="funnel-foot"></div>
+    </section>
+  </div>
+
+  <section class="card wide" aria-labelledby="capacity-title">
+    <div class="card-heading">
+      <h2 id="capacity-title">Capacity and bottlenecks</h2>
+      <p class="subtle">Change the inputs to compare the projected 13-week scenario against baseline. Fractional starts are expected values.</p>
+    </div>
+    <div id="capacity-table" class="table-scroll"></div>
+    <details><summary>Expected starts by week</summary><div id="weekly-starts" class="table-scroll"></div></details>
+  </section>
+
+  <section class="card wide" aria-labelledby="supply-title">
+    <div class="card-heading">
+      <h2 id="supply-title">Talent supply and demand</h2>
+      <p class="subtle">Candidates must match the market, job family, level, and every skill in the bundle. Timely supply excludes arrivals after week 10.</p>
+    </div>
+    <div id="supply-table" class="table-scroll"></div>
+  </section>
+
+  <section class="card wide" aria-labelledby="methods-title">
+    <div class="card-heading"><h2 id="methods-title">How to read this demo</h2></div>
+    <div class="notes">
+      <div><h3>Forecasting</h3><p class="subtle">Three rolling 13-week forecasts choose between last year's same week and a seasonal drift model. Two later folds supply held-out errors and an 80th-percentile residual radius. The range across segments sums their bounds.</p></div>
+      <div><h3>Capacity</h3><p class="subtle">An initial empty pipeline advances one stage per week. A screen uses 30 recruiter minutes, interviews use one slot, and downstream ratios come from mature cohorts. Modeled starts are capped by available openings.</p></div>
+      <div><h3>Supply</h3><p class="subtle">The qualified gap estimates arrivals needed to support planned hires at observed downstream yields before staffing limits. Candidates belong to one synthetic segment, so market totals avoid overlap.</p></div>
+      <div><h3>Scope</h3><p class="subtle">Applicants, skills and requisition volumes are synthetic. Bottlenecks show the lowest independent steady-state resource throughput. Timing and demand can still limit actual starts in the simulated window.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="shell" id="metadata"></div></footer>
+<script id="case-data" type="application/json">{"version":1,"source":"synthetic","seed":12804,"as_of":"2026-12-07","horizon":13,"history_weeks":130,"follow_up_days":42,"lag_weeks":3,"screen_hours":0.5,"adjustments_pct":[-25,0,25,50],"markets":{"us":"United States","hk":"Hong Kong"},"stages":["Applied","Screened","Interviewed","Offer","Hired"],"taxonomy_versions":{"family":"job-family-v1","level":"job-level-v1"},"week_labels":["2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07","2026-09-14","2026-09-21","2026-09-28","2026-10-05","2026-10-12","2026-10-19","2026-10-26","2026-11-02","2026-11-09","2026-11-16","2026-11-23","2026-11-30","2026-12-07","2026-12-14","2026-12-21","2026-12-28","2027-01-04","2027-01-11","2027-01-18","2027-01-25","2027-02-01","2027-02-08","2027-02-15","2027-02-22","2027-03-01"],"segments":[{"id":"us-analytics-senior","market":"us","family":"Data Analytics","level":"Senior","skills":["SQL","Python","Tableau"],"forecast":{"model":"seasonal_drift","selection_mae":{"seasonal_naive":0.872,"seasonal_drift":0.606},"replay_mae":{"seasonal_naive":1.115,"seasonal_drift":0.761},"calibration_errors":26,"residual_radius":1.12,"history":[4,6,5,5,5,5,5,5,5,5,4,5,6,6,6,4,5,6,4,5],"point":[4.12,5.12,5.12,4.12,4.12,4.12,3.12,4.12,4.12,4.12,4.12,4.12,4.12],"lower":[3.0,4.0,4.0,3.0,3.0,3.0,2.0,3.0,3.0,3.0,3.0,3.0,3.0],"upper":[5.24,6.24,6.24,5.24,5.24,5.24,4.24,5.24,5.24,5.24,5.24,5.24,5.24]},"funnel":{"counts":[548,385,221,108,74],"recent":118,"closed":389,"pending":85},"funnel_waits":[[],[3,4,1,2,6,4,3,6,2,2,1,3,6,2,4,6,1,1,2,1,4,2,2,3,3,4,5,4,4,1,2,6,1,1,5,3,3,6,2,5,1,6,4,3,3,2,4,5,2,5,3,4,4,2,4,5,5,2,2,5,3,4,1,1,5,6,3,3,6,1,4,6,1,3,5,4,5,2,5,2,6,2,5,5,6,5,5,2,5,3,5,2,4,2,4,6,6,4,3,3,2,5,1,2,2,6,4,6,3,5,4,4,4,1,1,2,2,2,6,3,6,4,4,5,2,5,3,2,4,4,1,1,5,6,2,4,1,5,2,4,3,5,4,4,6,1,4,4,4,6,3,5,5,1,3,6,4,3,3,5,4,6,4,1,1,2,5,5,4,2,1,1,2,4,2,1,6,2,5,6,6,1,3,6,2,4,1,2,5,6,1,1,5,2,5,5,5,6,5,1,5,6,4,3,6,6,1,2,1,4,6,2,1,2,3,2,5,2,1,6,1,6,4,3,6,5,4,4,2,2,3,1,3,5,1,4,5,1,4,2,4,6,1,1,4,4,4,1,2,4,1,5,5,6,5,6,5,6,2,3,2,4,6,2,3,4,3,5,2,6,5,5,3,4,6,5,1,2,6,6,1,5,4,6,2,4,2,6,2,1,2,4,2,5,4,3,3,1,2,2,6,4,5,1,4,2,2,4,2,3,2,3,3,3,1,6,1,5,6,1,5,4,1,2,5,2,5,1,2,2,1,2,3,6,6,5,2,2,2,1,3,3,3,4,3,6,5,5,3,3,3,5,4,2,6,3,2,3,2,5,2,4,1,5,4,6,6,6,1,4,1,4,6,3,1,5,4,3,4,6,3,1,5,5,4],[8,10,10,4,5,6,7,6,3,3,3,5,6,3,5,9,3,7,5,9,8,4,4,10,6,7,9,5,8,3,7,7,8,8,7,4,10,4,7,3,7,7,10,4,3,8,5,3,9,9,6,8,4,8,10,3,4,7,5,5,4,8,7,8,4,7,9,10,9,4,3,8,6,3,9,8,7,8,6,8,9,4,4,9,6,9,7,8,8,10,3,7,8,9,8,9,4,9,5,7,5,4,9,4,4,10,7,5,4,6,5,8,7,9,10,5,6,10,7,3,9,6,6,6,7,6,9,8,10,5,7,9,3,6,9,9,9,9,9,9,3,9,5,9,10,4,6,9,10,9,10,6,10,6,5,8,3,6,4,3,4,6,8,10,5,5,4,3,7,7,7,5,10,4,9,4,3,3,4,3,10,7,3,5,5,7,4,9,6,8,6,6,6,7,3,8,10,10,3,10,6,7,5,10,4,8,8,9,10,7,6,5,6,3,3,10,3,3,8,4,8],[9,5,15,11,15,10,9,12,8,6,6,13,11,10,12,16,11,16,8,6,11,15,7,13,14,15,5,11,6,6,10,14,12,14,15,13,8,8,13,11,5,5,16,9,10,14,14,16,11,11,5,11,10,5,12,13,13,6,14,16,16,15,9,7,9,5,5,12,15,16,7,8,8,6,12,6,16,8,8,15,12,8,7,13,11,6,12,7,12,5,11,8,8,10,15,7,12,11,10,15,12,13,9,14,14,13,7,14],[13,19,10,19,15,17,14,16,19,15,15,16,13,13,12,14,10,7,16,10,7,17,7,14,12,14,9,11,8,7,10,15,16,13,17,13,13,7,11,10,16,11,9,13,14,19,15,10,11,7,15,16,14,8,16,11,8,10,7,19,19,12,15,19,10,18,16,8,9,12,13,17,9,12]],"planning_demand":59.56,"opening_backlog":5,"recruiter_hours":9,"interview_slots":5,"qualified":214,"qualified_in_time":167,"pool":406,"missing_skills":{"SQL":85,"Python":80,"Tableau":83},"required_qualified":310,"supply_shortfall":143,"scenarios":{"-25:-25":{"starts":12.5566,"open_roles":47.0034,"weekly_starts":[0.0,0.0,0.0,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557],"screens":175.5,"interviews":45.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":2.5948,"Interview slots":1.2557},"bottleneck":"Interview slots"},"-25:0":{"starts":16.7421,"open_roles":42.8179,"weekly_starts":[0.0,0.0,0.0,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742],"screens":175.5,"interviews":60.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":2.5948,"Interview slots":1.6742},"bottleneck":"Interview slots"},"-25:25":{"starts":20.9276,"open_roles":38.6324,"weekly_starts":[0.0,0.0,0.0,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928],"screens":175.5,"interviews":75.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":2.5948,"Interview slots":2.0928},"bottleneck":"Interview slots"},"-25:50":{"starts":25.1131,"open_roles":34.4469,"weekly_starts":[0.0,0.0,0.0,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113],"screens":175.5,"interviews":90.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":2.5948,"Interview slots":2.5113},"bottleneck":"Interview slots"},"0:-25":{"starts":12.5566,"open_roles":47.0034,"weekly_starts":[0.0,0.0,0.0,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557],"screens":214.0,"interviews":45.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":3.4597,"Interview slots":1.2557},"bottleneck":"Interview slots"},"0:0":{"starts":16.7421,"open_roles":42.8179,"weekly_starts":[0.0,0.0,0.0,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742],"screens":214.0,"interviews":60.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":3.4597,"Interview slots":1.6742},"bottleneck":"Interview slots"},"0:25":{"starts":20.9276,"open_roles":38.6324,"weekly_starts":[0.0,0.0,0.0,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928],"screens":214.0,"interviews":75.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":3.4597,"Interview slots":2.0928},"bottleneck":"Interview slots"},"0:50":{"starts":25.1131,"open_roles":34.4469,"weekly_starts":[0.0,0.0,0.0,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113],"screens":214.0,"interviews":90.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":3.4597,"Interview slots":2.5113},"bottleneck":"Interview slots"},"25:-25":{"starts":12.5566,"open_roles":47.0034,"weekly_starts":[0.0,0.0,0.0,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557],"screens":214.0,"interviews":45.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":4.3247,"Interview slots":1.2557},"bottleneck":"Interview slots"},"25:0":{"starts":16.7421,"open_roles":42.8179,"weekly_starts":[0.0,0.0,0.0,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742],"screens":214.0,"interviews":60.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":4.3247,"Interview slots":1.6742},"bottleneck":"Interview slots"},"25:25":{"starts":20.9276,"open_roles":38.6324,"weekly_starts":[0.0,0.0,0.0,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928],"screens":214.0,"interviews":75.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":4.3247,"Interview slots":2.0928},"bottleneck":"Interview slots"},"25:50":{"starts":25.1131,"open_roles":34.4469,"weekly_starts":[0.0,0.0,0.0,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113],"screens":214.0,"interviews":90.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":4.3247,"Interview slots":2.5113},"bottleneck":"Interview slots"},"50:-25":{"starts":12.5566,"open_roles":47.0034,"weekly_starts":[0.0,0.0,0.0,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557,1.2557],"screens":214.0,"interviews":45.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":5.1896,"Interview slots":1.2557},"bottleneck":"Interview slots"},"50:0":{"starts":16.7421,"open_roles":42.8179,"weekly_starts":[0.0,0.0,0.0,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742,1.6742],"screens":214.0,"interviews":60.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":5.1896,"Interview slots":1.6742},"bottleneck":"Interview slots"},"50:25":{"starts":20.9276,"open_roles":38.6324,"weekly_starts":[0.0,0.0,0.0,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928,2.0928],"screens":214.0,"interviews":75.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":5.1896,"Interview slots":2.0928},"bottleneck":"Interview slots"},"50:50":{"starts":25.1131,"open_roles":34.4469,"weekly_starts":[0.0,0.0,0.0,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113,2.5113],"screens":214.0,"interviews":90.0,"weekly_limits":{"Qualified supply":3.164,"Recruiter screens":5.1896,"Interview slots":2.5113},"bottleneck":"Interview slots"}}},{"id":"us-engineering-senior","market":"us","family":"Data Engineering","level":"Senior","skills":["SQL","Spark","Airflow"],"forecast":{"model":"seasonal_naive","selection_mae":{"seasonal_naive":0.462,"seasonal_drift":0.541},"replay_mae":{"seasonal_naive":0.538,"seasonal_drift":0.59},"calibration_errors":26,"residual_radius":1.0,"history":[3,3,4,2,3,2,3,2,1,2,2,1,0,1,1,0,1,1,1,2],"point":[1.0,1.0,0,1.0,1.0,1.0,1.0,1.0,2.0,1.0,2.0,2.0,2.0],"lower":[0,0,0,0,0,0,0,0,1.0,0,1.0,1.0,1.0],"upper":[2.0,2.0,1.0,2.0,2.0,2.0,2.0,2.0,3.0,2.0,3.0,3.0,3.0]},"funnel":{"counts":[264,189,71,28,21],"recent":58,"closed":201,"pending":42},"funnel_waits":[[],[3,1,2,5,5,3,3,3,1,1,5,6,3,1,4,2,6,1,1,6,1,6,5,4,6,4,5,1,5,4,5,2,3,5,2,3,3,3,6,4,5,5,2,5,4,2,3,1,4,5,6,1,1,3,3,2,3,1,2,6,1,5,2,5,2,4,3,3,2,1,5,3,6,6,4,1,6,3,3,1,1,2,4,2,1,3,3,3,2,6,3,2,1,4,1,1,5,5,2,3,3,5,6,6,6,6,5,6,1,2,6,3,1,3,6,5,4,5,6,3,2,4,6,3,2,5,6,3,5,1,6,2,6,5,4,6,2,3,3,4,2,6,6,5,1,3,5,1,2,5,2,3,4,4,1,1,2,6,5,3,3,1,1,1,3,2,3,1,1,5,2,1,3,4,6,3,1,5,1,1,2,1,5,4,6,5,2,3,4],[5,6,6,9,10,4,4,8,10,9,4,9,9,9,8,7,10,10,3,5,7,4,5,5,5,4,5,3,10,7,6,5,3,4,10,7,3,6,5,8,5,5,3,5,7,8,7,6,3,6,3,4,5,9,3,9,7,10,8,6,7,8,4,8,3,7,6,6,9,4,5],[7,9,12,16,7,11,9,16,16,7,11,6,5,14,12,12,11,9,16,12,8,13,12,5,7,8,7,13],[10,18,13,7,7,11,11,9,15,16,8,12,7,16,9,15,10,14,15,17,16]],"planning_demand":19.0,"opening_backlog":3,"recruiter_hours":8,"interview_slots":8,"qualified":79,"qualified_in_time":59,"pool":251,"missing_skills":{"SQL":71,"Spark":88,"Airflow":77},"required_qualified":171,"supply_shortfall":112,"scenarios":{"-25:-25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.3333,"Interview slots":1.7746},"bottleneck":"Qualified supply"},"-25:0":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.3333,"Interview slots":2.3662},"bottleneck":"Qualified supply"},"-25:25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.3333,"Interview slots":2.9577},"bottleneck":"Qualified supply"},"-25:50":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.3333,"Interview slots":3.5493},"bottleneck":"Qualified supply"},"0:-25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.7778,"Interview slots":1.7746},"bottleneck":"Qualified supply"},"0:0":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.7778,"Interview slots":2.3662},"bottleneck":"Qualified supply"},"0:25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.7778,"Interview slots":2.9577},"bottleneck":"Qualified supply"},"0:50":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":1.7778,"Interview slots":3.5493},"bottleneck":"Qualified supply"},"25:-25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.2222,"Interview slots":1.7746},"bottleneck":"Qualified supply"},"25:0":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.2222,"Interview slots":2.3662},"bottleneck":"Qualified supply"},"25:25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.2222,"Interview slots":2.9577},"bottleneck":"Qualified supply"},"25:50":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.2222,"Interview slots":3.5493},"bottleneck":"Qualified supply"},"50:-25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.6667,"Interview slots":1.7746},"bottleneck":"Qualified supply"},"50:0":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.6667,"Interview slots":2.3662},"bottleneck":"Qualified supply"},"50:25":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.6667,"Interview slots":2.9577},"bottleneck":"Qualified supply"},"50:50":{"starts":6.5556,"open_roles":12.4444,"weekly_starts":[0.0,0.0,0.0,0.3333,0.3333,0.8889,0.6667,0.3333,0.5556,1.1111,0.6667,1.1111,0.5556],"screens":79.0,"interviews":27.4233,"weekly_limits":{"Qualified supply":0.6752,"Recruiter screens":2.6667,"Interview slots":3.5493},"bottleneck":"Qualified supply"}}},{"id":"hk-bi-mid","market":"hk","family":"Business Intelligence","level":"Mid-level","skills":["SQL","Power BI","DAX"],"forecast":{"model":"seasonal_naive","selection_mae":{"seasonal_naive":0.641,"seasonal_drift":0.688},"replay_mae":{"seasonal_naive":0.462,"seasonal_drift":0.573},"calibration_errors":26,"residual_radius":1,"history":[2,2,2,2,1,1,1,2,1,1,2,1,2,1,1,3,2,2,2,2],"point":[3.0,3.0,3.0,3.0,3.0,3.0,2.0,2.0,3.0,3.0,2.0,2.0,3.0],"lower":[2.0,2.0,2.0,2.0,2.0,2.0,1.0,1.0,2.0,2.0,1.0,1.0,2.0],"upper":[4.0,4.0,4.0,4.0,4.0,4.0,3.0,3.0,4.0,4.0,3.0,3.0,4.0]},"funnel":{"counts":[444,331,165,73,55],"recent":108,"closed":319,"pending":70},"funnel_waits":[[],[5,5,5,3,5,3,1,6,4,1,4,5,5,2,5,1,6,5,5,2,5,1,4,1,4,1,6,4,6,4,5,4,6,5,2,2,6,5,5,1,2,4,3,3,5,3,2,1,3,1,2,5,4,2,1,3,2,1,2,5,1,1,5,6,1,6,6,5,6,1,2,3,3,6,5,2,4,3,3,6,4,2,6,6,6,4,3,5,1,2,5,6,4,3,4,3,2,4,1,3,1,6,1,4,5,4,5,3,3,3,5,2,6,1,3,2,3,4,6,2,4,4,2,6,4,2,3,1,4,3,6,2,3,2,5,6,5,3,1,2,5,3,2,5,2,4,3,6,3,5,5,5,2,5,5,5,4,5,3,6,3,5,3,5,2,1,3,1,6,3,3,5,3,3,4,4,2,4,5,1,3,5,5,4,2,4,4,2,6,2,3,2,5,2,1,2,1,4,2,2,6,3,4,2,6,6,6,4,6,3,4,3,6,2,6,4,6,2,3,4,4,2,5,5,3,4,1,5,3,1,6,3,1,6,5,4,3,2,4,2,2,2,4,4,5,1,3,4,1,1,6,1,2,3,5,1,3,4,2,4,4,4,4,1,3,4,6,6,1,6,6,3,4,2,4,2,3,2,4,6,3,1,4,6,6,3,6,2,6,2,6,6,6,4,6,1,2,6,5,1,6,1,4,2,6,4,6,2,3,3,4,4,6,5,6,3,2,5,1,1,5,2,1,1,2,4,3,5,1,5,1],[9,6,10,9,8,8,4,10,8,6,8,4,3,9,4,7,7,8,4,4,3,3,4,7,4,10,5,10,5,5,5,6,5,7,10,8,6,5,3,5,8,7,4,9,7,3,5,7,8,6,10,4,10,9,7,3,6,5,6,5,7,6,8,3,4,5,10,6,6,4,5,8,5,5,7,9,8,10,9,8,7,4,10,5,10,4,7,3,6,7,7,9,3,9,10,5,9,6,3,5,10,7,4,5,9,10,7,9,3,4,3,7,4,9,8,9,5,4,10,8,3,10,8,3,5,8,8,9,9,5,6,3,3,4,7,9,3,5,10,4,4,10,4,3,9,4,8,9,5,9,4,3,3,9,7,8,5,10,3,5,5,4,3,4,5],[16,12,10,8,16,14,16,14,10,12,16,9,5,8,15,6,11,11,12,12,7,7,15,5,14,11,9,10,13,10,15,9,11,12,13,5,8,12,7,7,12,13,5,14,8,15,7,15,10,14,5,10,13,14,15,8,13,11,10,6,14,5,5,6,11,12,13,11,7,12,6,14,13],[9,19,8,16,9,13,18,14,12,15,11,15,18,18,14,13,7,16,7,9,12,14,10,19,19,15,16,7,17,18,16,10,16,19,8,16,10,11,11,10,15,19,7,14,9,7,18,14,14,17,15,9,11,12,19]],"planning_demand":37.0,"opening_backlog":2,"recruiter_hours":3.5,"interview_slots":10,"qualified":175,"qualified_in_time":146,"pool":379,"missing_skills":{"SQL":94,"Power BI":86,"DAX":86},"required_qualified":223,"supply_shortfall":77,"scenarios":{"-25:-25":{"starts":8.7236,"open_roles":28.2764,"weekly_starts":[0.0,0.0,0.0,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724],"screens":68.25,"interviews":31.4048,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":0.8724,"Interview slots":2.5},"bottleneck":"Recruiter screens"},"-25:0":{"starts":8.7236,"open_roles":28.2764,"weekly_starts":[0.0,0.0,0.0,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724],"screens":68.25,"interviews":31.4048,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":0.8724,"Interview slots":3.3333},"bottleneck":"Recruiter screens"},"-25:25":{"starts":8.7236,"open_roles":28.2764,"weekly_starts":[0.0,0.0,0.0,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724],"screens":68.25,"interviews":31.4048,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":0.8724,"Interview slots":4.1667},"bottleneck":"Recruiter screens"},"-25:50":{"starts":8.7236,"open_roles":28.2764,"weekly_starts":[0.0,0.0,0.0,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724,0.8724],"screens":68.25,"interviews":31.4048,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":0.8724,"Interview slots":5.0},"bottleneck":"Recruiter screens"},"0:-25":{"starts":11.6314,"open_roles":25.3686,"weekly_starts":[0.0,0.0,0.0,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631],"screens":91.0,"interviews":41.8731,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.1631,"Interview slots":2.5},"bottleneck":"Recruiter screens"},"0:0":{"starts":11.6314,"open_roles":25.3686,"weekly_starts":[0.0,0.0,0.0,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631],"screens":91.0,"interviews":41.8731,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.1631,"Interview slots":3.3333},"bottleneck":"Recruiter screens"},"0:25":{"starts":11.6314,"open_roles":25.3686,"weekly_starts":[0.0,0.0,0.0,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631],"screens":91.0,"interviews":41.8731,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.1631,"Interview slots":4.1667},"bottleneck":"Recruiter screens"},"0:50":{"starts":11.6314,"open_roles":25.3686,"weekly_starts":[0.0,0.0,0.0,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631,1.1631],"screens":91.0,"interviews":41.8731,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.1631,"Interview slots":5.0},"bottleneck":"Recruiter screens"},"25:-25":{"starts":14.5393,"open_roles":22.4607,"weekly_starts":[0.0,0.0,0.0,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539],"screens":113.75,"interviews":52.3414,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.4539,"Interview slots":2.5},"bottleneck":"Recruiter screens"},"25:0":{"starts":14.5393,"open_roles":22.4607,"weekly_starts":[0.0,0.0,0.0,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539],"screens":113.75,"interviews":52.3414,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.4539,"Interview slots":3.3333},"bottleneck":"Recruiter screens"},"25:25":{"starts":14.5393,"open_roles":22.4607,"weekly_starts":[0.0,0.0,0.0,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539],"screens":113.75,"interviews":52.3414,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.4539,"Interview slots":4.1667},"bottleneck":"Recruiter screens"},"25:50":{"starts":14.5393,"open_roles":22.4607,"weekly_starts":[0.0,0.0,0.0,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539,1.4539],"screens":113.75,"interviews":52.3414,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.4539,"Interview slots":5.0},"bottleneck":"Recruiter screens"},"50:-25":{"starts":17.4471,"open_roles":19.5529,"weekly_starts":[0.0,0.0,0.0,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447],"screens":136.5,"interviews":62.8097,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.7447,"Interview slots":2.5},"bottleneck":"Recruiter screens"},"50:0":{"starts":17.4471,"open_roles":19.5529,"weekly_starts":[0.0,0.0,0.0,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447],"screens":136.5,"interviews":62.8097,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.7447,"Interview slots":3.3333},"bottleneck":"Recruiter screens"},"50:25":{"starts":17.4471,"open_roles":19.5529,"weekly_starts":[0.0,0.0,0.0,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447],"screens":136.5,"interviews":62.8097,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.7447,"Interview slots":4.1667},"bottleneck":"Recruiter screens"},"50:50":{"starts":17.4471,"open_roles":19.5529,"weekly_starts":[0.0,0.0,0.0,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447,1.7447],"screens":136.5,"interviews":62.8097,"weekly_limits":{"Qualified supply":2.2368,"Recruiter screens":1.7447,"Interview slots":5.0},"bottleneck":"Recruiter screens"}}},{"id":"hk-analytics-mid","market":"hk","family":"Data Analytics","level":"Mid-level","skills":["SQL","Excel","Tableau"],"forecast":{"model":"seasonal_naive","selection_mae":{"seasonal_naive":0.462,"seasonal_drift":0.563},"replay_mae":{"seasonal_naive":0.385,"seasonal_drift":0.504},"calibration_errors":26,"residual_radius":1,"history":[1,1,1,1,1,3,2,2,2,2,2,2,2,1,1,2,0,2,1,1],"point":[2.0,1.0,2.0,1.0,2.0,2.0,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"lower":[1.0,0,1.0,0,1.0,1.0,1.0,1.0,0,1.0,0,1.0,0],"upper":[3.0,2.0,3.0,2.0,3.0,3.0,3.0,3.0,2.0,3.0,2.0,3.0,2.0]},"funnel":{"counts":[587,460,259,146,114],"recent":140,"closed":375,"pending":98},"funnel_waits":[[],[5,6,4,6,2,4,2,4,3,5,4,4,3,5,2,1,3,6,5,1,3,2,6,3,5,5,5,4,5,3,3,4,6,3,6,6,2,1,2,6,3,6,5,2,4,3,3,3,4,1,3,3,3,2,4,3,1,4,2,4,1,2,4,1,1,1,2,4,6,6,6,5,2,6,1,6,6,5,1,4,2,2,1,4,1,3,6,2,6,6,2,4,2,5,2,3,3,6,6,6,4,3,5,2,4,1,2,2,4,1,2,5,6,6,5,3,6,1,4,2,4,5,3,2,5,5,4,3,5,3,6,2,1,4,5,5,5,6,1,1,5,2,4,4,4,1,4,2,6,6,6,2,5,3,2,6,3,2,5,1,4,4,6,6,5,4,3,1,5,3,6,1,2,4,3,5,5,1,1,5,3,6,5,6,5,3,3,6,5,4,6,5,1,1,2,1,2,1,1,1,4,3,3,3,6,3,3,6,4,6,4,1,3,6,1,3,2,4,4,1,4,2,2,6,6,3,3,2,6,2,2,3,2,5,1,2,1,4,5,6,1,5,5,2,4,6,5,1,3,5,3,4,2,6,2,3,4,3,5,2,5,5,4,4,6,6,4,4,5,3,4,4,4,3,2,4,6,6,5,4,6,4,1,4,3,3,6,5,2,2,3,3,6,2,6,4,2,3,2,4,6,5,1,6,6,3,4,6,4,4,4,5,5,1,5,1,1,3,4,4,1,1,3,6,5,5,3,6,2,1,1,4,2,1,6,3,6,3,1,3,5,5,6,2,5,4,3,4,5,2,2,6,3,2,3,1,1,6,3,1,2,5,5,3,2,1,5,4,5,2,2,3,4,6,2,2,6,1,1,6,4,2,4,4,4,4,2,6,1,3,5,2,1,6,3,5,4,3,1,6,6,3,2,3,4,2,6,1,3,5,6,1,2,2,1,4,1,4,5,4,5,6,5,4,1,2,5,6,5,6,5,5,5,2,6,5,4,1,1,5,1,6,1,3,2,1,4,4,2,2,1,6,6,5,5,6,3,4,3,5],[7,9,6,8,10,3,5,8,10,9,4,10,3,9,4,7,9,6,7,7,4,3,7,5,9,7,5,7,8,10,10,10,8,9,5,8,7,4,3,5,5,3,7,4,10,5,6,7,6,9,3,5,3,8,7,6,7,9,8,4,9,10,10,10,6,8,9,7,10,3,5,4,9,4,5,10,9,8,10,8,3,4,10,7,8,4,3,10,6,6,10,4,5,8,3,8,6,6,10,10,5,9,9,9,5,7,10,8,7,3,10,7,5,7,3,5,9,8,4,3,4,8,6,6,10,9,3,5,5,4,9,5,3,8,8,6,9,7,5,3,4,8,3,3,10,4,4,7,3,8,6,10,9,4,4,10,6,6,5,6,5,10,5,9,5,4,9,7,4,7,9,10,10,6,6,5,3,5,9,8,4,4,5,3,4,8,7,3,3,7,3,8,9,7,10,7,10,4,3,6,8,8,6,7,9,10,10,10,4,6,9,9,8,10,6,10,4,7,3,6,5,3,3,3,5,8,9,6,10,4,9,9,8,8,6,4,8,9,9,10,6,3,8,7,10,3,7,5,4,5,9,8,6,4,9,10,9,7,6],[8,13,7,13,6,9,8,10,11,10,14,16,8,9,5,16,9,15,12,16,15,16,10,6,14,8,14,9,6,10,8,6,5,14,7,14,8,15,8,16,7,13,11,12,9,7,15,16,8,5,12,16,12,16,7,14,14,10,15,14,10,6,9,7,13,5,7,6,7,11,5,8,15,6,10,12,5,10,14,7,11,9,10,9,12,8,14,16,15,9,11,6,11,7,5,8,12,10,11,5,8,7,13,16,10,9,13,8,11,16,5,7,13,13,10,7,15,10,13,11,9,7,8,13,11,5,11,6,8,14,7,14,16,8,13,13,16,14,15,6,6,5,5,12,7,16],[15,16,19,15,19,7,18,11,9,13,15,7,17,17,13,7,19,19,19,12,7,9,13,11,11,11,7,15,19,19,11,9,12,13,17,13,13,16,16,16,11,9,15,7,17,8,8,18,14,18,9,9,15,8,9,19,16,8,14,17,9,10,11,19,15,17,14,15,14,12,12,17,19,13,17,10,7,13,16,7,19,14,8,9,7,17,10,18,11,10,17,8,12,14,19,13,16,12,17,7,17,10,9,16,15,14,10,16,19,19,14,17,16,9]],"planning_demand":22.0,"opening_backlog":1,"recruiter_hours":9,"interview_slots":9,"qualified":247,"qualified_in_time":192,"pool":387,"missing_skills":{"SQL":56,"Excel":54,"Tableau":51},"required_qualified":89,"supply_shortfall":0,"scenarios":{"-25:-25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,2.971,2.971,2.971,2.971,2.971,1.1448,2.0,1.0,2.0,1.0],"screens":175.5,"interviews":81.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":3.3457,"Interview slots":2.971},"bottleneck":"Interview slots"},"-25:0":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.3457,3.3457,3.3457,2.963,2.0,1.0,2.0,1.0,2.0,1.0],"screens":175.5,"interviews":91.213,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":3.3457,"Interview slots":3.9614},"bottleneck":"Recruiter screens"},"-25:25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.3457,3.3457,3.3457,2.963,2.0,1.0,2.0,1.0,2.0,1.0],"screens":175.5,"interviews":91.213,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":3.3457,"Interview slots":4.9517},"bottleneck":"Recruiter screens"},"-25:50":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.3457,3.3457,3.3457,2.963,2.0,1.0,2.0,1.0,2.0,1.0],"screens":175.5,"interviews":91.213,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":3.3457,"Interview slots":5.9421},"bottleneck":"Recruiter screens"},"0:-25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,2.971,2.971,2.971,2.971,2.971,1.1448,2.0,1.0,2.0,1.0],"screens":229.0,"interviews":81.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":4.4609,"Interview slots":2.971},"bottleneck":"Interview slots"},"0:0":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.9614,3.9614,3.0772,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":229.0,"interviews":108.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":4.4609,"Interview slots":3.9614},"bottleneck":"Interview slots"},"0:25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.4609,3.4696,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":229.0,"interviews":118.8022,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":4.4609,"Interview slots":4.9517},"bottleneck":"Recruiter screens"},"0:50":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.4609,3.4696,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":229.0,"interviews":118.8022,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":4.4609,"Interview slots":5.9421},"bottleneck":"Recruiter screens"},"25:-25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,2.971,2.971,2.971,2.971,2.971,1.1448,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":81.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":5.5761,"Interview slots":2.971},"bottleneck":"Interview slots"},"25:0":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.9614,3.9614,3.0772,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":108.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":5.5761,"Interview slots":3.9614},"bottleneck":"Interview slots"},"25:25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.7087,3.2217,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":125.5478,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":5.5761,"Interview slots":4.9517},"bottleneck":"Qualified supply"},"25:50":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.7087,3.2217,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":126.9663,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":5.5761,"Interview slots":5.9421},"bottleneck":"Qualified supply"},"50:-25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,2.971,2.971,2.971,2.971,2.971,1.1448,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":81.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":6.6913,"Interview slots":2.971},"bottleneck":"Interview slots"},"50:0":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,3.9614,3.9614,3.0772,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":108.0,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":6.6913,"Interview slots":3.9614},"bottleneck":"Interview slots"},"50:25":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.7087,3.2217,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":125.5478,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":6.6913,"Interview slots":4.9517},"bottleneck":"Qualified supply"},"50:50":{"starts":22.0,"open_roles":0.0,"weekly_starts":[0.0,0.0,0.0,4.7087,3.2217,3.0696,2.0,2.0,1.0,2.0,1.0,2.0,1.0],"screens":247.0,"interviews":127.2478,"weekly_limits":{"Qualified supply":4.7087,"Recruiter screens":6.6913,"Interview slots":5.9421},"bottleneck":"Qualified supply"}}}]}</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("case-data").textContent);
+const get = (id) => document.getElementById(id);
+const segmentName = (row) => `${data.markets[row.market]} · ${row.family} · ${row.level}`;
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+const number = (value) => value == null ? "Unknown" : new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
+const modelName = { seasonal_naive: "Seasonal naïve", seasonal_drift: "Seasonal drift" };
+const labelCount = (value, singular, plural) => `${number(value)} ${value === 1 ? singular : plural}`;
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content != null) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+function option(parent, value, label) {
+  const node = element("option", label);
+  node.value = value;
+  parent.append(node);
+}
+function makeTable(target, caption, headers, rows, highlight = () => false) {
+  const table = element("table");
+  table.createCaption().textContent = caption;
+  const head = table.createTHead().insertRow();
+  for (const title of headers) {
+    const cell = element("th", title);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [rowIndex, row] of rows.entries()) {
+    const tr = body.insertRow();
+    for (const [i, value] of row.entries()) {
+      const cell = element(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.append(element("span", String(value), highlight(rowIndex, i) ? "alert" : ""));
+      tr.append(cell);
+    }
+  }
+  get(target).replaceChildren(table);
+}
+function median(values) {
+  const sorted = values.slice().sort((a,b) => a-b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length ? (sorted.length % 2 ? sorted[mid] : (sorted[mid-1] + sorted[mid]) / 2) : null;
+}
+
+const scope = get("scope");
+option(scope, "all", "All markets");
+for (const [id, name] of Object.entries(data.markets)) option(scope, id, name);
+for (const row of data.segments) option(scope, row.id, segmentName(row));
+for (const control of [get("recruiters"), get("interviews")]) {
+  for (const amount of data.adjustments_pct) option(control, amount, amount === 0 ? "Baseline" : `${amount > 0 ? "+" : ""}${amount}% vs baseline`);
+  control.value = "0";
+}
+const canvas = get("forecast-chart");
+let series;
+function drawForecast() {
+  if (!series) return;
+  const { history, point, lower, upper } = series;
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (width < 10 || height < 10) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(pixelRatio, pixelRatio);
+  const plot = { left: 32, top: 14, right: width - 12, bottom: height - 28 };
+  const top = Math.ceil(Math.max(4, ...history, ...upper) / 4) * 4;
+  const x = (index) => plot.left + (plot.right - plot.left) * index / (history.length + point.length - 1);
+  const y = (value) => plot.bottom - (plot.bottom - plot.top) * value / top;
+  ctx.font = "12px system-ui";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let step = 0; step <= 4; step++) {
+    const value = top * step / 4;
+    ctx.strokeStyle = "#e2e9ee";
+    ctx.beginPath(); ctx.moveTo(plot.left, y(value)); ctx.lineTo(plot.right, y(value)); ctx.stroke();
+    ctx.fillStyle = "#4d6273"; ctx.fillText(String(value), plot.left - 6, y(value));
+  }
+  const start = history.length;
+  ctx.fillStyle = "#bde6d9";
+  ctx.beginPath();
+  upper.forEach((value,i) => ctx.lineTo(x(start+i), y(value)));
+  for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(x(start+i), y(lower[i]));
+  ctx.closePath();
+  ctx.fill();
+  function trace(values, offset, color, dashed) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash(dashed ? [5, 3] : []);
+    ctx.beginPath();
+    values.forEach((value, i) => ctx.lineTo(x(offset+i), y(value)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  trace(history, 0, "#132c43", false);
+  trace(point, start, "#067765", true);
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#4d6273";
+  const ticks = width < 425 ? [0, start, start+point.length-1] : [0, 9, start, start+6, start+point.length-1];
+  for (const [i, index] of ticks.entries()) {
+    ctx.textAlign = i === 0 ? "left" : i === ticks.length-1 ? "right" : "center";
+    ctx.fillText(data.week_labels[index].slice(5), x(index), plot.bottom + 15);
+  }
+}
+new ResizeObserver(drawForecast).observe(canvas);
+
+function render() {
+  const rows = data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
+  const recruiterPct = Number(get("recruiters").value);
+  const slotPct = Number(get("interviews").value);
+  const planned = sum(rows.map((row) => row.planning_demand));
+  const backlog = sum(rows.map((row) => row.opening_backlog));
+  const caseKey = `${recruiterPct}:${slotPct}`;
+  const projection = rows.map((row) => row.scenarios[caseKey]);
+  const starts = sum(projection.map((row) => row.starts));
+  const baseline = sum(rows.map((row) => row.scenarios["0:0"].starts));
+  const gap = rows.some((row) => row.supply_shortfall === null) ? null : sum(rows.map((row) => row.supply_shortfall));
+  get("needed").textContent = number(planned);
+  get("backlog").textContent = `Includes ${number(backlog)} already open`;
+  get("starts").textContent = number(starts);
+  get("comparison").textContent = `${starts > baseline ? "+" : ""}${number(starts - baseline)} vs. baseline`;
+  get("unfilled").textContent = number(sum(projection.map((row) => row.open_roles)));
+  get("gap").textContent = number(gap);
+
+  series = Object.fromEntries(["history", "point", "lower", "upper"].map((key) =>
+    [key, rows[0].forecast[key].map((_,i) => sum(rows.map((row) => row.forecast[key][i])))]));
+  drawForecast();
+  makeTable("forecast-values", "Forecast weekly new openings", ["Week starting", "Estimate", "Lower", "Upper"],
+    series.point.map((point, i) => [data.week_labels[series.history.length+i], number(point), number(series.lower[i]), number(series.upper[i])]));
+  makeTable("backtests", "Held-out mean absolute error (openings per week)", ["Segment", "Seasonal naïve", "Seasonal drift", "Selected"],
+    rows.map((row) => [segmentName(row), row.forecast.replay_mae.seasonal_naive.toFixed(3),
+      row.forecast.replay_mae.seasonal_drift.toFixed(3), modelName[row.forecast.model]]));
+
+  const counts = data.stages.map((_, i) => sum(rows.map((row) => row.funnel.counts[i])));
+  const items = data.stages.map((stage, i) => {
+    const item = element("li");
+    const title = element("div", null, "funnel-title");
+    title.append(element("span", stage), element("span", number(counts[i])));
+    const track = element("div", null, "funnel-track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = element("div", null, "funnel-bar");
+    bar.style.width = `${counts[0] ? 100 * counts[i] / counts[0] : 0}%`;
+    track.append(bar);
+    const prev = i ? counts[i-1] : 0;
+    const mid = median(rows.flatMap((row) => row.funnel_waits[i]));
+    const info = i === 0 ? "Mature applications" : [
+      prev ? `${number(100 * counts[i] / prev)}% from previous stage` : "Unknown conversion",
+      mid != null ? `${number(mid)} days median from previous stage` : "Unknown stage time",
+    ].join(" · ");
+    item.append(title, track, element("p", info, "funnel-meta"));
+    return item;
+  });
+  get("funnel-list").replaceChildren(...items);
+  const recent = sum(rows.map((row) => row.funnel.recent));
+  const closed = sum(rows.map((row) => row.funnel.closed));
+  const pending = sum(rows.map((row) => row.funnel.pending));
+  get("funnel-foot").replaceChildren(element("span", `${recent} recent applications excluded`),
+    element("span", `${closed} closed without hire`), element("span", `${pending} unresolved at cutoff`));
+
+  makeTable("capacity-table", "Selected staffing scenario", ["Planning segment", "Recruiter h/wk", "Interview slots/wk",
+    "Planned hires", "Starts", "Unfilled", "Tightest resource"], rows.map((row,i) => [
+    segmentName(row), number(row.recruiter_hours*(1+recruiterPct/100)), number(row.interview_slots*(1+slotPct/100)),
+    number(row.planning_demand), number(projection[i].starts), number(projection[i].open_roles), projection[i].bottleneck,
+  ]), (row, column) => column === 5 && projection[row].open_roles > 0);
+  makeTable("weekly-starts", "Expected starts for the selected scope", ["Week starting", "Baseline starts", "Scenario starts"],
+    projection[0].weekly_starts.map((_, i) => [
+      data.week_labels[series.history.length + i],
+      number(sum(rows.map((row) => row.scenarios["0:0"].weekly_starts[i]))),
+      number(sum(projection.map((row) => row.weekly_starts[i]))),
+    ]));
+  makeTable("supply-table", "Ranked by additional qualified candidates needed", ["Planning segment", "Skill bundle", "Candidate pool",
+    "Matched in time", "Matched arrivals needed", "Gap", "Most common missing skill"],
+    [...rows].sort((a,b) => (b.supply_shortfall ?? -1) - (a.supply_shortfall ?? -1)).map((row) => {
+      const [skill, count] = Object.entries(row.missing_skills).sort((a,b) => b[1]-a[1])[0];
+      return [segmentName(row), row.skills.join(" · "), number(row.pool), labelCount(row.qualified_in_time, "candidate", "candidates"),
+        number(row.required_qualified), number(row.supply_shortfall), count ? `${skill} (${count})` : "None"];
+    }));
+}
+
+for (const control of [scope, get("recruiters"), get("interviews")]) control.addEventListener("change", render);
+get("metadata").textContent = `Synthetic seed ${data.seed} · Snapshot ${data.as_of} · ${data.history_weeks} weeks of demand history · JobFit AI`;
+render();
+</script>
+</html>

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added an offline recruiting analytics and workforce planning dashboard with 13-week demand,
+  capacity scenarios, skill-bundle supply gaps and mature recruiting funnel metrics.
+  Verification passed 143 Python tests, 3 extension browser tests and the production build.
+  The dashboard passed scenario, market and mobile layout checks, and both artifacts reproduced byte for byte.
+
 - Added GitHub Pages deployment for the tracked product website directory.
 
 - Added a standalone product website with an interactive screening and mock interview demo,

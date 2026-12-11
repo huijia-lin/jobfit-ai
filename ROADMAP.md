@@ -117,6 +117,15 @@ Future updates may support a documented public USCIS data feed and confirmed leg
   keep pending applications censored, and evaluate calibration per market and rubric version before
   exposing probability estimates. Separate synthetic rule evaluation from representative outcome validation.
 
+## Recruiting analytics and workforce planning
+
+- Added a standalone synthetic case study with a 13-week demand baseline, rolling backtest and
+  residual range, stage-constrained capacity simulation, aggregate skill-bundle supply, and a
+  mature-cohort recruiting funnel. The report supports market and segment filters.
+- Future validation can use authorized employer requisition, stage event, start, sourcing and
+  resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
+  scenario sensitivity and uncertainty on representative cohorts before operational use.
+
 ## Job understanding and retrieval evaluation
 
 - The offline retrieval benchmark compares Tracker rules, BM25, and MiniLM cosine ranking on

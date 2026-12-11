@@ -311,3 +311,19 @@ account and payment service.
 GitHub Pages uses the workflow in `.github/workflows/deploy-website.yml`. On a relevant push
 to `main` or a manual run on `main`, it packages the tracked website directory as the root
 of the Pages artifact. The deployment needs no application API, billing credentials or database.
+
+## Offline workforce planning
+
+The case study uses JobFit job-family and level identifiers for synthetic planning segments. The
+Python generator builds reproducible histories, milestone cohorts, skill bundles and headcount
+scenarios. Its data never enters the single-user Tracker. The JSON report carries model metadata,
+weekly demand estimates, yield inputs and precomputed scenario outputs. The standalone HTML
+applies market filters and selects the calculated scenario without any runtime network calls.
+
+At each backtest origin, forecasts use only weeks already observed. Model selection uses the first
+three origins, and two later origins estimate absolute errors and an empirical forecast radius.
+For aggregated views, ranges sum segment bounds as a scenario envelope. Each segment's allocated
+hours and slots are independent. The expected-flow simulation advances one week per stage, starts
+from an empty pipeline, caps starts by open roles and lets excess projected starts expire that week.
+The reported bottleneck identifies the tightest individual resource in steady state. Changes
+to opening timing can also affect realized throughput in the simulated horizon.

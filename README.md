@@ -179,6 +179,38 @@ evidence ID integrity check. Eligibility, sponsorship, score and recommendation 
 all 13 cases. Each case produced the same result on repeat. These measurements describe the local
 rules on this small synthetic corpus. [Calibration roadmap](ROADMAP.md#conversion-intelligence-and-experimentation)
 
+## Recruiting analytics and workforce planning
+
+Open the [standalone dashboard](evaluation/reports/workforce_planning.html) in a browser. It is an
+offline employer-side case study with synthetic data for four job-family and level combinations in
+the United States and Hong Kong. Use the market filter and staffing controls to compare 16 recruiter
+hour and interview slot scenarios over the same 13-week hiring plan.
+
+- **Demand forecast.** Compare seasonal naïve forecasting with recent seasonal drift. Five rolling
+  13-week replays within the 130-week history use three folds for model selection and two later
+  folds for held-out MAE and a residual-based range. The summed range is a planning envelope across
+  segments.
+- **Capacity.** Advance expected volume through screening, interview, offer and start with weekly
+  stage lags, available resources and an open-headcount cap. The baseline has no in-flight pipeline.
+  Under the canonical seed, 137.6 hires are needed, including backlog. Baseline expected starts are
+  56.9. With 50% more interview slots, they reach 65.3. Raising recruiter hours and interview slots
+  by 50% reaches 71.1.
+- **Talent supply.** Match fictional candidates against each market, job family, level and complete
+  skill bundle. Report the projected timely supply, candidates needed at mature funnel yields, the
+  gap and the most common missing skill in the projected pool.
+- **Funnel.** Use a 42-day application cohort window for stage counts, transition conversion and
+  median time from the previous stage. Recent cohorts are excluded. Closures and unresolved
+  outcomes are reported separately. Stage-time medians use applications that reached the stage
+  within the window.
+
+Reproduce the dashboard and its numeric [JSON report](evaluation/reports/workforce_planning.json)
+from the repository root. The generator reads no database, API or candidate files.
+
+```sh
+PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py
+```
+
 ## Resume strategy experiment
 
 1. In **Tracker**, open a saved posting you are eligible for and intend to apply to. In **Resume A/B experiment**, confirm eligibility and use **Randomly assign resume strategy** before submitting. Each eligible posting gets one independent 50/50 assignment.
