@@ -328,6 +328,16 @@ from an empty pipeline, caps starts by open roles and lets excess projected star
 The reported bottleneck identifies the tightest individual resource in steady state. Changes
 to opening timing can also affect realized throughput in the simulated horizon.
 
+The forecast audit scores the same two held-out 13-week windows against a seasonal naïve baseline.
+Model selection stays fixed after the first three windows. Each held-out forecast uses only the
+history available at its origin. Within each scope, actuals and both forecasts sum by calendar week
+before error calculation, so segment misses can offset. The replay range clips its lower bound at
+zero and uses the empirical 80th percentile of the 39 earlier absolute scope errors. Those weeks
+also supported model selection. Coverage counts inclusive bounds on the later windows, and bias
+means forecast minus actual. The audit range differs from the upcoming planning envelope, whose
+segment radii use the later residuals. The small synthetic sample supports a method check.
+[Rolling forecasting origin reference](https://otexts.com/fpptr/tscv.html)
+
 The staffing allocator takes the already projected segment scenarios and enumerates their
 nonnegative combinations. A plan must satisfy both weekly resource limits. Ranking first maximizes
 expected starts, then minimizes additional hours, then minimizes additional slots. Decimal arithmetic

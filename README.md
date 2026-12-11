@@ -190,6 +190,11 @@ hour and interview slot scenarios over the same 13-week hiring plan.
   13-week replays within the 130-week history use three folds for model selection and two later
   folds for held-out MAE and a residual-based range. The summed range is a planning envelope across
   segments.
+- **Forecast audit.** Switch markets and windows to inspect weekly observed openings, forecast
+  errors, bias and replay-range coverage. On 26 held-out synthetic weeks, the selected models
+  averaged 1.59 openings of absolute error per week against 1.88 for last year's same-week
+  baseline. The all-market replay range covered 16 of 26 weeks, with every miss above the range.
+  [Rolling forecasting origin reference](https://otexts.com/fpptr/tscv.html)
 - **Capacity.** Advance expected volume through screening, interview, offer and start with weekly
   stage lags, available resources and an open-headcount cap. The baseline has no in-flight pipeline.
   Under the canonical seed, 137.6 hires are needed, including backlog. Baseline expected starts are
@@ -232,7 +237,7 @@ from the repository root. The generator reads no database, API or candidate file
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
-PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py evaluation/test_workforce_targets.py evaluation/test_workforce_pipeline.py
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_forecast.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py evaluation/test_workforce_targets.py evaluation/test_workforce_pipeline.py
 ```
 
 ## Resume strategy experiment

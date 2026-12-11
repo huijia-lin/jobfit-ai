@@ -134,6 +134,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Added 42-day competing-risks estimates for first interview and hire, with application-week
   bootstrap intervals. Investigate calendar, channel and requisition effects when validating
   censoring and stage definitions on authorized data.
+- Added a market-level demand forecast audit with a same-week baseline, signed bias and empirical
+  coverage. Extend validation with more held-out windows and test whether market shifts require
+  updating the residual ranges or adding forecast inputs.
 - Future validation can use authorized employer requisition, stage event, start, sourcing and
   resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
   scenario sensitivity and uncertainty on representative cohorts before operational use.

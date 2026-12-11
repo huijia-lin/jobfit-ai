@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "source": "synthetic",
   "seed": 12804,
   "as_of": "2026-12-07",
@@ -24562,6 +24562,2176 @@
               ]
             }
           }
+        }
+      }
+    }
+  },
+  "forecast_audit": {
+    "range_quantile": 0.8,
+    "calibration_weeks": 39,
+    "weeks_per_window": 13,
+    "scopes": {
+      "all": {
+        "radius": 2.08,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 9,
+                "selected": 9.73,
+                "baseline": 9.0,
+                "error": 0.73,
+                "lower": 7.65,
+                "upper": 11.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 9,
+                "selected": 9.73,
+                "baseline": 9.0,
+                "error": 0.73,
+                "lower": 7.65,
+                "upper": 11.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 11,
+                "selected": 8.73,
+                "baseline": 8.0,
+                "error": -2.27,
+                "lower": 6.65,
+                "upper": 10.81,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 8,
+                "selected": 7.73,
+                "baseline": 7.0,
+                "error": -0.27,
+                "lower": 5.65,
+                "upper": 9.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 10,
+                "selected": 11.73,
+                "baseline": 11.0,
+                "error": 1.73,
+                "lower": 9.65,
+                "upper": 13.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 11,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -4.27,
+                "lower": 4.65,
+                "upper": 8.81,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 10,
+                "selected": 9.73,
+                "baseline": 9.0,
+                "error": -0.27,
+                "lower": 7.65,
+                "upper": 11.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 12,
+                "selected": 8.73,
+                "baseline": 8.0,
+                "error": -3.27,
+                "lower": 6.65,
+                "upper": 10.81,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 12,
+                "selected": 7.73,
+                "baseline": 7.0,
+                "error": -4.27,
+                "lower": 5.65,
+                "upper": 9.81,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 10,
+                "selected": 9.73,
+                "baseline": 9.0,
+                "error": -0.27,
+                "lower": 7.65,
+                "upper": 11.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 10,
+                "selected": 8.73,
+                "baseline": 8.0,
+                "error": -1.27,
+                "lower": 6.65,
+                "upper": 10.81,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 11,
+                "selected": 8.73,
+                "baseline": 8.0,
+                "error": -2.27,
+                "lower": 6.65,
+                "upper": 10.81,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 11,
+                "selected": 7.73,
+                "baseline": 7.0,
+                "error": -3.27,
+                "lower": 5.65,
+                "upper": 9.81,
+                "coverage": "above"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 134,
+              "mae": 1.9146,
+              "baseline_mae": 2.3077,
+              "mean_bias": -1.4238,
+              "covered": 7,
+              "coverage": 0.5385,
+              "actual_above": 6,
+              "actual_below": 0,
+              "mean_range_width": 4.16
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 11,
+                "selected": 8.88,
+                "baseline": 8.0,
+                "error": -2.12,
+                "lower": 6.8,
+                "upper": 10.96,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 9,
+                "selected": 10.88,
+                "baseline": 10.0,
+                "error": 1.88,
+                "lower": 8.8,
+                "upper": 12.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 10,
+                "selected": 10.88,
+                "baseline": 10.0,
+                "error": 0.88,
+                "lower": 8.8,
+                "upper": 12.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 10,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": -2.12,
+                "lower": 5.8,
+                "upper": 9.96,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 9,
+                "selected": 9.88,
+                "baseline": 9.0,
+                "error": 0.88,
+                "lower": 7.8,
+                "upper": 11.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 10,
+                "selected": 8.88,
+                "baseline": 8.0,
+                "error": -1.12,
+                "lower": 6.8,
+                "upper": 10.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 9,
+                "selected": 9.88,
+                "baseline": 9.0,
+                "error": 0.88,
+                "lower": 7.8,
+                "upper": 11.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 9,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": -1.12,
+                "lower": 5.8,
+                "upper": 9.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 9,
+                "selected": 8.88,
+                "baseline": 8.0,
+                "error": -0.12,
+                "lower": 6.8,
+                "upper": 10.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 8,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": -0.12,
+                "lower": 5.8,
+                "upper": 9.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 11,
+                "selected": 8.88,
+                "baseline": 8.0,
+                "error": -2.12,
+                "lower": 6.8,
+                "upper": 10.96,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 8,
+                "selected": 8.88,
+                "baseline": 8.0,
+                "error": 0.88,
+                "lower": 6.8,
+                "upper": 10.96,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 10,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": -2.12,
+                "lower": 5.8,
+                "upper": 9.96,
+                "coverage": "above"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 123,
+              "mae": 1.2585,
+              "baseline_mae": 1.4615,
+              "mean_bias": -0.4277,
+              "covered": 9,
+              "coverage": 0.6923,
+              "actual_above": 4,
+              "actual_below": 0,
+              "mean_range_width": 4.16
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 257,
+          "mae": 1.5865,
+          "baseline_mae": 1.8846,
+          "mean_bias": -0.9258,
+          "covered": 16,
+          "coverage": 0.6154,
+          "actual_above": 10,
+          "actual_below": 0,
+          "mean_range_width": 4.16
+        }
+      },
+      "us": {
+        "radius": 1.92,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 6,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": 0.73,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 7,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -0.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 8,
+                "selected": 5.73,
+                "baseline": 5.0,
+                "error": -2.27,
+                "lower": 3.81,
+                "upper": 7.65,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 6,
+                "selected": 5.73,
+                "baseline": 5.0,
+                "error": -0.27,
+                "lower": 3.81,
+                "upper": 7.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 7,
+                "selected": 8.73,
+                "baseline": 8.0,
+                "error": 1.73,
+                "lower": 6.81,
+                "upper": 10.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 7,
+                "selected": 5.73,
+                "baseline": 5.0,
+                "error": -1.27,
+                "lower": 3.81,
+                "upper": 7.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 7,
+                "selected": 7.73,
+                "baseline": 7.0,
+                "error": 0.73,
+                "lower": 5.81,
+                "upper": 9.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 9,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -2.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 9,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -2.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 7,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -0.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 8,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -1.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 7,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -0.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 8,
+                "selected": 6.73,
+                "baseline": 6.0,
+                "error": -1.27,
+                "lower": 4.81,
+                "upper": 8.65,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 96,
+              "mae": 1.1454,
+              "baseline_mae": 1.5385,
+              "mean_bias": -0.6546,
+              "covered": 10,
+              "coverage": 0.7692,
+              "actual_above": 3,
+              "actual_below": 0,
+              "mean_range_width": 3.84
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 7,
+                "selected": 6.88,
+                "baseline": 6.0,
+                "error": -0.12,
+                "lower": 4.96,
+                "upper": 8.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 6,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": 1.88,
+                "lower": 5.96,
+                "upper": 9.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 7,
+                "selected": 7.88,
+                "baseline": 7.0,
+                "error": 0.88,
+                "lower": 5.96,
+                "upper": 9.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 6,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -1.12,
+                "lower": 2.96,
+                "upper": 6.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 6,
+                "selected": 6.88,
+                "baseline": 6.0,
+                "error": 0.88,
+                "lower": 4.96,
+                "upper": 8.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 6,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": -0.12,
+                "lower": 3.96,
+                "upper": 7.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 7,
+                "selected": 6.88,
+                "baseline": 6.0,
+                "error": -0.12,
+                "lower": 4.96,
+                "upper": 8.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 7,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": -1.12,
+                "lower": 3.96,
+                "upper": 7.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 4,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": 1.88,
+                "lower": 3.96,
+                "upper": 7.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 6,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -1.12,
+                "lower": 2.96,
+                "upper": 6.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 7,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -2.12,
+                "lower": 2.96,
+                "upper": 6.8,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 5,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": 0.88,
+                "lower": 3.96,
+                "upper": 7.8,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 7,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -2.12,
+                "lower": 2.96,
+                "upper": 6.8,
+                "coverage": "above"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 81,
+              "mae": 1.1046,
+              "baseline_mae": 1.3077,
+              "mean_bias": -0.12,
+              "covered": 11,
+              "coverage": 0.8462,
+              "actual_above": 2,
+              "actual_below": 0,
+              "mean_range_width": 3.84
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 177,
+          "mae": 1.125,
+          "baseline_mae": 1.4231,
+          "mean_bias": -0.3873,
+          "covered": 21,
+          "coverage": 0.8077,
+          "actual_above": 5,
+          "actual_below": 0,
+          "mean_range_width": 3.84
+        }
+      },
+      "us-analytics-senior": {
+        "radius": 1.04,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 6,
+                "selected": 3.73,
+                "baseline": 3.0,
+                "error": -2.27,
+                "lower": 2.69,
+                "upper": 4.77,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 4,
+                "selected": 3.73,
+                "baseline": 3.0,
+                "error": -0.27,
+                "lower": 2.69,
+                "upper": 4.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 5,
+                "selected": 5.73,
+                "baseline": 5.0,
+                "error": 0.73,
+                "lower": 4.69,
+                "upper": 6.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 5,
+                "selected": 3.73,
+                "baseline": 3.0,
+                "error": -1.27,
+                "lower": 2.69,
+                "upper": 4.77,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 4,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": 0.73,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 6,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -1.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 5,
+                "selected": 3.73,
+                "baseline": 3.0,
+                "error": -1.27,
+                "lower": 2.69,
+                "upper": 4.77,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 5,
+                "selected": 4.73,
+                "baseline": 4.0,
+                "error": -0.27,
+                "lower": 3.69,
+                "upper": 5.77,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 65,
+              "mae": 0.7254,
+              "baseline_mae": 1.2308,
+              "mean_bias": -0.5008,
+              "covered": 9,
+              "coverage": 0.6923,
+              "actual_above": 4,
+              "actual_below": 0,
+              "mean_range_width": 2.08
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 5,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -0.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 5,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": 0.88,
+                "lower": 4.84,
+                "upper": 6.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 5,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": 0.88,
+                "lower": 4.84,
+                "upper": 6.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 4,
+                "selected": 3.88,
+                "baseline": 3.0,
+                "error": -0.12,
+                "lower": 2.84,
+                "upper": 4.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 5,
+                "selected": 5.88,
+                "baseline": 5.0,
+                "error": 0.88,
+                "lower": 4.84,
+                "upper": 6.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 6,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -1.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 6,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -1.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 6,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -1.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 4,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": 0.88,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 5,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -0.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 6,
+                "selected": 3.88,
+                "baseline": 3.0,
+                "error": -2.12,
+                "lower": 2.84,
+                "upper": 4.92,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 4,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": 0.88,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 5,
+                "selected": 4.88,
+                "baseline": 4.0,
+                "error": -0.12,
+                "lower": 3.84,
+                "upper": 5.92,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 66,
+              "mae": 0.7969,
+              "baseline_mae": 1.0,
+              "mean_bias": -0.12,
+              "covered": 9,
+              "coverage": 0.6923,
+              "actual_above": 4,
+              "actual_below": 0,
+              "mean_range_width": 2.08
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 131,
+          "mae": 0.7612,
+          "baseline_mae": 1.1154,
+          "mean_bias": -0.3104,
+          "covered": 18,
+          "coverage": 0.6923,
+          "actual_above": 8,
+          "actual_below": 0,
+          "mean_range_width": 2.08
+        }
+      },
+      "us-engineering-senior": {
+        "radius": 1.0,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 1,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 2,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 3,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 4,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -2.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 3,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 31,
+              "mae": 0.4615,
+              "baseline_mae": 0.4615,
+              "mean_bias": -0.1538,
+              "covered": 12,
+              "coverage": 0.9231,
+              "actual_above": 1,
+              "actual_below": 0,
+              "mean_range_width": 2.0
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 1,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 0,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 1,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 0,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 1,
+                "selected": 0,
+                "baseline": 0,
+                "error": -1,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 2,
+                "selected": 0,
+                "baseline": 0,
+                "error": -2,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "above"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 15,
+              "mae": 0.6154,
+              "baseline_mae": 0.6154,
+              "mean_bias": 0.0,
+              "covered": 12,
+              "coverage": 0.9231,
+              "actual_above": 1,
+              "actual_below": 0,
+              "mean_range_width": 1.8462
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 46,
+          "mae": 0.5385,
+          "baseline_mae": 0.5385,
+          "mean_bias": -0.0769,
+          "covered": 24,
+          "coverage": 0.9231,
+          "actual_above": 2,
+          "actual_below": 0,
+          "mean_range_width": 1.9231
+        }
+      },
+      "hk": {
+        "radius": 1.0,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 2,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 4,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -3.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 3,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 3,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 3,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -2.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 4,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -2.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 3,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -2.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 38,
+              "mae": 0.9231,
+              "baseline_mae": 0.9231,
+              "mean_bias": -0.7692,
+              "covered": 9,
+              "coverage": 0.6923,
+              "actual_above": 4,
+              "actual_below": 0,
+              "mean_range_width": 2.0
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 4,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -2.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 4,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": -1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 4,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": -1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 2,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 5,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": -2.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 2,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 4,
+                "selected": 4.0,
+                "baseline": 4.0,
+                "error": 0.0,
+                "lower": 3.0,
+                "upper": 5.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 42,
+              "mae": 0.6154,
+              "baseline_mae": 0.6154,
+              "mean_bias": -0.3077,
+              "covered": 11,
+              "coverage": 0.8462,
+              "actual_above": 2,
+              "actual_below": 0,
+              "mean_range_width": 2.0
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 80,
+          "mae": 0.7692,
+          "baseline_mae": 0.7692,
+          "mean_bias": -0.5385,
+          "covered": 20,
+          "coverage": 0.7692,
+          "actual_above": 6,
+          "actual_below": 0,
+          "mean_range_width": 2.0
+        }
+      },
+      "hk-bi-mid": {
+        "radius": 1.0,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 2,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 1.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 3,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": -1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 3,
+                "selected": 3.0,
+                "baseline": 3.0,
+                "error": 0.0,
+                "lower": 2.0,
+                "upper": 4.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 4,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -3.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 1,
+                "selected": 0,
+                "baseline": 0,
+                "error": -1,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 28,
+              "mae": 0.5385,
+              "baseline_mae": 0.5385,
+              "mean_bias": -0.3846,
+              "covered": 12,
+              "coverage": 0.9231,
+              "actual_above": 1,
+              "actual_below": 0,
+              "mean_range_width": 1.9231
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 3,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -2.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 22,
+              "mae": 0.3846,
+              "baseline_mae": 0.3846,
+              "mean_bias": -0.3846,
+              "covered": 12,
+              "coverage": 0.9231,
+              "actual_above": 1,
+              "actual_below": 0,
+              "mean_range_width": 2.0
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 50,
+          "mae": 0.4615,
+          "baseline_mae": 0.4615,
+          "mean_bias": -0.3846,
+          "covered": 24,
+          "coverage": 0.9231,
+          "actual_above": 2,
+          "actual_below": 0,
+          "mean_range_width": 1.9615
+        }
+      },
+      "hk-analytics-mid": {
+        "radius": 1.0,
+        "windows": {
+          "2026-06-08": {
+            "weeks": [
+              {
+                "week": "2026-06-08",
+                "actual": 0,
+                "selected": 0,
+                "baseline": 0,
+                "error": 0,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-15",
+                "actual": 0,
+                "selected": 0,
+                "baseline": 0,
+                "error": 0,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-22",
+                "actual": 0,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-06-29",
+                "actual": 0,
+                "selected": 0,
+                "baseline": 0,
+                "error": 0,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-06",
+                "actual": 0,
+                "selected": 0,
+                "baseline": 0,
+                "error": 0,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-13",
+                "actual": 0,
+                "selected": 0,
+                "baseline": 0,
+                "error": 0,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-20",
+                "actual": 1,
+                "selected": 0,
+                "baseline": 0,
+                "error": -1,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-07-27",
+                "actual": 1,
+                "selected": 0,
+                "baseline": 0,
+                "error": -1,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-03",
+                "actual": 1,
+                "selected": 0,
+                "baseline": 0,
+                "error": -1,
+                "lower": 0,
+                "upper": 1.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-10",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-17",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-08-24",
+                "actual": 3,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -2.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "above"
+              },
+              {
+                "week": "2026-08-31",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 10,
+              "mae": 0.5385,
+              "baseline_mae": 0.5385,
+              "mean_bias": -0.3846,
+              "covered": 12,
+              "coverage": 0.9231,
+              "actual_above": 1,
+              "actual_below": 0,
+              "mean_range_width": 1.3846
+            }
+          },
+          "2026-09-07": {
+            "weeks": [
+              {
+                "week": "2026-09-07",
+                "actual": 2,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": -1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-14",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-21",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-09-28",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-05",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-12",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-19",
+                "actual": 1,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 1.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-10-26",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-02",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-09",
+                "actual": 0,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 1.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-16",
+                "actual": 2,
+                "selected": 2.0,
+                "baseline": 2.0,
+                "error": 0.0,
+                "lower": 1.0,
+                "upper": 3.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-23",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              },
+              {
+                "week": "2026-11-30",
+                "actual": 1,
+                "selected": 1.0,
+                "baseline": 1.0,
+                "error": 0.0,
+                "lower": 0,
+                "upper": 2.0,
+                "coverage": "covered"
+              }
+            ],
+            "metrics": {
+              "weeks": 13,
+              "actual_total": 20,
+              "mae": 0.2308,
+              "baseline_mae": 0.2308,
+              "mean_bias": 0.0769,
+              "covered": 13,
+              "coverage": 1.0,
+              "actual_above": 0,
+              "actual_below": 0,
+              "mean_range_width": 2.0
+            }
+          }
+        },
+        "metrics": {
+          "weeks": 26,
+          "actual_total": 30,
+          "mae": 0.3846,
+          "baseline_mae": 0.3846,
+          "mean_bias": -0.1538,
+          "covered": 25,
+          "coverage": 0.9615,
+          "actual_above": 1,
+          "actual_below": 0,
+          "mean_range_width": 1.6923
         }
       }
     }

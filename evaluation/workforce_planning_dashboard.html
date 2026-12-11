@@ -66,6 +66,9 @@ select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;bac
 .swatch{width:.8rem;height:.45rem;border-radius:2px;background:var(--navy)}
 .swatch.forecast{background:var(--teal)}
 .swatch.band{background:#bde6d9}
+.swatch.baseline{background:#a25137}
+#audit-kpis{font-variant-numeric:tabular-nums}
+#audit-weekly table{min-width:26rem}
 .table-scroll{overflow:auto;margin-bottom:.32rem}
 table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
 caption{text-align:left;padding:.25rem 0;color:var(--muted)}
@@ -133,6 +136,28 @@ footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted)
       <div class="funnel-foot" id="funnel-foot"></div>
     </section>
   </div>
+
+  <section class="card wide" aria-labelledby="audit-title">
+    <div class="card-heading risk-heading">
+      <div>
+        <h2 id="audit-title">Hiring demand forecast audit</h2>
+        <p class="subtle">Compare forecasts with synthetic openings on two held-out 13-week windows.</p>
+      </div>
+      <label class="control">Evaluation window<select id="audit-window"></select></label>
+    </div>
+    <div class="allocation-kpis" id="audit-kpis" aria-live="polite">
+      <div><p>Mean absolute error</p><strong id="audit-mae">—</strong><small id="audit-baseline"></small></div>
+      <div><p>Mean forecast bias</p><strong id="audit-bias">—</strong><small id="audit-bias-note"></small></div>
+      <div><p>Range coverage</p><strong id="audit-coverage">—</strong><small id="audit-volume"></small></div>
+    </div>
+    <canvas id="audit-chart" class="chart" role="img" aria-label="Observed and forecast weekly openings during held-out backtests. Weekly values are available in the table below."></canvas>
+    <ul class="legend"><li><span class="swatch"></span>Observed openings</li><li><span class="swatch forecast"></span>Selected models</li><li><span class="swatch baseline"></span>Last year’s same week</li><li><span class="swatch band"></span>Historical replay range</li></ul>
+    <p class="subtle" id="audit-context"></p>
+    <details><summary>Weekly forecast errors and ranges</summary><div id="audit-weekly" class="table-scroll" tabindex="0" role="region" aria-label="Weekly forecast results"></div></details>
+    <details><summary>How the forecast audit works</summary>
+      <p class="subtle">The first three windows select a model for each hiring segment. Their aligned weekly errors set a range for each scope. The two later windows measure error and coverage. Each forecast fits only on weeks before its test window. The upcoming forecast uses its own residual range.</p>
+    </details>
+  </section>
 
   <section class="card wide" aria-labelledby="pipeline-title">
     <div class="card-heading risk-heading">
@@ -327,9 +352,9 @@ goalMinimum.value = "80";
 for (const control of [goalPercent, goalMinimum]) control.addEventListener("change", renderGoal);
 const canvas = get("forecast-chart");
 let series;
-function drawForecast() {
-  if (!series) return;
-  const { history, point, lower, upper } = series;
+function drawDemandChart(canvas, chart, labels, start) {
+  if (!chart) return;
+  const { history, point, lower, upper, baseline = [] } = chart;
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (width < 10 || height < 10) return;
@@ -339,8 +364,8 @@ function drawForecast() {
   const ctx = canvas.getContext("2d");
   ctx.scale(pixelRatio, pixelRatio);
   const plot = { left: 32, top: 14, right: width - 12, bottom: height - 28 };
-  const top = Math.ceil(Math.max(4, ...history, ...upper) / 4) * 4;
-  const x = (index) => plot.left + (plot.right - plot.left) * index / (history.length + point.length - 1);
+  const top = Math.ceil(Math.max(4, ...history, ...upper, ...baseline) / 4) * 4;
+  const x = (index) => plot.left + (plot.right - plot.left) * index / (labels.length - 1);
   const y = (value) => plot.bottom - (plot.bottom - plot.top) * value / top;
   ctx.font = "12px system-ui";
   ctx.textAlign = "right";
@@ -351,33 +376,74 @@ function drawForecast() {
     ctx.beginPath(); ctx.moveTo(plot.left, y(value)); ctx.lineTo(plot.right, y(value)); ctx.stroke();
     ctx.fillStyle = "#4d6273"; ctx.fillText(String(value), plot.left - 6, y(value));
   }
-  const start = history.length;
   ctx.fillStyle = "#bde6d9";
   ctx.beginPath();
   upper.forEach((value,i) => ctx.lineTo(x(start+i), y(value)));
   for (let i = lower.length - 1; i >= 0; i--) ctx.lineTo(x(start+i), y(lower[i]));
   ctx.closePath();
   ctx.fill();
-  function trace(values, offset, color, dashed) {
+  function trace(values, offset, color, dash) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2.2;
-    ctx.setLineDash(dashed ? [5, 3] : []);
+    ctx.setLineDash(dash);
     ctx.beginPath();
     values.forEach((value, i) => ctx.lineTo(x(offset+i), y(value)));
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  trace(history, 0, "#132c43", false);
-  trace(point, start, "#067765", true);
+  trace(baseline, start, "#a25137", [2, 4]);
+  trace(point, start, "#067765", [6, 4]);
+  trace(history, 0, "#132c43", []);
   ctx.font = "11px system-ui";
   ctx.fillStyle = "#4d6273";
-  const ticks = width < 425 ? [0, start, start+point.length-1] : [0, 9, start, start+6, start+point.length-1];
+  const end = labels.length - 1;
+  const ticks = start ? (width < 425 ? [0, start, end] : [0, 9, start, start + 6, end])
+    : (width < 425 ? [0, Math.round(end / 2), end] : [0, 1, 2, 3, 4].map((n) => Math.round(end * n / 4)));
   for (const [i, index] of ticks.entries()) {
     ctx.textAlign = i === 0 ? "left" : i === ticks.length-1 ? "right" : "center";
-    ctx.fillText(data.week_labels[index].slice(5), x(index), plot.bottom + 15);
+    ctx.fillText(labels[index].slice(5), x(index), plot.bottom + 15);
   }
 }
+function drawForecast() {
+  if (series) drawDemandChart(canvas, series, data.week_labels, series.history.length);
+}
 new ResizeObserver(drawForecast).observe(canvas);
+
+const auditWindow = get("audit-window");
+const auditCanvas = get("audit-chart");
+const audit = data.forecast_audit;
+option(auditWindow, "all", "Both held-out windows");
+for (const [first, window] of Object.entries(audit.scopes.all.windows)) {
+  option(auditWindow, first, `${first} to ${window.weeks.at(-1).week}`);
+}
+let auditChart;
+let auditLabels;
+const signed = (value) => `${value > 0 ? "+" : ""}${number(value, 2)}`;
+function drawAudit() { drawDemandChart(auditCanvas, auditChart, auditLabels, 0); }
+function renderAudit() {
+  const selectedScope = audit.scopes[scope.value];
+  const active = selectedScope.windows[auditWindow.value];
+  const weeks = active?.weeks ?? Object.values(selectedScope.windows).flatMap((window) => window.weeks);
+  const metrics = active?.metrics ?? selectedScope.metrics;
+  auditLabels = weeks.map((week) => week.week);
+  auditChart = Object.fromEntries(Object.entries({history: "actual", point: "selected", baseline: "baseline", lower: "lower", upper: "upper"})
+    .map(([key, field]) => [key, weeks.map((week) => week[field])]));
+  drawAudit();
+  get("audit-mae").textContent = number(metrics.mae, 2);
+  get("audit-baseline").textContent = `${number(metrics.baseline_mae, 2)} for last year’s baseline`;
+  get("audit-bias").textContent = signed(metrics.mean_bias);
+  get("audit-bias-note").textContent = "Positive means forecast too high";
+  get("audit-coverage").textContent = percent(metrics.coverage);
+  get("audit-volume").textContent = `${metrics.covered} of ${metrics.weeks} weeks`;
+  get("audit-context").textContent = `Across ${number(metrics.actual_total)} observed openings, weekly demand exceeded the range in ${labelCount(metrics.actual_above, "week", "weeks")} and fell below it in ${labelCount(metrics.actual_below, "week", "weeks")}. The range uses the ${100 * audit.range_quantile}th percentile of absolute errors from ${audit.calibration_weeks} earlier weeks.`;
+  makeTable("audit-weekly", "Held-out openings and errors. Errors are forecast minus actual.",
+    ["Week starting", "Actual", "Forecast", "Baseline", "Error", "Range"], weeks.map((week) => [
+      week.week, number(week.actual), number(week.selected, 2), number(week.baseline), signed(week.error),
+      `${number(week.lower, 2)}–${number(week.upper, 2)}`,
+    ]), (row, column) => column === 1 && weeks[row].coverage !== "covered");
+}
+new ResizeObserver(drawAudit).observe(auditCanvas);
+auditWindow.addEventListener("change", renderAudit);
 
 const pipelineCanvas = get("pipeline-chart");
 const pipelineEndpoint = get("pipeline-endpoint");
@@ -604,6 +670,7 @@ function render() {
   series = Object.fromEntries(["history", "point", "lower", "upper"].map((key) =>
     [key, rows[0].forecast[key].map((_,i) => sum(rows.map((row) => row.forecast[key][i])))]));
   drawForecast();
+  renderAudit();
   makeTable("forecast-values", "Forecast weekly new openings", ["Week starting", "Estimate", "Lower", "Upper"],
     series.point.map((point, i) => [data.week_labels[series.history.length+i], number(point), number(series.lower[i]), number(series.upper[i])]));
   makeTable("backtests", "Held-out mean absolute error (openings per week)", ["Segment", "Seasonal naïve", "Seasonal drift", "Selected"],

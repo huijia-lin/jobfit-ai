@@ -10,20 +10,17 @@ from jobfit.job_families import LABELS as FAMILY_LABELS, TAXONOMY_VERSION, JobFa
 from jobfit.job_levels import LEVEL_LABELS, LEVEL_VERSION, JobLevel
 
 from .workforce_allocation import allocations_by_scope
+from .workforce_forecast import HISTORY, HORIZON, SEASON, audit_by_scope, forecast
 from .workforce_pipeline import Journey, pipeline_by_scope
 from .workforce_uncertainty import replay_uncertainty
 
 SEED = 12804
 AS_OF = date(2026, 12, 7)
-HISTORY = 130
-HORIZON = 13
-SEASON = 52
 FOLLOW_UP = 42
 SCREEN_HOURS = 0.5
 LAG_WEEKS = 3
 ADJUSTMENTS = (-25, 0, 25, 50)
 STAGES = ("Applied", "Screened", "Interviewed", "Offer", "Hired")
-MODELS = ("seasonal_naive", "seasonal_drift")
 MARKETS = {"us": "United States", "hk": "Hong Kong"}
 
 
@@ -65,52 +62,6 @@ def demand_history(segment: Segment, rng: Random) -> list[int]:
         location = segment.demand + segment.trend * week / SEASON
         observations.append(max(0, round(location + seasonal + rng.gauss(0, 0.48))))
     return observations
-
-
-def predict(history: list[int], model: str, weeks: int = HORIZON) -> list[float]:
-    if model not in MODELS or not 1 <= weeks <= SEASON or len(history) < SEASON:
-        raise ValueError("A valid model, seasonal history, and a horizon of up to 52 weeks are required.")
-    drift = 0.0
-    if model == "seasonal_drift":
-        pairs = min(26, len(history) - SEASON)
-        if pairs:
-            drift = mean(history[i] - history[i - SEASON] for i in range(len(history) - pairs, len(history)))
-    return [max(0, round(history[len(history) - SEASON + i] + drift, 2)) for i in range(weeks)]
-
-
-def replay_residuals(history: list[int], origins: tuple[int, ...], model: str) -> list[list[float]]:
-    return [[round(actual - estimate, 2)
-             for actual, estimate in zip(history[origin:origin + HORIZON], predict(history[:origin], model), strict=True)]
-            for origin in origins]
-
-
-def mean_absolute_error(folds: list[list[float]]) -> float:
-    return mean(abs(value) for fold in folds for value in fold)
-
-
-def forecast(history: list[int]) -> dict:
-    if len(history) != HISTORY:
-        raise ValueError(f"The benchmark expects {HISTORY} weekly observations.")
-    selection = (65, 78, 91)
-    held_out = (104, 117)
-    selection_mae = {model: mean_absolute_error(replay_residuals(history, selection, model)) for model in MODELS}
-    chosen = min(MODELS, key=selection_mae.__getitem__)
-    validation = {model: replay_residuals(history, held_out, model) for model in MODELS}
-    errors = sorted(abs(value) for fold in validation[chosen] for value in fold)
-    radius = errors[ceil(0.8 * len(errors)) - 1]
-    estimate = predict(history, chosen)
-    return {
-        "model": chosen,
-        "selection_mae": {model: round(value, 3) for model, value in selection_mae.items()},
-        "replay_mae": {model: round(mean_absolute_error(value), 3) for model, value in validation.items()},
-        "calibration_errors": len(errors),
-        "held_out_residuals": validation[chosen],
-        "residual_radius": round(radius, 2),
-        "history": history[-20:],
-        "point": estimate,
-        "lower": [round(max(0, item - radius), 2) for item in estimate],
-        "upper": [round(item + radius, 2) for item in estimate],
-    }
 
 
 def simulate_journeys(segment: Segment, rng: Random) -> list[Journey]:
@@ -229,9 +180,12 @@ def project(openings: list[float], eligible: list[int], backlog: int, recruiter_
 def make_case(seed: int = SEED) -> dict:
     segments = []
     journeys_by_segment = {}
+    histories = {}
     for index, segment in enumerate(SEGMENTS):
         rng = Random(seed + index)
-        demand = forecast(demand_history(segment, rng))
+        history = demand_history(segment, rng)
+        histories[segment.id] = history
+        demand = forecast(history)
         journeys = simulate_journeys(segment, rng)
         journeys_by_segment[segment.id] = journeys
         flow = funnel(journeys)
@@ -261,7 +215,7 @@ def make_case(seed: int = SEED) -> dict:
         })
     allocations = allocations_by_scope(segments)
     return {
-        "version": 5, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
+        "version": 6, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
         "horizon": HORIZON, "history_weeks": HISTORY, "follow_up_days": FOLLOW_UP,
         "lag_weeks": LAG_WEEKS, "screen_hours": SCREEN_HOURS, "adjustments_pct": list(ADJUSTMENTS),
         "markets": MARKETS, "stages": list(STAGES),
@@ -269,5 +223,6 @@ def make_case(seed: int = SEED) -> dict:
         "week_labels": [(AS_OF + timedelta(weeks=i)).isoformat() for i in range(-20, HORIZON)],
         "segments": segments, "allocations": allocations,
         "uncertainty": replay_uncertainty(segments, allocations, seed + 10_000, project),
+        "forecast_audit": audit_by_scope(segments, histories, AS_OF),
         "pipeline": pipeline_by_scope(segments, journeys_by_segment, FOLLOW_UP, seed + 20_000),
     }

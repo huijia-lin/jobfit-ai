@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added a held-out demand forecast audit with a last-year baseline, signed bias and empirical
+  range coverage by market, segment and evaluation window.
+  Verification passed 161 Python tests, 3 extension browser tests and the production build.
+  The audit passed market, window, chart and mobile checks. Both report artifacts reproduced exactly.
+
 - Added recruiting time-to-stage curves for first interviews and hires with competing closure,
   administrative right censoring and application-week bootstrap intervals.
   Verification passed 157 Python tests, 3 extension browser tests and the production build.

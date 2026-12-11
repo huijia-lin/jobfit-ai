@@ -44,7 +44,6 @@ def test_bootstrap_replays_are_grouped_by_application_week():
 
 def test_pipeline_sample_and_mature_rates_match_the_existing_funnel():
     data = make_case()
-    assert data["version"] == 5
     pipeline = data["pipeline"]
     for scope, endpoints in pipeline["scopes"].items():
         rows = [row for row in data["segments"] if scope in ("all", row["market"], row["id"])]

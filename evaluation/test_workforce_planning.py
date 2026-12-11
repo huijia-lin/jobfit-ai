@@ -2,9 +2,10 @@ import json
 from math import isclose
 
 from evaluation.run_workforce_planning import generate
+from evaluation.workforce_forecast import forecast, predict
 from evaluation.workforce_planning import (
-    ADJUSTMENTS, HISTORY, HORIZON, Journey, forecast, funnel, funnel_rates,
-    make_case, match_skill_bundle, predict, project,
+    ADJUSTMENTS, HISTORY, HORIZON, Journey, funnel, funnel_rates,
+    make_case, match_skill_bundle, project,
 )
 
 
