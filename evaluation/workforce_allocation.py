@@ -51,9 +51,8 @@ def choices_for_segment(segment: dict) -> list[StaffingChoice]:
     return choices
 
 
-def allocation_matrix(segments: list[dict]) -> dict:
-    """Find best targeted and uniform plans for each pair of weekly resource limits."""
-    segment_ids = [row["id"] for row in segments]
+def staffing_plans(segments: list[dict]) -> list[Allocation]:
+    """Enumerate staffing plans within the largest modeled budget."""
     choices = [choices_for_segment(row) for row in segments]
     plans = []
     for combination in product(*choices):
@@ -63,7 +62,13 @@ def allocation_matrix(segments: list[dict]) -> dict:
             continue
         plans.append(Allocation(tuple(choice.key for choice in combination), hours, slots,
                                 sum((choice.starts for choice in combination), Decimal(0))))
-    ranked = sorted(plans, key=Allocation.rank)
+    return plans
+
+
+def allocation_matrix(segments: list[dict]) -> dict:
+    """Find best targeted and uniform plans for each pair of weekly resource limits."""
+    segment_ids = [row["id"] for row in segments]
+    ranked = sorted(staffing_plans(segments), key=Allocation.rank)
     uniform = [plan for plan in ranked if len(set(plan.choices)) <= 1]
     results = {}
     for hours, slots in product(HOUR_BUDGETS, SLOT_BUDGETS):
@@ -75,13 +80,17 @@ def allocation_matrix(segments: list[dict]) -> dict:
     return results
 
 
-def allocations_by_scope(segments: list[dict]) -> dict:
+def staffing_scopes(segments: list[dict]) -> dict[str, list[dict]]:
     scopes = {"all": segments}
     for segment in segments:
         scopes.setdefault(segment["market"], []).append(segment)
         scopes[segment["id"]] = [segment]
+    return scopes
+
+
+def allocations_by_scope(segments: list[dict]) -> dict:
     return {
         "hour_budgets": list(HOUR_BUDGETS),
         "slot_budgets": list(SLOT_BUDGETS),
-        "scopes": {key: allocation_matrix(rows) for key, rows in scopes.items()},
+        "scopes": {key: allocation_matrix(rows) for key, rows in staffing_scopes(segments).items()},
     }

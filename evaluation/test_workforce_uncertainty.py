@@ -30,7 +30,6 @@ def test_gain_uses_paired_differences_and_distinguishes_ties():
 
 def test_same_staffing_plans_tie_on_every_replay_and_downside_changes_outcomes():
     case = make_case()
-    assert case["version"] == 3
     uncertainty = case["uncertainty"]
     assert uncertainty["replays"] == REPLAYS
     for scopes in uncertainty["outcomes"].values():

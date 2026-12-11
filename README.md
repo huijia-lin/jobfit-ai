@@ -207,6 +207,13 @@ hour and interview slot scenarios over the same 13-week hiring plan.
   reference case shows a median gain of 6.8 starts for targeted staffing versus uniform staffing.
   Reducing qualified arrivals by 25% lowers the median gain to 4.3 starts under the same 8-hour
   and 8-slot ceiling. P10–P90 describe simulated draws under these assumptions.
+- **Hiring target feasibility.** Convert a target share of planned hires into a whole-person
+  target. Enumerate staffing plans within the weekly caps and choose the smallest allocation that
+  reaches the required hit rate on 150 selection draws. A separate 150-draw holdout checks the
+  chosen plan. If the threshold cannot be met, the dashboard shows the best available plan.
+  For a target of 62 hires and an 80% attainment threshold, the example plan reaches 82.7% on
+  holdout with reference supply. In the 25% supply downside, the highest selection attainment
+  under the same caps is 77.3%.
 - **Talent supply.** Match fictional candidates against each market, job family, level and complete
   skill bundle. Report the projected timely supply, candidates needed at mature funnel yields, the
   gap and the most common missing skill in the projected pool.
@@ -220,7 +227,7 @@ from the repository root. The generator reads no database, API or candidate file
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
-PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py evaluation/test_workforce_targets.py
 ```
 
 ## Resume strategy experiment

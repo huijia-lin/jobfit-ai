@@ -346,3 +346,17 @@ supply counts. The simulator runs each fixed plan on the same inputs. It takes p
 paired differences directly, and keeps ties separate from wins and losses. The residual blocks
 come from two held-out folds, so range and win frequency are conditional on a limited synthetic
 model and do not estimate real-world coverage.
+
+Target feasibility rounds the chosen share of total modeled openings up to an integer hiring goal.
+It generates all staffing plans within the largest weekly caps. To keep the dashboard offline, the
+generator retains the nondominated frontier for each target, segment scope and supply condition.
+Dominance compares recruiter hours, interview slots and the ordered pair of selection hits and
+median starts. This preserves the least-hours then least-slots plan that meets a requested threshold
+and the best-effort plan if none meets it. Staffing costs are not inferred.
+
+The first 150 simulator draws produce the frontier and rank eligible staffing plans. The last 150
+draws independently evaluate attainment under the same synthetic model. The browser checks the
+requested budget and threshold against selection results, then displays held-out performance.
+Holdout rates have no role in choosing the plan. Both partitions share synthetic model inputs.
+Their separation measures simulation selection optimism and does not validate the model against
+observed employers.

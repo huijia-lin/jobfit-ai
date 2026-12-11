@@ -3,6 +3,9 @@ from collections.abc import Callable
 from random import Random
 from statistics import mean, quantiles
 
+from .workforce_allocation import choices_for_segment
+from .workforce_targets import goal_frontiers
+
 REPLAYS = 300
 BLOCK_WEEKS = 3
 SUPPLY_SCENARIOS = {"reference": 1.0, "supply_downside": 0.75}
@@ -60,12 +63,7 @@ def replay_uncertainty(segments: list[dict], allocations: dict, seed: int, proje
         center = mean(value for fold in folds for value in fold)
         residuals[row["id"]] = [[value - center for value in fold] for fold in folds]
 
-    plan_keys = {row["id"]: {"0:0"} for row in segments}
-    for outcomes in allocations["scopes"].values():
-        for comparison in outcomes.values():
-            for plan in comparison.values():
-                for identifier, key in plan["scenarios"].items():
-                    plan_keys[identifier].add(key)
+    plan_keys = {row["id"]: [choice.key for choice in choices_for_segment(row)] for row in segments}
     # Use the same draw for every staffing choice and every supply stress.
     volumes = {
         scenario: {identifier: {key: [] for key in sorted(keys)} for identifier, keys in plan_keys.items()}
@@ -114,4 +112,5 @@ def replay_uncertainty(segments: list[dict], allocations: dict, seed: int, proje
         "demand_block_weeks": BLOCK_WEEKS,
         "supply_factors": SUPPLY_SCENARIOS,
         "outcomes": outcomes,
+        "goal_feasibility": goal_frontiers(segments, volumes, replays),
     }

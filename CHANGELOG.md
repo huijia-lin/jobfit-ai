@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added hiring target feasibility with a budget-constrained staffing frontier and separate
+  simulation draws for plan selection and validation.
+  Verification passed 152 Python tests, 3 extension browser tests and the production build.
+  The target view passed budget, scenario, holdout and mobile checks. Both report artifacts reproduced exactly.
+
 - Added paired workforce stress replays for staffing plans with demand, stage-conversion and
   qualified-supply uncertainty, including a supply contraction and percentile comparisons.
   Verification passed 149 Python tests, 3 extension browser tests and the production build.

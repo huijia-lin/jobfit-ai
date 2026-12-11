@@ -128,6 +128,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Added paired staffing stress replays with demand residuals, uncertain stage yields, weekly
   supply variability and a 25% qualified-supply contraction. Report empirical outcome and gain
   ranges for fixed plans. Validate simulation assumptions and prediction coverage on representative data.
+- Added configurable hiring target attainment with a staffing-plan frontier and separate
+  selection and holdout simulation draws. Future live evaluation needs independent operational
+  cohorts before using attainment estimates for workforce commitments.
 - Future validation can use authorized employer requisition, stage event, start, sourcing and
   resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
   scenario sensitivity and uncertainty on representative cohorts before operational use.

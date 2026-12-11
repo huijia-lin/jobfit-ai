@@ -264,7 +264,7 @@ def make_case(seed: int = SEED) -> dict:
         })
     allocations = allocations_by_scope(segments)
     return {
-        "version": 3, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
+        "version": 4, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
         "horizon": HORIZON, "history_weeks": HISTORY, "follow_up_days": FOLLOW_UP,
         "lag_weeks": LAG_WEEKS, "screen_hours": SCREEN_HOURS, "adjustments_pct": list(ADJUSTMENTS),
         "markets": MARKETS, "stages": list(STAGES),

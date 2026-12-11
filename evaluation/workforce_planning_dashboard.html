@@ -47,6 +47,11 @@ select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;bac
 .interval-marker{position:absolute;top:-.19rem;width:.2rem;height:.98rem;background:var(--navy);border-radius:.15rem;transform:translateX(-50%)}
 .interval-range{font-variant-numeric:tabular-nums;text-align:right}
 .risk-note{margin:.55rem 0 .2rem}
+.goal-status{display:inline-block;margin:.75rem 0 .35rem;padding:.22rem .55rem;border-radius:.4rem;background:var(--teal-soft);color:#07594c;font-size:.86rem;font-weight:750}
+.goal-status.warning{background:#f9ebde;color:#823c20}
+#goal-kpis{margin:.6rem 0 .5rem}
+.goal-meter{height:.55rem;width:100%;accent-color:var(--teal);margin:.35rem 0}
+.goal-context{margin:.2rem 0 .7rem}
 .card{min-width:0}
 .card-heading{margin-bottom:.9rem}
 .card-heading p{margin-top:.32rem}
@@ -64,7 +69,7 @@ thead th{background:#eef4f8;font-size:.8rem;line-height:1.23}
 th:first-child,td:first-child{text-align:left;padding-left:.42rem}
 tbody th{font-weight:670}
 .wide table{min-width:36rem}
-#risk-table table{min-width:0}
+#risk-table table,#goal-table table{min-width:0}
 #backtests td:last-child{text-align:left}
 #funnel-list{list-style:none;margin:0;padding:0;display:grid;gap:.64rem}
 .funnel-title{display:flex;justify-content:space-between;gap:.35rem;font-size:.92rem;font-weight:700}
@@ -176,6 +181,31 @@ footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted)
     <details><summary>Replay percentiles by plan</summary><div id="risk-table" class="table-scroll"></div></details>
   </section>
 
+  <section class="card wide" aria-labelledby="goal-title">
+    <div class="card-heading">
+      <h2 id="goal-title">Hiring target feasibility</h2>
+      <p class="subtle">Find a staffing plan that meets your target often enough in selection replays, then check it on independent simulation draws.</p>
+    </div>
+    <div class="allocation-controls">
+      <label class="control">Share of planned hires to fill<select id="goal-percent"></select></label>
+      <label class="control">Minimum replay attainment<select id="goal-minimum"></select></label>
+    </div>
+    <div aria-live="polite">
+      <p class="goal-status" id="goal-state">—</p>
+      <p class="subtle" id="goal-context"></p>
+      <div class="allocation-kpis" id="goal-kpis">
+        <div><p>Target starts</p><strong id="goal-starts">—</strong><small>Rounded up to a whole hire</small></div>
+        <div><p>Selection attainment</p><strong id="goal-selection">—</strong><meter class="goal-meter" id="goal-selection-meter" min="0" max="100" aria-label="Selection attainment"></meter><small id="goal-selection-count"></small></div>
+        <div><p>Held-out attainment</p><strong id="goal-holdout">—</strong><meter class="goal-meter" id="goal-holdout-meter" min="0" max="100" aria-label="Held-out attainment"></meter><small id="goal-holdout-count"></small></div>
+      </div>
+      <p class="subtle goal-context" id="goal-usage"></p>
+    </div>
+    <details><summary>Staffing by segment</summary><div id="goal-table" class="table-scroll"></div></details>
+    <details><summary>How the target check works</summary>
+      <p class="subtle">Among plans that meet the selection threshold within budget, prefer fewer extra recruiter hours and then fewer interview slots. If none qualifies, show the plan with the highest selection attainment, breaking ties with the selection median. The held-out replays evaluate the chosen plan. They do not select it.</p>
+    </details>
+  </section>
+
   <section class="card wide" aria-labelledby="supply-title">
     <div class="card-heading">
       <h2 id="supply-title">Talent supply and demand</h2>
@@ -258,6 +288,13 @@ for (const [control, budgets] of [[budgetHours, data.allocations.hour_budgets], 
   control.value = "8";
   control.addEventListener("change", () => renderAllocation(planningRows()));
 }
+const goalPercent = get("goal-percent");
+const goalMinimum = get("goal-minimum");
+for (const percent of data.uncertainty.goal_feasibility.percentages) option(goalPercent, percent, percent + "%");
+for (const percent of data.uncertainty.goal_feasibility.minimum_hit_percentages) option(goalMinimum, percent, percent + "%");
+goalPercent.value = "45";
+goalMinimum.value = "80";
+for (const control of [goalPercent, goalMinimum]) control.addEventListener("change", renderGoal);
 const canvas = get("forecast-chart");
 let series;
 function drawForecast() {
@@ -316,6 +353,43 @@ function planningRows() {
   return data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
 }
 
+function renderGoal() {
+  const supply = get("risk-supply").value;
+  const hourLimit = Number(budgetHours.value);
+  const slotLimit = Number(budgetSlots.value);
+  const minimum = Number(goalMinimum.value);
+  const {selection_replays: selection, holdout_replays: holdout, scopes} = data.uncertainty.goal_feasibility;
+  const scopeGoals = scopes[supply][scope.value];
+  const target = scopeGoals.goals[goalPercent.value];
+  const withinBudget = scopeGoals.frontiers[String(target)].filter((plan) => plan.extra_hours <= hourLimit && plan.extra_slots <= slotLimit);
+  const qualified = withinBudget.find((plan) => plan.selection_hits * 100 >= minimum * selection);
+  const plan = qualified ?? withinBudget.reduce((best, row) => (
+    row.selection_hits > best.selection_hits ||
+    (row.selection_hits === best.selection_hits && row.selection_median > best.selection_median) ? row : best
+  ));
+  const heldOutPass = plan.holdout_hits * 100 >= minimum * holdout;
+  const status = get("goal-state");
+  status.textContent = !qualified ? "Target threshold not reached within budget"
+    : heldOutPass ? "Target met in both replay groups" : "Held-out result falls below threshold";
+  status.classList.toggle("warning", !qualified || !heldOutPass);
+  get("goal-context").textContent = `${get("risk-supply").selectedOptions[0].textContent} · Weekly limits of ${hourLimit} extra recruiter hours and ${slotLimit} extra interview slots.`;
+  get("goal-starts").textContent = number(target);
+  for (const [id, hits, trials] of [["selection", plan.selection_hits, selection], ["holdout", plan.holdout_hits, holdout]]) {
+    const percent = 100 * hits / trials;
+    get("goal-" + id).textContent = number(percent) + "%";
+    get("goal-" + id + "-meter").value = percent;
+    get("goal-" + id + "-count").textContent = `${hits} of ${trials} replays`;
+  }
+  const detail = qualified ? "Selected plan" : "Best available plan";
+  get("goal-usage").textContent = `${detail} uses ${number(plan.extra_hours, 3)} extra hours and ${number(plan.extra_slots, 3)} extra slots per week. Held-out median starts: ${number(plan.holdout_median)}.`;
+  makeTable("goal-table", detail, ["Planning segment", "Added hours/wk", "Added slots/wk"],
+    planningRows().map((row) => {
+      const [hoursPct, slotsPct] = plan.scenarios[row.id].split(":").map(Number);
+      return [segmentName(row), number(row.recruiter_hours * hoursPct / 100, 3),
+        number(row.interview_slots * slotsPct / 100, 3)];
+    }));
+}
+
 function renderRisk() {
   const budgetKey = `${budgetHours.value}:${budgetSlots.value}`;
   const supply = get("risk-supply").value;
@@ -346,6 +420,7 @@ function renderRisk() {
   makeTable("risk-table", "Synthetic replay percentiles", ["Measure", "P10", "Median", "P90"],
     [...plans, ["Paired gain vs. uniform", result.targeted_gain], ["Targeted unfilled", result.targeted_unfilled]]
       .map(([label, score]) => [label, number(score.p10), number(score.p50), number(score.p90)]));
+  renderGoal();
 }
 
 function renderAllocation(rows) {
