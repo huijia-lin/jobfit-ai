@@ -131,6 +131,9 @@ Future updates may support a documented public USCIS data feed and confirmed leg
 - Added configurable hiring target attainment with a staffing-plan frontier and separate
   selection and holdout simulation draws. Future live evaluation needs independent operational
   cohorts before using attainment estimates for workforce commitments.
+- Added 42-day competing-risks estimates for first interview and hire, with application-week
+  bootstrap intervals. Investigate calendar, channel and requisition effects when validating
+  censoring and stage definitions on authorized data.
 - Future validation can use authorized employer requisition, stage event, start, sourcing and
   resource data. Evaluate cold-start forecasting, shared recruiting capacity, scheduling lags,
   scenario sensitivity and uncertainty on representative cohorts before operational use.

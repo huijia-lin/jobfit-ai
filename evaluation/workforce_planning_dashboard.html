@@ -52,6 +52,11 @@ select{width:100%;font:inherit;border:1px solid #a7bac5;border-radius:.47rem;bac
 #goal-kpis{margin:.6rem 0 .5rem}
 .goal-meter{height:.55rem;width:100%;accent-color:var(--teal);margin:.35rem 0}
 .goal-context{margin:.2rem 0 .7rem}
+#pipeline-table table{min-width:0}
+.pipeline-legend .closed{background:#a25137}
+.pipeline-legend .endpoint{background:var(--teal)}
+.pipeline-legend .uncertainty{background:#bde6d9}
+.pipeline-caption{margin:.25rem 0 .8rem}
 .card{min-width:0}
 .card-heading{margin-bottom:.9rem}
 .card-heading p{margin-top:.32rem}
@@ -128,6 +133,31 @@ footer{border-top:1px solid var(--line);padding:1rem 0 1.6rem;color:var(--muted)
       <div class="funnel-foot" id="funnel-foot"></div>
     </section>
   </div>
+
+  <section class="card wide" aria-labelledby="pipeline-title">
+    <div class="card-heading risk-heading">
+      <div>
+        <h2 id="pipeline-title">Time to interview or hire</h2>
+        <p class="subtle">Estimate how often an application reaches a stage by day 42, accounting for closures and incomplete follow-up.</p>
+      </div>
+      <label class="control">Stage to measure<select id="pipeline-endpoint">
+        <option value="interview">First interview</option>
+        <option value="hire">Hired</option>
+      </select></label>
+    </div>
+    <div class="allocation-kpis" aria-live="polite">
+      <div><p id="pipeline-reached-label">Reached by day 42</p><strong id="pipeline-reached">—</strong><small id="pipeline-range"></small></div>
+      <div><p>Closed before stage by day 42</p><strong id="pipeline-closed">—</strong><small>Competing outcome</small></div>
+      <div><p>Applications observed</p><strong id="pipeline-sample">—</strong><small id="pipeline-weeks"></small></div>
+    </div>
+    <canvas id="pipeline-chart" class="chart" role="img" aria-label="Cumulative stage and closure incidence by days since application. Values are available below."></canvas>
+    <ul class="legend pipeline-legend"><li><span class="swatch endpoint"></span><span id="pipeline-legend-stage">Reached stage</span></li><li><span class="swatch closed"></span>Closed before stage</li><li><span class="swatch uncertainty"></span>Pointwise 90% bootstrap interval</li></ul>
+    <p class="subtle pipeline-caption" id="pipeline-note"></p>
+    <details><summary>Incidence and risk sets by day</summary><div id="pipeline-table" class="table-scroll"></div></details>
+    <details><summary>How the time-to-stage analysis works</summary>
+      <p class="subtle">Aalen–Johansen estimates cumulative incidence by treating closure before the selected stage as a competing outcome. Unresolved follow-up ends at the reporting date or day 42. The bootstrap resamples application weeks to show pointwise uncertainty on the synthetic cohort. The estimate assumes comparable follow-up within the selected scope.</p>
+    </details>
+  </section>
 
   <section class="card wide" aria-labelledby="capacity-title">
     <div class="card-heading">
@@ -349,6 +379,107 @@ function drawForecast() {
 }
 new ResizeObserver(drawForecast).observe(canvas);
 
+const pipelineCanvas = get("pipeline-chart");
+const pipelineEndpoint = get("pipeline-endpoint");
+let pipeline;
+function percent(value) {
+  return value == null ? "Unsupported" : number(100 * value) + "%";
+}
+function drawPipeline() {
+  if (!pipeline) return;
+  const width = pipelineCanvas.clientWidth;
+  const height = pipelineCanvas.clientHeight;
+  if (width < 10 || height < 10) return;
+  const ratio = window.devicePixelRatio || 1;
+  pipelineCanvas.width = width * ratio;
+  pipelineCanvas.height = height * ratio;
+  const ctx = pipelineCanvas.getContext("2d");
+  ctx.scale(ratio, ratio);
+
+  const plot = {left:42, right:width - 12, top:12, bottom:height - 27};
+  const x = (day) => plot.left + (plot.right - plot.left) * day / data.pipeline.horizon_days;
+  const y = (value) => plot.bottom - (plot.bottom - plot.top) * value;
+  ctx.font = "12px system-ui";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "right";
+  for (const rate of [0, .25, .5, .75, 1]) {
+    ctx.strokeStyle = "#e2e9ee";
+    ctx.beginPath(); ctx.moveTo(plot.left, y(rate)); ctx.lineTo(plot.right, y(rate)); ctx.stroke();
+    ctx.fillStyle = "#4d6273"; ctx.fillText(percent(rate), plot.left - 6, y(rate));
+  }
+
+  function step(points, field) {
+    let previous = null;
+    for (const point of points) {
+      const value = point[field];
+      if (value == null) {
+        previous = null;
+        continue;
+      }
+      if (previous === null) {
+        ctx.moveTo(x(point.day), y(value));
+      } else {
+        ctx.lineTo(x(point.day), y(previous));
+        ctx.lineTo(x(point.day), y(value));
+      }
+      previous = value;
+    }
+  }
+  const band = pipeline.curve.filter((point) => point.lower != null && point.upper != null);
+  if (band.length) {
+    ctx.fillStyle = "#bde6d9";
+    ctx.beginPath();
+    step(band, "upper");
+    // Trace the lower edge from right to left, keeping the same left-continuous segments.
+    let previous = null;
+    for (const point of band.slice().reverse()) {
+      if (previous) ctx.lineTo(x(previous.day), y(point.lower));
+      ctx.lineTo(x(point.day), y(point.lower));
+      previous = point;
+    }
+    ctx.closePath(); ctx.fill();
+  }
+  for (const [field, color] of [["closure_incidence", "#a25137"], ["incidence", "#067765"]]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    step(pipeline.curve, field);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#4d6273";
+  const ticks = [0, ...data.pipeline.checkpoints];
+  for (const day of ticks) {
+    ctx.textAlign = day === ticks.at(-1) ? "right" : "center";
+    ctx.fillText(String(day) + "d", x(day), plot.bottom + 15);
+  }
+}
+new ResizeObserver(drawPipeline).observe(pipelineCanvas);
+
+function renderPipeline() {
+  const endpoint = pipelineEndpoint.value;
+  pipeline = data.pipeline.scopes[scope.value][endpoint];
+  const end = pipeline.curve.at(-1);
+  const label = endpoint === "hire" ? "Hired" : "First interview";
+  get("pipeline-reached-label").textContent = label + " by day " + end.day;
+  get("pipeline-legend-stage").textContent = label;
+  get("pipeline-reached").textContent = percent(end.incidence);
+  get("pipeline-range").textContent = end.lower == null ? "No bootstrap interval"
+    : `90% interval · ${percent(end.lower)}–${percent(end.upper)}`;
+  get("pipeline-closed").textContent = percent(end.closure_incidence);
+  get("pipeline-sample").textContent = number(pipeline.applicants);
+  get("pipeline-weeks").textContent = number(pipeline.cohort_weeks) + " application weeks";
+  const matureRate = pipeline.mature_applicants ? percent(pipeline.mature_outcomes / pipeline.mature_applicants) : "Unsupported";
+  get("pipeline-note").textContent = `Mature-only ${end.day}-day rate: ${matureRate} (n=${number(pipeline.mature_applicants)}). ${number(pipeline.total_events.censored)} applications ended observation without the stage or closure.`;
+  makeTable("pipeline-table", "Cumulative incidence and applications at risk at the start of each checkpoint",
+    ["Day", "At risk", label, "Closed before stage", "Interval"],
+    data.pipeline.checkpoints.map((day) => {
+      const point = pipeline.curve[day];
+      return [String(day), number(point.at_risk), percent(point.incidence), percent(point.closure_incidence),
+        point.lower == null ? "Unavailable" : `${percent(point.lower)}–${percent(point.upper)}`];
+    }));
+  drawPipeline();
+}
+
 function planningRows() {
   return data.segments.filter((row) => ["all", row.market, row.id].includes(scope.value));
 }
@@ -524,10 +655,12 @@ function render() {
         number(row.required_qualified), number(row.supply_shortfall), count ? `${skill} (${count})` : "None"];
     }));
   renderAllocation(rows);
+  renderPipeline();
 }
 
 for (const control of [scope, get("recruiters"), get("interviews")]) control.addEventListener("change", render);
 get("risk-supply").addEventListener("change", renderRisk);
+pipelineEndpoint.addEventListener("change", renderPipeline);
 get("metadata").textContent = `Synthetic seed ${data.seed} · Snapshot ${data.as_of} · ${data.history_weeks} weeks of demand history · JobFit AI`;
 render();
 </script>

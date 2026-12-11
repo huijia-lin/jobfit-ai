@@ -46,7 +46,6 @@ def test_holdout_can_reject_the_plan_selected_without_seeing_holdout_draws():
 def test_canonical_goal_options_keep_scopes_and_find_a_plan_or_report_a_gap():
     case = make_case()
     data = case["uncertainty"]["goal_feasibility"]
-    assert case["version"] == 4
     assert data["selection_replays"] == data["holdout_replays"] == 150
     reference = data["scopes"]["reference"]["all"]
     downside = data["scopes"]["supply_downside"]["all"]

@@ -360,3 +360,15 @@ requested budget and threshold against selection results, then displays held-out
 Holdout rates have no role in choosing the plan. Both partitions share synthetic model inputs.
 Their separation measures simulation selection optimism and does not validate the model against
 observed employers.
+
+The time-to-stage view reuses the synthetic application journeys used by the mature funnel.
+For each endpoint, the first milestone or earlier terminal closure ends follow-up. Applications
+without either event before the reporting cutoff or day 42 are right-censored. The Aalen–Johansen
+recurrence adds each day's event-specific contribution while both events deplete the shared
+event-free mass. Same-day events use the pre-removal risk set. The report suppresses a later
+point after observable follow-up ends unless all remaining event-free mass has been resolved.
+
+The generator resamples whole application weeks 200 times and reports pointwise 90% percentile
+intervals from supported estimates. This shows sampling variation in the synthetic data under
+its censoring assumptions. The view also shows the mature-only rate as a separate descriptive
+reference. See the [competing-risks method reference](https://www.bmj.com/content/378/bmj-2022-071349.full).

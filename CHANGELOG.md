@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added recruiting time-to-stage curves for first interviews and hires with competing closure,
+  administrative right censoring and application-week bootstrap intervals.
+  Verification passed 157 Python tests, 3 extension browser tests and the production build.
+  The dashboard passed stage, market and mobile checks. Both report artifacts reproduced byte for byte.
+
 - Added hiring target feasibility with a budget-constrained staffing frontier and separate
   simulation draws for plan selection and validation.
   Verification passed 152 Python tests, 3 extension browser tests and the production build.

@@ -10,6 +10,7 @@ from jobfit.job_families import LABELS as FAMILY_LABELS, TAXONOMY_VERSION, JobFa
 from jobfit.job_levels import LEVEL_LABELS, LEVEL_VERSION, JobLevel
 
 from .workforce_allocation import allocations_by_scope
+from .workforce_pipeline import Journey, pipeline_by_scope
 from .workforce_uncertainty import replay_uncertainty
 
 SEED = 12804
@@ -54,13 +55,6 @@ SEGMENTS = (
     Segment("hk-analytics-mid", "hk", JobFamily.DATA_ANALYTICS, JobLevel.MID, ("SQL", "Excel", "Tableau"),
             0.9, 0.05, 39, 19, 0.65, 9, 9, 1, (0.77, 0.54, 0.59, 0.82)),
 )
-
-
-@dataclass(frozen=True)
-class Journey:
-    # Day zero is the reporting date. Negative days precede the report.
-    milestone_days: tuple[int, ...]
-    closed_day: int | None = None
 
 
 def demand_history(segment: Segment, rng: Random) -> list[int]:
@@ -234,10 +228,13 @@ def project(openings: list[float], eligible: list[int], backlog: int, recruiter_
 
 def make_case(seed: int = SEED) -> dict:
     segments = []
+    journeys_by_segment = {}
     for index, segment in enumerate(SEGMENTS):
         rng = Random(seed + index)
         demand = forecast(demand_history(segment, rng))
-        flow = funnel(simulate_journeys(segment, rng))
+        journeys = simulate_journeys(segment, rng)
+        journeys_by_segment[segment.id] = journeys
+        flow = funnel(journeys)
         qualified, pool, skill_gaps = simulate_supply(segment, rng)
         rates = funnel_rates(flow["counts"])
         headcount = round(segment.opening_backlog + sum(demand["point"]), 4)
@@ -264,7 +261,7 @@ def make_case(seed: int = SEED) -> dict:
         })
     allocations = allocations_by_scope(segments)
     return {
-        "version": 4, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
+        "version": 5, "source": "synthetic", "seed": seed, "as_of": AS_OF.isoformat(),
         "horizon": HORIZON, "history_weeks": HISTORY, "follow_up_days": FOLLOW_UP,
         "lag_weeks": LAG_WEEKS, "screen_hours": SCREEN_HOURS, "adjustments_pct": list(ADJUSTMENTS),
         "markets": MARKETS, "stages": list(STAGES),
@@ -272,4 +269,5 @@ def make_case(seed: int = SEED) -> dict:
         "week_labels": [(AS_OF + timedelta(weeks=i)).isoformat() for i in range(-20, HORIZON)],
         "segments": segments, "allocations": allocations,
         "uncertainty": replay_uncertainty(segments, allocations, seed + 10_000, project),
+        "pipeline": pipeline_by_scope(segments, journeys_by_segment, FOLLOW_UP, seed + 20_000),
     }

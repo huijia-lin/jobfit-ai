@@ -221,13 +221,18 @@ hour and interview slot scenarios over the same 13-week hiring plan.
   median time from the previous stage. Recent cohorts are excluded. Closures and unresolved
   outcomes are reported separately. Stage-time medians use applications that reached the stage
   within the window.
+- **Time to stage.** Switch between first interview and hire to inspect 42-day cumulative incidence,
+  closure before the milestone, and the daily risk set. The analysis incorporates partially
+  observed applications via right censoring. Pointwise 90% intervals use 200 application-week
+  bootstrap resamples. The example estimates 39.3% first-interview incidence and 14.7% hiring
+  incidence among 2,267 synthetic applicants. [Competing-risks method reference](https://www.bmj.com/content/378/bmj-2022-071349.full)
 
 Reproduce the dashboard and its numeric [JSON report](evaluation/reports/workforce_planning.json)
 from the repository root. The generator reads no database, API or candidate files.
 
 ```sh
 PYTHONPATH=backend backend/.venv/bin/python -m evaluation.run_workforce_planning
-PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py evaluation/test_workforce_targets.py
+PYTHONPATH=backend backend/.venv/bin/python -m pytest -q evaluation/test_workforce_planning.py evaluation/test_workforce_allocation.py evaluation/test_workforce_uncertainty.py evaluation/test_workforce_targets.py evaluation/test_workforce_pipeline.py
 ```
 
 ## Resume strategy experiment
